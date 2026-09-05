@@ -1,9 +1,8 @@
-# Bible Flashcards
+# Flashcards
 
-A browser flashcard app based on **Pope Shenouda III’s *Quizzes on the Holy Bible***. Study on your own or play a scored team game. This is the template for creating custom uploads using the same features.
+A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 3.0.0  
-**Live files:** open `index.html` with `data.json` and the image assets in the same folder.
+**Version:** 4.0.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -11,22 +10,21 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 - **MINOR** — mid-size changes (new features or noticeable UX work)
 - **PATCH** — small fixes and tweaks
 
-Current release is **3.0.0**. From here, bump only the last number that matches the size of the change.
-
 ## Features
 
-- **366 questions** in **23 categories** (search, select all, clear, or pick 5 at random)
+- **Hub** to pick a mode: Bible, Languages, Trivia
+- Official packs plus packs saved in this browser
+- **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
 - Flip a card to see the answer; **hint** button shows a short cue
+- Optional **audio** on a card when the pack includes it
 - **Study mode:** mark a card learned (`+`) or keep it in rotation (`−`); seen cards are remembered in the browser
-- **Game mode:** 2–4 named teams
-  - *All teams compete* — everyone answers the same card
-  - *Take turns* — each team gets its own cards (optional random first turn)
-- Round size: 10, 20, 30, or all selected questions
-- Separate “seen” history for study and game (can be reset independently)
+- **Game mode:** 2–4 named teams (all teams compete, or take turns)
+- Import **CSV**, **Excel**, a **published Google Sheet CSV URL**, or `pack.json`
+- Submit a pack for the public list (you review it, then it is added to the catalog)
 
 ## How to run
 
-The app loads questions with `fetch('data.json')`, so it needs to be served over HTTP (opening the file directly often fails).
+The app loads JSON with `fetch`, so it needs to be served over HTTP.
 
 From this folder:
 
@@ -36,26 +34,30 @@ python -m http.server 8080
 
 Then open [http://localhost:8080](http://localhost:8080).
 
-Any static file server works (`npx serve`, VS Code Live Server, GitHub Pages, and so on). Keep these files together:
-
-| File | Role |
-| --- | --- |
-| `index.html` | App UI and logic (Tailwind CSS via CDN) |
-| `data.json` | All questions, answers, and hints |
-| `CopticCross2.png` | Background artwork |
-| `CopticCross.png` | Alternate cross image |
-
-Progress is stored only in **localStorage** on the device (`bible-flashcards-seen-study` and `bible-flashcards-seen-game`). Nothing is sent to a server.
+Progress is stored only on this device (localStorage + IndexedDB). Nothing is sent to a server unless you download a pack and email it or open a GitHub issue.
 
 ## How to use
 
-1. Choose categories (leave the picker collapsed to use the current selection).
-2. Pick **Study** or **Game**.
-3. Set questions per round.
-4. In Game mode, choose free-for-all or rotation, team count, and names.
-5. Start. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
+1. Choose a mode (Bible, Languages, or Trivia).
+2. Open an official pack, a pack from **My Library**, or **Import**.
+3. Pick **Study** or **Game**, set questions per round, and start.
+4. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
 
-## Categories
+## Import your own cards
+
+Download a template, fill one row per card, then use **Import**:
+
+- [CSV template](schema/templates/flashcards-template.csv)
+- [Excel template](schema/templates/flashcards-template.xlsx)
+- [Google Sheet instructions](schema/templates/GOOGLE-SHEET.md)
+
+Required columns: `section`, `question`, `answer`. Optional: `hint`, `audio_q`, `audio_a` (filenames; attach the audio files on Import).
+
+The app converts the sheet to `pack.json`. Choose **Use once** (this tab only) or **Save to this device**.
+
+To offer a pack to everyone, use **Submit a pack**, download the converted `pack.json`, and send it. Approved packs are added under `data/<mode>/<slug>/` and listed in `data/catalog.json`.
+
+## Bible categories
 
 | Category | Cards |
 | --- | ---: |
@@ -83,9 +85,13 @@ Progress is stored only in **localStorage** on the device (`bible-flashcards-see
 | MISCELLANEOUS | 8 |
 | SPECIALISED CHAPTERS | 12 |
 
-## Adding or editing cards
+## Adding an official pack
 
-Edit `data.json`. Each category is an array of objects:
+1. Put `pack.json` (and optional `audio/`) in `data/<mode>/<slug>/`.
+2. Add a row under that mode in `data/catalog.json`.
+3. Reload; no build step is required.
+
+Card shape inside `sections`:
 
 ```json
 {
@@ -95,8 +101,6 @@ Edit `data.json`. Each category is an array of objects:
 }
 ```
 
-Add a new category by adding another key under `"sections"`. Reload the page; no build step is required.
-
 ## License
 
-No license file is included. The quiz content follows Pope Shenouda III’s *Quizzes on the Holy Bible*.
+No license file is included. The Bible quiz content follows Pope Shenouda III’s *Quizzes on the Holy Bible*.

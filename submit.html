@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit a pack · Flashcards v4.0.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body class="py-4 sm:py-8">
+    <div id="selection-screen" class="max-w-3xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-6 sm:mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-white">Submit a pack</h1>
+            <p class="text-slate-500 text-sm mt-1">v4.0.0</p>
+            <p class="text-slate-400 text-base sm:text-lg mt-2">Convert your template to pack.json, then send it for review. Approved packs are added to the official list.</p>
+        </div>
+
+        <nav class="app-nav flex flex-wrap gap-4 justify-center text-sm mb-8">
+            <a href="index.html">Home</a>
+            <a href="library.html">My Library</a>
+            <a href="import.html">Import</a>
+            <a href="submit.html">Submit a pack</a>
+        </nav>
+
+        <div class="panel rounded-2xl shadow p-4 sm:p-6 mb-6">
+            <p class="text-slate-400 text-sm mb-3">Use the same template as Import. Nothing is uploaded automatically — you download pack.json and send it.</p>
+            <div class="flex flex-wrap gap-2">
+                <a class="theme-button px-4 py-2 rounded-xl text-sm" href="schema/templates/flashcards-template.csv" download>CSV template</a>
+                <a class="theme-button px-4 py-2 rounded-xl text-sm" href="schema/templates/flashcards-template.xlsx" download>Excel template</a>
+                <a class="theme-button px-4 py-2 rounded-xl text-sm" href="schema/templates/GOOGLE-SHEET.md">Google Sheet help</a>
+            </div>
+        </div>
+
+        <div class="panel rounded-2xl shadow p-4 sm:p-6 mb-6">
+            <label class="block text-sm font-medium mb-2 text-slate-300">Title</label>
+            <input id="submit-title" class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white mb-4">
+
+            <label class="block text-sm font-medium mb-2 text-slate-300">Mode</label>
+            <select id="submit-mode" class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white mb-4"></select>
+
+            <label class="block text-sm font-medium mb-2 text-slate-300">Author</label>
+            <input id="submit-author" class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white mb-4">
+
+            <label class="block text-sm font-medium mb-2 text-slate-300">Description</label>
+            <textarea id="submit-description" rows="3" class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white mb-4"></textarea>
+
+            <label class="block text-sm font-medium mb-2 text-slate-300">Spreadsheet or pack.json</label>
+            <input id="submit-file" type="file" accept=".csv,.xlsx,.xls,.json,text/csv" class="w-full text-sm text-slate-300 mb-4">
+
+            <label class="block text-sm font-medium mb-2 text-slate-300">Published Google Sheet CSV URL</label>
+            <div class="flex gap-2">
+                <input id="submit-sheet-url" class="flex-1 p-3 border border-slate-600 rounded-xl bg-slate-800 text-white" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv">
+                <button type="button" id="submit-url-btn" class="theme-button px-4 py-2 rounded-xl text-sm shrink-0">Fetch</button>
+            </div>
+        </div>
+
+        <p id="submit-status" class="text-sm text-slate-400 mb-4"></p>
+        <div id="submit-preview" class="mb-4"></div>
+        <div id="submit-actions" class="hidden space-y-3 mb-8">
+            <button type="button" id="submit-download-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl font-semibold">Download pack.json</button>
+            <a id="submit-mail-btn" class="theme-button block text-center py-3 rounded-2xl font-semibold">Email pack.json</a>
+            <a id="submit-github-btn" class="theme-button block text-center py-3 rounded-2xl font-semibold" target="_blank" rel="noopener">Open a GitHub issue</a>
+        </div>
+    </div>
+    <script src="js/catalog.js"></script>
+    <script src="js/pack.js"></script>
+    <script src="js/spreadsheet.js"></script>
+    <script src="js/convert.js"></script>
+    <script src="js/submit.js"></script>
+</body>
+</html>

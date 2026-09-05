@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards v4.0.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="py-4 sm:py-8">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        
+        <!-- SCREEN 1: Selection -->
+        <div id="selection-screen">
+            <div class="text-center mb-6 sm:mb-8">
+                <p class="app-nav text-sm mb-3"><a id="back-to-mode" href="index.html">← Packs</a> · <a href="index.html">Home</a></p>
+                <h1 id="pack-title" class="text-3xl sm:text-4xl font-bold text-white">Flashcards</h1>
+                <p id="pack-version" class="text-slate-500 text-sm mt-1">v4.0.0</p>
+                <p id="pack-subtitle" class="text-slate-400 text-base sm:text-lg mt-2"></p>
+            </div>
+
+            <div class="panel rounded-2xl shadow p-4 sm:p-6 mb-6 sm:mb-8">
+                <!-- Categories (collapsible) -->
+                <div>
+                    <button type="button" id="category-toggle" onclick="toggleCategoryPicker()"
+                            class="theme-button w-full px-4 py-3 rounded-xl font-medium text-left flex justify-between items-center gap-3 min-h-[52px] touch-manipulation">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-white">Categories</div>
+                            <div id="category-toggle-summary" class="text-sm text-slate-400 truncate mt-0.5"></div>
+                        </div>
+                        <span id="category-chevron" class="text-slate-400 shrink-0">&#9660;</span>
+                    </button>
+
+                    <div id="category-picker-body" class="collapsed">
+                        <div class="category-picker-header mt-4">
+                            <p class="text-slate-400 text-sm mb-3">Tap a topic to include or exclude it</p>
+                            <div class="grid grid-cols-3 gap-2 w-full sm:flex sm:gap-2 sm:justify-end mb-3">
+                                <button onclick="selectAllSections()" class="theme-button px-2 sm:px-4 py-2.5 sm:py-1.5 text-sm rounded-lg font-medium min-h-[44px] sm:min-h-0">Select All</button>
+                                <button onclick="selectRandomSections()" class="theme-button px-2 sm:px-4 py-2.5 sm:py-1.5 text-sm rounded-lg font-medium min-h-[44px] sm:min-h-0">Random 5</button>
+                                <button onclick="clearAllSections()" class="theme-button px-2 sm:px-4 py-2.5 sm:py-1.5 text-sm rounded-lg font-medium min-h-[44px] sm:min-h-0">Clear All</button>
+                            </div>
+
+                            <input type="search" id="section-search" placeholder="Search categories..."
+                                   oninput="filterSections()"
+                                   enterkeyhint="search"
+                                   autocomplete="off"
+                                   class="w-full p-3 text-base border border-slate-600 rounded-xl bg-slate-800 text-white placeholder-slate-500">
+
+                            <p id="selection-summary" class="text-sm text-slate-400 mt-3"></p>
+                        </div>
+
+                        <div id="section-cards" class="section-cards-scroll"></div>
+                    </div>
+                </div>
+
+                <!-- Mode -->
+                <div class="mt-6 pt-4 border-t border-slate-700">
+                    <label class="block text-sm font-medium mb-3 text-slate-300">Mode</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="mode-study-btn" onclick="setAppMode('study')"
+                                class="mode-card selected" aria-pressed="true">
+                            <span class="mode-card-title">Study</span>
+                            <span class="mode-card-desc">Learn cards at your pace</span>
+                        </button>
+                        <button type="button" id="mode-game-btn" onclick="setAppMode('game')"
+                                class="mode-card" aria-pressed="false">
+                            <span class="mode-card-title">Game</span>
+                            <span class="mode-card-desc">Score points with teams</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Study options -->
+                <div class="mt-6 pt-4 border-t border-slate-700">
+                    <label id="round-size-label" class="block text-sm font-medium mb-2 text-slate-300">Questions per round</label>
+                    <select id="round-size" onchange="updateRoundSizeHint()" class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white">
+                        <option value="10" selected>10 Questions</option>
+                        <option value="20">20 Questions</option>
+                        <option value="30">30 Questions</option>
+                        <option value="all">All Questions</option>
+                    </select>
+                    <p id="round-size-hint" class="text-xs text-slate-500 mt-2 hidden"></p>
+                    <p id="seen-progress-summary" class="text-xs text-slate-500 mt-2"></p>
+                    <button type="button" id="reset-seen-btn" onclick="resetSeenCards()"
+                            class="mt-2 text-xs text-slate-400 underline hover:text-slate-200 touch-manipulation">
+                        Reset study seen card history
+                    </button>
+                </div>
+
+                <!-- Game options -->
+                <div id="team-game-section" class="hidden mt-6 pt-4 border-t border-slate-700">
+                        <label class="block text-sm font-medium mb-2 text-slate-300">Game mode</label>
+                        <select id="team-game-mode" onchange="updateRoundSizeHint()"
+                                class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white mb-4">
+                            <option value="free-for-all" selected>All teams compete — everyone guesses each card</option>
+                            <option value="rotation">Take turns — each team gets their own cards in order</option>
+                        </select>
+                        <div class="flex items-center justify-between gap-3 mb-2">
+                            <label class="text-sm font-medium text-slate-300 shrink-0">Number of teams</label>
+                            <div id="rotation-start-row" class="hidden flex items-center gap-2 shrink-0">
+                                <span class="text-xs text-slate-400 whitespace-nowrap">First turn</span>
+                                <button type="button" id="random-rotation-start"
+                                        onclick="toggleRandomRotationStart()"
+                                        class="option-toggle" aria-pressed="false">
+                                    <span class="option-toggle-label">Random</span>
+                                    <span class="option-toggle-check" aria-hidden="true">&#10003;</span>
+                                </button>
+                            </div>
+                        </div>
+                        <select id="num-teams" class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white" onchange="updateTeamNameInputs(); updateRoundSizeHint();">
+                            <option value="2" selected>2 Teams</option>
+                            <option value="3">3 Teams</option>
+                            <option value="4">4 Teams</option>
+                        </select>
+                        <div id="team-names" class="mt-4 grid grid-cols-2 gap-3"></div>
+                </div>
+
+                <button id="start-study-btn" onclick="startStudy()"
+                        class="start-study-btn hidden sm:block w-full mt-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation">
+                    Start Studying
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile sticky start bar -->
+        <div id="mobile-start-bar" class="fixed bottom-0 left-0 right-0 z-40 sm:hidden px-4">
+            <p id="mobile-selection-summary" class="text-xs text-slate-400 text-center mb-2 truncate"></p>
+            <button id="start-study-btn-mobile" onclick="startStudy()"
+                    class="start-study-btn w-full py-3.5 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation shadow-lg">
+                Start Studying
+            </button>
+        </div>
+
+        <!-- SCREEN 2: Game Mode -->
+        <div id="study-screen" class="hidden">
+            <!-- Fixed Score Bar -->
+            <div class="sticky top-0 z-50 py-3 border-b border-slate-700 bg-slate-900">
+                <div id="score-bar" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Progress -->
+            <div class="mb-4 px-1 mt-4">
+                <div class="flex justify-between items-center gap-2">
+                    <div id="progress-text" class="font-semibold text-sm sm:text-base"></div>
+                    <div class="w-32 sm:w-48 bg-slate-700 rounded-full h-2.5 shrink-0">
+                        <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all"></div>
+                    </div>
+                </div>
+                <p id="seen-status-text" class="text-xs text-slate-400 mt-1"></p>
+            </div>
+
+            <!-- Card -->
+            <div id="flip-card" onclick="flipCard()" class="flip-card w-full h-96 cursor-pointer mb-6">
+                <div class="flip-card-inner rounded-2xl shadow-xl">
+                    <div class="flip-card-front">
+                        <div class="card-category-label"></div>
+                        <div class="card-body">
+                            <div class="card-side-label text-sm font-semibold mb-4">❓ QUESTION</div>
+                            <div id="question-text" class="text-xl text-center font-medium"></div>
+                            <button type="button" id="question-audio-btn" class="audio-btn hidden" onclick="event.stopPropagation(); playCurrentCardAudio('q');">Play question</button>
+                        </div>
+                        <div class="card-category-label"></div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="card-category-label"></div>
+                        <div class="card-body">
+                            <div class="text-sm font-semibold text-emerald-300 mb-4">✅ ANSWER</div>
+                            <div id="answer-text" class="text-lg text-center"></div>
+                            <button type="button" id="answer-audio-btn" class="audio-btn hidden" onclick="event.stopPropagation(); playCurrentCardAudio('a');">Play answer</button>
+                        </div>
+                        <div class="card-category-label"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="grid grid-cols-5 gap-2">
+                <button onclick="previousCard()" class="col-span-1 theme-button py-4 font-semibold rounded-2xl">←</button>
+                <button onclick="flipCard()" class="col-span-2 theme-button py-4 font-semibold rounded-2xl">Flip Card</button>
+                <button onclick="nextCard()" class="col-span-1 theme-button py-4 font-semibold rounded-2xl">→</button>
+                <button onclick="showHint()" class="col-span-1 theme-button py-4 font-semibold rounded-2xl">💡</button>
+            </div>
+
+            <div class="mt-4">
+                <button onclick="endRound()" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 font-semibold rounded-2xl">End Round</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hint Message -->
+    <div id="message-area" onclick="hideMessage()" 
+         class="hidden fixed top-6 left-1/2 transform -translate-x-1/2 bg-emerald-700 text-white px-8 py-5 rounded-2xl shadow-2xl cursor-pointer z-50 max-w-[90%] w-[520px]">
+        <div id="message-text" class="text-center text-lg leading-relaxed"></div>
+        <div class="text-center text-xs mt-2 opacity-70">(Click to close)</div>
+    </div>
+
+    <!-- End Round Confirm Modal -->
+    <div id="end-round-confirm-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-3 text-white">End round early?</h2>
+            <p id="end-round-confirm-text" class="text-slate-300 mb-8 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="cancelEndRoundConfirm()"
+                        class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Keep playing
+                </button>
+                <button type="button" onclick="confirmEndRound()"
+                        class="py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    End round
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Round Modal -->
+    <div id="end-round-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[60]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-4 text-white">Round Finished!</h2>
+            <div id="final-scores" class="text-xl mb-8 text-slate-200 space-y-2"></div>
+            <button onclick="closeEndRoundModal()" 
+                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <script src="js/catalog.js"></script>
+    <script src="js/pack.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/play.js"></script>
+</body>
+</html>

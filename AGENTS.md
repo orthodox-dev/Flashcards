@@ -1,87 +1,129 @@
 # Flashcard App
 
-Static Bible flashcard web app (v3.0.0). Content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game.
+Static flashcard web app (v4.0.0). Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Other modes (Languages, Trivia) can hold official packs plus packs saved on the device.
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `index.html` | Entire UI and logic (HTML + CSS + vanilla JS). Tailwind CSS via CDN. |
-| `data.json` | All questions. Shape: `{ "sections": { "<CATEGORY NAME>": [ cards ] } }`. |
-| `CopticCross2.png` | Background artwork used by CSS (`--coptic-cross`). |
-| `CopticCross.png` | Present in the repo; not referenced by `index.html`. |
+| `index.html` | Hub: pick Bible / Languages / Trivia. |
+| `mode.html` | Official + personal packs for one mode. |
+| `play.html` | Study/game UI (moved from the old single-page app). |
+| `library.html` | Personal packs stored in this browser. |
+| `import.html` | CSV / XLSX / published Google Sheet CSV / `pack.json` → play or save. |
+| `submit.html` | Convert a template to `pack.json` and send it for review. |
+| `css/app.css` | Shared styles. Tailwind still via CDN. |
+| `js/` | Vanilla JS. Shared: `catalog.js`, `pack.js`, `play.js`, `storage.js`, `spreadsheet.js`, `convert.js`, `import.js`, `audio.js`, `submit.js`. Page scripts: `hub.js`, `mode.js`, `library.js`. |
+| `data/catalog.json` | Official modes and packs (the public list). |
+| `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. |
+| `data/<mode>/<slug>/audio/` | Optional audio files referenced from that pack. |
+| `assets/images/CopticCross2.png` | Background artwork (`--coptic-cross`). |
+| `assets/images/CopticCross.png` | Present; not referenced. |
+| `schema/pack.v1.json` | JSON Schema for `pack.json`. |
+| `schema/templates/` | CSV + XLSX templates and Google Sheet instructions. |
 | `README.md` | Human docs. |
 | `AGENTS.md` | Agent memory (this file). |
 | `STATUS.md` | Current status for future sessions. |
 | `.gitignore` | Ignores OS junk, editor files, `.env`, `node_modules/`, logs, `terminals/`. |
 
-No build step. No other source files.
+No build step. SheetJS is loaded from CDN on Import and Submit only (Excel files).
 
-## One card in `data.json`
+## One card in `pack.json`
 
-Each card object has exactly these fields:
+Each card object has:
 
 ```json
 { "q": "question text", "a": "answer text", "hint": "short cue" }
 ```
 
-- `q`, `a`, `hint` are the only keys stored in JSON.
+Optional:
+
+```json
+{ "q": "...", "a": "...", "hint": "...", "audio": { "q": "audio/file.mp3", "a": "audio/file.mp3" } }
+```
+
+- `q`, `a`, `hint` are the stored text keys. Do not rename them without updating `js/play.js`.
 - At load time JS assigns `id` as `"<SECTION>::<index>"` (not stored in the file).
-- Do not rename `q` / `a` / `hint` or change `sections` without updating `index.html`.
+- Spreadsheet authors use columns `section, question, answer, hint, audio_q, audio_a`. `js/convert.js` maps `question`/`answer` → `q`/`a`.
+
+A pack wraps sections:
+
+```json
+{
+  "id": "shenouda-quizzes",
+  "title": "Quizzes on the Holy Bible",
+  "mode": "bible",
+  "version": "1.0.0",
+  "source": "Pope Shenouda III, Quizzes on the Holy Bible",
+  "sections": { "<CATEGORY NAME>": [ cards ] }
+}
+```
 
 ## UI (what exists)
 
-Two screens: selection, then study/game.
+**Hub** (`index.html`): choose a product area.
 
-**Selection**
+**Mode** (`mode.html?mode=bible`): official packs from `catalog.json`, personal packs for that mode, link to Import.
+
+**Play** (`play.html?source=official&mode=bible&pack=shenouda-quizzes`)
 
 - Collapsible category picker: search, Select All, Clear All, Random 5.
-- Mode: Study or Game.
+- Session type: Study or Game.
 - Round size: 10 / 20 / 30 / all (Study and free-for-all). Rotation uses 5 / 7 / 10 cards per team.
 - Game only: free-for-all vs take-turns rotation; 2–4 named teams; optional random first turn in rotation.
-- Separate seen-history reset for study vs game.
-
-**During a round**
-
+- Separate seen-history reset for study vs game, now keyed per pack.
 - **Flip:** tap the card or **Flip Card**. Front = `q`, back = `a`.
-- **← / →:** previous / next. In study, → on the latest card is “keep in rotation” (−), not a separate next-deck control. In game, → advances the scoring card.
-- **No shuffle button.** Cards are picked at random when a session starts (unseen first when any remain). Category “Random 5” only randomizes which categories are selected.
+- **← / →:** previous / next. In study, → on the latest card is “keep in rotation” (−). In game, → advances the scoring card.
+- **No shuffle button.** Cards are picked at random when a session starts (unseen first when any remain).
 - **💡:** toast hint. Does **not** read `card.hint`; it takes the first `(...)` in `a`, else a generic line.
+- **Audio:** Play question / Play answer buttons show only when that card has `audio.q` / `audio.a`.
 - **Score (Game):** each team has + / −. Free-for-all: every team can score the same card. Rotation: only the active team scores/skips; card front is themed to that team. Skip replaces the card without advancing the round count.
-- **Score (Study):** − keep in rotation, + mark learned (writes that card id to study seen history). Progress = learned / round size.
-- **End Round:** study ends immediately; game asks to confirm if scoring cards remain. Then a results modal and back to selection.
+- **Score (Study):** − keep in rotation, + mark learned. Progress = learned / round size.
+- **End Round:** study ends immediately; game asks to confirm if scoring cards remain. Then a results modal and back to the pack’s selection screen.
 
-Progress lives only in `localStorage` on the device:
+**Import:** CSV, XLSX, published Google Sheet CSV URL, or `pack.json`. Use once (sessionStorage) or save to IndexedDB on this device.
 
-- Study: `bible-flashcards-seen-study`
-- Game: `bible-flashcards-seen-game`
-- Legacy key `bible-flashcards-seen` is migrated then removed.
+**Submit:** same convert step, then download `pack.json` and email it or open a GitHub issue. You approve by adding `data/<mode>/<slug>/pack.json` and a row in `catalog.json`.
 
-Nothing is uploaded.
+Progress lives only on the device:
 
-## How `data.json` is loaded
+- Study: `flashcards-seen-study::<packId>`
+- Game: `flashcards-seen-game::<packId>`
+- Legacy `bible-flashcards-seen-study` / `-game` / `bible-flashcards-seen` are migrated for the Shenouda pack.
 
-On `window.onload`, `loadData()` does `fetch('data.json')`, parses JSON into `allData`, assigns ids, loads seen sets, then renders category cards.
+Personal packs and audio blobs live in IndexedDB (`flashcards-app`). Nothing is uploaded automatically.
 
-Because of `fetch`, the app needs HTTP. Opening the file as `file://` often fails.
+## How a pack is loaded
+
+`play.html` reads `source`, `mode`, and `pack` query params. Official packs: `fetch('data/catalog.json')` then `fetch(entry.path)`. Personal: IndexedDB. One-shot: `sessionStorage`.
+
+Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 
 ## Stack and hosting
 
-- Static HTML + vanilla JS + JSON. Tailwind via CDN already in `index.html`.
+- Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
+
+## Session start
+
+1. Read `STATUS.md` and `AGENTS.md` only.
+2. Run `git status`, `git log -8 --oneline`, `git diff`.
+3. Do not read `play.html` / `pack.json` / the whole repo unless the task needs them.
+4. Summarize branch, uncommitted work, last commit, what STATUS says is next, and any STATUS vs git mismatch. Then wait unless the user already gave the task.
 
 ## Hard rules
 
 - Small diffs only. Do not refactor or rewrite unless asked.
 - No new framework (React, Vue, etc.) unless asked. Do not rip out the existing Tailwind CDN.
-- Do not break or rewrite current cards in `data.json` unless the task is a specific card fix.
-- No secrets, API keys, or model weights in the repo.
+- Do not break or rewrite current cards in the Bible `pack.json` unless the task is a specific card fix.
+- No secrets, API keys, or model weights in the repo. No Google Sheets API.
 - Do not push unless the user asks after review.
+- Do not spawn subagents unless the user has approved them for that task. If a task would go faster with subagents, ask first.
 
 ## How to test locally
 
-Serve this folder over HTTP, then open `index.html` through that server. Example:
+Serve this folder over HTTP:
 
 ```powershell
 python -m http.server 8080
@@ -89,12 +131,21 @@ python -m http.server 8080
 
 Then open http://localhost:8080
 
-Keep `index.html`, `data.json`, and `CopticCross2.png` in the same folder. Opening `index.html` as a file often fails (`fetch('data.json')`).
+Keep `index.html`, `play.html`, `data/`, `js/`, `css/`, and `assets/` together.
+
+## Approving a public pack
+
+1. Convert/review the submitted `pack.json` (and any audio files).
+2. Copy into `data/<mode>/<slug>/pack.json` (audio under that folder’s `audio/`).
+3. Add a row to that mode in `data/catalog.json`.
+4. Commit to `main` only when the user asks after review. Hostinger deploys from `main`.
 
 ## Planned — not built
 
-These are not in the code:
-
-- Custom dataset upload
-- Multiple decks
-- Language-model help via API (not local model weights)
+- Hosted Google Sheet “Make a copy” template URL
+- Formspree (or similar) submit inbox
+- First official Languages or Trivia pack
+- Cloud sync of personal packs
+- Logged-in admin review dashboard
+- Language-model help via API
+- Using `card.hint` for the 💡 button

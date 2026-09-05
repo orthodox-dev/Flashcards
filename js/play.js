@@ -1,0 +1,1194 @@
+let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
+        let SEEN_STORAGE_KEY_GAME = 'flashcards-seen-game::shenouda-quizzes';
+        const SEEN_STORAGE_KEY_LEGACY = 'bible-flashcards-seen';
+
+        let currentPack = null;
+        let currentPackSource = 'official';
+        let currentPackAudioBase = '';
+        let allData = {};
+        let currentQuestions = [];
+        let fullPool = [];
+        let cardHistory = [];
+        let historyIndex = -1;
+        let sessionLimit = 10;
+        let sessionShownCount = 0;
+        let studySeenCardIds = new Set();
+        let gameSeenCardIds = new Set();
+        let sessionActive = false;
+        let numTeams = 1;
+        let teamNames = ["You"];
+        let scores = {};
+        let teamGameEnabled = false;
+        let teamGameActive = false;
+        let teamGameMode = 'free-for-all';
+        let activeTeamIndex = 1;
+        let cardsPerTeam = 0;
+        let sessionDealtCardIds = new Set();
+        let categoryPickerExpanded = false;
+        let rotationStartTeamIndex = 1;
+        let appMode = 'study';
+        let studyRotationQueue = [];
+        let studyLearnedCount = 0;
+
+        function isStudyMode() {
+            return teamGameActive === false;
+        }
+
+        function isTeamMode() {
+            return teamGameActive;
+        }
+
+        function isRotationMode() {
+            return isTeamMode() && teamGameMode === 'rotation';
+        }
+
+        const ROUND_SIZE_STANDARD = [
+            { value: '10', label: '10 Questions' },
+            { value: '20', label: '20 Questions' },
+            { value: '30', label: '30 Questions' },
+            { value: 'all', label: 'All Questions' }
+        ];
+
+        const ROUND_SIZE_ROTATION = [
+            { value: '5', label: '5 cards per team' },
+            { value: '7', label: '7 cards per team' },
+            { value: '10', label: '10 cards per team' }
+        ];
+
+        function isRotationSetup() {
+            const teamSection = document.getElementById('team-game-section');
+            const modeEl = document.getElementById('team-game-mode');
+            return teamGameEnabled &&
+                !teamSection.classList.contains('hidden') &&
+                modeEl && modeEl.value === 'rotation';
+        }
+
+        function getDefaultRoundSize() {
+            return isRotationSetup() ? '7' : '10';
+        }
+
+        function updateRoundSizeOptions() {
+            const select = document.getElementById('round-size');
+            const isRotation = isRotationSetup();
+            const optionSet = isRotation ? 'rotation' : 'standard';
+            const options = isRotation ? ROUND_SIZE_ROTATION : ROUND_SIZE_STANDARD;
+            const current = select.value;
+            const validValues = options.map(o => o.value);
+            const defaultValue = getDefaultRoundSize();
+            const optionSetChanged = select.dataset.optionSet && select.dataset.optionSet !== optionSet;
+            const newValue = (optionSetChanged || !validValues.includes(current))
+                ? defaultValue
+                : current;
+
+            select.dataset.optionSet = optionSet;
+            select.innerHTML = options.map(o =>
+                '<option value="' + o.value + '"' + (o.value === newValue ? ' selected' : '') + '>' + o.label + '</option>'
+            ).join('');
+        }
+
+        function updateStartButtonLabel() {
+            const label = teamGameEnabled ? 'Start Round' : 'Start Studying';
+            document.getElementById('start-study-btn').textContent = label;
+            document.getElementById('start-study-btn-mobile').textContent = label;
+        }
+
+        function updateRoundSizeHint() {
+            updateRoundSizeOptions();
+
+            const hint = document.getElementById('round-size-hint');
+            const label = document.getElementById('round-size-label');
+            const isTeamOpen = teamGameEnabled && !document.getElementById('team-game-section').classList.contains('hidden');
+            const modeEl = document.getElementById('team-game-mode');
+            const mode = modeEl ? modeEl.value : 'free-for-all';
+            const roundVal = document.getElementById('round-size').value;
+            const teams = parseInt(document.getElementById('num-teams')?.value || 2);
+
+            if (isTeamOpen && mode === 'rotation') {
+                label.textContent = 'Cards per team';
+                const perTeam = parseInt(roundVal);
+                hint.textContent = teams + ' teams × ' + perTeam + ' cards = ' + (teams * perTeam) + ' total cards this round';
+                hint.classList.remove('hidden');
+            } else if (isTeamOpen && mode === 'free-for-all') {
+                label.textContent = 'Questions per round';
+                hint.textContent = 'Every team can guess and score on each card';
+                hint.classList.remove('hidden');
+            } else if (appMode === 'study') {
+                label.textContent = 'Cards to learn';
+                hint.textContent = '+ marks a card learned · − keeps it in rotation until you get it';
+                hint.classList.remove('hidden');
+            } else {
+                label.textContent = 'Questions per round';
+                hint.classList.add('hidden');
+            }
+
+            updateRotationStartOption();
+        }
+
+        function setRandomRotationStart(enabled) {
+            const btn = document.getElementById('random-rotation-start');
+            if (!btn) return;
+            btn.classList.toggle('selected', enabled);
+            btn.setAttribute('aria-pressed', enabled);
+        }
+
+        function toggleRandomRotationStart() {
+            const btn = document.getElementById('random-rotation-start');
+            if (!btn) return;
+            setRandomRotationStart(!btn.classList.contains('selected'));
+        }
+
+        function isRandomRotationStartEnabled() {
+            const btn = document.getElementById('random-rotation-start');
+            return btn && btn.classList.contains('selected');
+        }
+
+        function resolveRotationStartTeam() {
+            rotationStartTeamIndex = isRandomRotationStartEnabled()
+                ? Math.floor(Math.random() * numTeams) + 1
+                : 1;
+        }
+
+        function updateRotationStartOption() {
+            const row = document.getElementById('rotation-start-row');
+            if (!row) return;
+            const teamSection = document.getElementById('team-game-section');
+            const mode = document.getElementById('team-game-mode')?.value;
+            const show = teamGameEnabled &&
+                teamSection && !teamSection.classList.contains('hidden') &&
+                mode === 'rotation';
+            row.classList.toggle('hidden', !show);
+        }
+
+        function syncActiveTeamFromCardCount() {
+            if (!isRotationMode()) {
+                activeTeamIndex = 1;
+                return;
+            }
+            if (sessionShownCount <= 0) {
+                activeTeamIndex = rotationStartTeamIndex;
+                return;
+            }
+            const startOffset = rotationStartTeamIndex - 1;
+            activeTeamIndex = ((sessionShownCount - 1 + startOffset) % numTeams) + 1;
+        }
+
+        function getTeamCardNumber() {
+            if (!isRotationMode() || sessionShownCount <= 0) return 0;
+            return Math.floor((sessionShownCount - 1) / numTeams) + 1;
+        }
+
+        // Coptic Orthodox–inspired liturgical colors: gold, red, blue, pearl
+        const TEAM_COLORS = [
+            { panelBg: '#2A2410', border: '#C9A227', accent: '#E8C547', text: '#FFF8E7', score: '#E8C547', cardBg: '#352C12' },
+            { panelBg: '#2A1018', border: '#9B2335', accent: '#D64555', text: '#FFE8EC', score: '#F07178', cardBg: '#3A1520' },
+            { panelBg: '#0F1E32', border: '#2B5F8A', accent: '#5B9BD5', text: '#E8F2FC', score: '#7EB8E8', cardBg: '#152A42' },
+            { panelBg: '#3D3A36', border: '#FFFBF5', accent: '#FFFFFF', text: '#FFFFFF', score: '#FFFFFF', cardBg: '#4A4743', skipText: '#1a1a18' }
+        ];
+
+        function getTeamColor(teamIndex) {
+            return TEAM_COLORS[(teamIndex - 1) % TEAM_COLORS.length];
+        }
+
+        function applyQuestionCardTheme(teamIndex) {
+            const flipCard = document.getElementById('flip-card');
+            if (isRotationMode() && teamIndex) {
+                const c = getTeamColor(teamIndex);
+                flipCard.style.setProperty('--card-front-bg', c.cardBg);
+                flipCard.style.setProperty('--card-front-border', c.border);
+                flipCard.style.setProperty('--card-front-text', c.text);
+                flipCard.style.setProperty('--card-front-label', c.accent);
+                flipCard.style.setProperty('--card-cross-opacity', teamIndex === 4 ? '0.09' : '0.08');
+            } else {
+                flipCard.style.removeProperty('--card-front-bg');
+                flipCard.style.removeProperty('--card-front-border');
+                flipCard.style.removeProperty('--card-front-text');
+                flipCard.style.removeProperty('--card-front-label');
+                flipCard.style.setProperty('--card-cross-opacity', '0.07');
+            }
+        }
+
+        async function loadData() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const source = params.get('source') || 'official';
+                const mode = params.get('mode') || 'bible';
+                const packId = params.get('pack') || 'shenouda-quizzes';
+                currentPack = await resolvePlayPack(source, mode, packId);
+                currentPackSource = currentPack.sourceType || source;
+                currentPackAudioBase = currentPack.audioBase || '';
+                allData = { sections: currentPack.sections };
+                assignCardIds();
+                SEEN_STORAGE_KEY_STUDY = seenStorageKey('study', currentPack.id);
+                SEEN_STORAGE_KEY_GAME = seenStorageKey('game', currentPack.id);
+                migrateLegacyBibleSeen(currentPack.id);
+                loadSeenCards();
+                renderSectionCards();
+                applyStudyDefaults();
+                applyPackChrome();
+            } catch (err) {
+                showLoadError(err);
+            }
+        }
+
+        function applyPackChrome() {
+            const title = currentPack && currentPack.title ? currentPack.title : 'Flashcards';
+            document.title = title + ' v4.0.0';
+            const heading = document.getElementById('pack-title');
+            if (heading) heading.textContent = title;
+            const version = document.getElementById('pack-version');
+            if (version) version.textContent = 'v4.0.0';
+            const subtitle = document.getElementById('pack-subtitle');
+            if (subtitle) {
+                subtitle.textContent = currentPack.source || currentPack.description || '';
+            }
+            const modeLink = document.getElementById('back-to-mode');
+            if (modeLink && currentPack.mode) {
+                modeLink.href = 'mode.html?mode=' + encodeURIComponent(currentPack.mode);
+            }
+        }
+
+        function showLoadError(err) {
+            const screen = document.getElementById('selection-screen');
+            if (!screen) return;
+            screen.innerHTML = '<div class="panel rounded-2xl shadow p-6"><p class="hub-error">Could not load this pack. ' +
+                (err && err.message ? err.message : '') +
+                '</p><p class="mt-4"><a href="index.html" class="text-emerald-400 underline">Back to home</a></p></div>';
+            setMobileStartBarVisible(false);
+        }
+
+        function syncCardAudioButtons() {
+            const card = getCurrentCard();
+            const qBtn = document.getElementById('question-audio-btn');
+            const aBtn = document.getElementById('answer-audio-btn');
+            if (!qBtn || !aBtn) return;
+            qBtn.classList.toggle('hidden', !cardHasAudio(card, 'q'));
+            aBtn.classList.toggle('hidden', !cardHasAudio(card, 'a'));
+        }
+
+        function assignCardIds() {
+            Object.keys(allData.sections).forEach(section => {
+                allData.sections[section].forEach((card, index) => {
+                    card.id = section + '::' + index;
+                });
+            });
+        }
+
+        function getSeenStorageKey(mode) {
+            return mode === 'study' ? SEEN_STORAGE_KEY_STUDY : SEEN_STORAGE_KEY_GAME;
+        }
+
+        function getSeenCardIdsSet(mode) {
+            return mode === 'study' ? studySeenCardIds : gameSeenCardIds;
+        }
+
+        function getActiveSeenMode() {
+            if (sessionActive) {
+                return teamGameActive ? 'game' : 'study';
+            }
+            return appMode;
+        }
+
+        function loadSeenSet(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? new Set(JSON.parse(raw)) : new Set();
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function loadSeenCards() {
+            studySeenCardIds = loadSeenSet(SEEN_STORAGE_KEY_STUDY);
+            gameSeenCardIds = loadSeenSet(SEEN_STORAGE_KEY_GAME);
+
+            const legacy = localStorage.getItem(SEEN_STORAGE_KEY_LEGACY);
+            if (legacy) {
+                try {
+                    const ids = JSON.parse(legacy);
+                    if (studySeenCardIds.size === 0 && gameSeenCardIds.size === 0 && Array.isArray(ids)) {
+                        studySeenCardIds = new Set(ids);
+                        gameSeenCardIds = new Set(ids);
+                        saveSeenCards('study');
+                        saveSeenCards('game');
+                    }
+                    localStorage.removeItem(SEEN_STORAGE_KEY_LEGACY);
+                } catch (e) {
+                    localStorage.removeItem(SEEN_STORAGE_KEY_LEGACY);
+                }
+            }
+
+            updateSeenProgressSummary();
+        }
+
+        function saveSeenCards(mode) {
+            const set = getSeenCardIdsSet(mode);
+            localStorage.setItem(getSeenStorageKey(mode), JSON.stringify([...set]));
+            updateSeenProgressSummary();
+        }
+
+        function isCardSeen(card) {
+            const set = getSeenCardIdsSet(getActiveSeenMode());
+            return card && card.id && set.has(card.id);
+        }
+
+        function markCardSeen(card) {
+            const mode = getActiveSeenMode();
+            const set = getSeenCardIdsSet(mode);
+            if (!card || !card.id || set.has(card.id)) return;
+            set.add(card.id);
+            saveSeenCards(mode);
+        }
+
+        function getUnseenCards(pool) {
+            return pool.filter(card => !isCardSeen(card));
+        }
+
+        function getAllCards() {
+            const all = [];
+            Object.values(allData.sections).forEach(cards => { all.push(...cards); });
+            return all;
+        }
+
+        function pickRandomCard(cards) {
+            return cards[Math.floor(Math.random() * cards.length)];
+        }
+
+        function pickSkipReplacementCard(excludeId) {
+            const exclude = (pool) => pool.filter(card => card.id !== excludeId);
+
+            const unseenInSelection = exclude(getUnseenCards(fullPool));
+            if (unseenInSelection.length > 0) return pickRandomCard(unseenInSelection);
+
+            const unseenInAll = exclude(getUnseenCards(getAllCards()));
+            if (unseenInAll.length > 0) return pickRandomCard(unseenInAll);
+
+            const reviewInSelection = exclude(fullPool);
+            if (reviewInSelection.length > 0) return pickRandomCard(reviewInSelection);
+
+            const reviewInAll = exclude(getAllCards());
+            if (reviewInAll.length > 0) return pickRandomCard(reviewInAll);
+
+            return null;
+        }
+
+        function getAvailableScoringCards() {
+            const unseen = getUnseenCards(fullPool);
+            const fresh = unseen.filter(card => !sessionDealtCardIds.has(card.id));
+            if (fresh.length > 0) return fresh;
+            if (unseen.length > 0) return unseen;
+            return fullPool.filter(card => !sessionDealtCardIds.has(card.id));
+        }
+
+        function replaceCurrentCard(next) {
+            if (cardHistory.length === 0) {
+                cardHistory = [next];
+                historyIndex = 0;
+            } else {
+                cardHistory[historyIndex] = next;
+            }
+            updateCard();
+        }
+
+        function skipToNewCard() {
+            const current = getCurrentCard();
+            const currentId = current ? current.id : null;
+            if (current) markCardSeen(current);
+
+            const next = pickSkipReplacementCard(currentId);
+            if (!next) {
+                showMessage('No other cards available to skip to.');
+                return;
+            }
+
+            replaceCurrentCard(next);
+        }
+
+        function advanceScoringCard() {
+            if (sessionShownCount >= sessionLimit) {
+                showMessage('All ' + sessionLimit + ' scoring cards have been dealt this round.');
+                return;
+            }
+
+            const current = getCurrentCard();
+            if (current) markCardSeen(current);
+
+            const pool = getAvailableScoringCards();
+            if (pool.length === 0) {
+                showMessage('No more cards available for this round.');
+                return;
+            }
+
+            const next = pickRandomCard(pool);
+            sessionDealtCardIds.add(next.id);
+            sessionShownCount++;
+            syncActiveTeamFromCardCount();
+            replaceCurrentCard(next);
+            if (isTeamMode()) renderScoreBar();
+        }
+
+        function skipCardForTeam(team) {
+            if (!isTeamMode()) return;
+            if (isRotationMode() && team !== activeTeamIndex) {
+                showMessage('Only ' + teamNames[activeTeamIndex - 1] + ' can skip this card.');
+                return;
+            }
+            skipToNewCard();
+        }
+
+        function getCurrentCard() {
+            return cardHistory[historyIndex] || null;
+        }
+
+        function getCardSection(card) {
+            if (!card || !card.id) return '';
+            return card.id.split('::')[0];
+        }
+
+        function updateCardCategoryLabels(section) {
+            document.querySelectorAll('.card-category-label').forEach(el => {
+                el.textContent = section;
+            });
+        }
+
+        function countSeenInPool(pool) {
+            return pool.filter(card => isCardSeen(card)).length;
+        }
+
+        function getSeenCounts(mode) {
+            let total = 0;
+            Object.values(allData.sections).forEach(cards => { total += cards.length; });
+            const seen = getSeenCardIdsSet(mode).size;
+            return { seen, unseen: Math.max(0, total - seen) };
+        }
+
+        function updateSeenProgressSummary() {
+            const el = document.getElementById('seen-progress-summary');
+            if (!el || !allData.sections) return;
+
+            const study = getSeenCounts('study');
+            const game = getSeenCounts('game');
+            el.textContent = 'Study: ' + study.seen + ' seen · ' + study.unseen + ' new' +
+                ' — Game: ' + game.seen + ' seen · ' + game.unseen + ' new';
+        }
+
+        function updateResetSeenButton() {
+            const btn = document.getElementById('reset-seen-btn');
+            if (!btn) return;
+            const modeLabel = appMode === 'study' ? 'study' : 'game';
+            btn.textContent = 'Reset ' + modeLabel + ' seen card history';
+        }
+
+        function resetSeenCards() {
+            const mode = appMode;
+            const modeLabel = mode === 'study' ? 'study' : 'game';
+            if (!confirm('Clear ' + modeLabel + ' seen card history? The other mode will not be affected.')) return;
+
+            if (mode === 'study') {
+                studySeenCardIds = new Set();
+                localStorage.removeItem(SEEN_STORAGE_KEY_STUDY);
+            } else {
+                gameSeenCardIds = new Set();
+                localStorage.removeItem(SEEN_STORAGE_KEY_GAME);
+            }
+
+            updateSeenProgressSummary();
+            showMessage(modeLabel.charAt(0).toUpperCase() + modeLabel.slice(1) + ' seen card history cleared.');
+        }
+
+        function setAppMode(mode) {
+            appMode = mode;
+            teamGameEnabled = mode === 'game';
+
+            document.getElementById('mode-study-btn').classList.toggle('selected', mode === 'study');
+            document.getElementById('mode-study-btn').setAttribute('aria-pressed', mode === 'study');
+            document.getElementById('mode-game-btn').classList.toggle('selected', mode === 'game');
+            document.getElementById('mode-game-btn').setAttribute('aria-pressed', mode === 'game');
+
+            const teamSection = document.getElementById('team-game-section');
+            teamSection.classList.toggle('hidden', mode !== 'game');
+
+            if (mode === 'game') {
+                updateTeamNameInputs();
+            } else {
+                numTeams = 1;
+                teamNames = ['You'];
+            }
+
+            updateRoundSizeHint();
+            updateStartButtonLabel();
+            updateResetSeenButton();
+        }
+
+        function applyStudyDefaults() {
+            setRandomRotationStart(false);
+            setAppMode('study');
+            initCategoryPicker();
+            updateSelectionSummary();
+        }
+
+        function initCategoryPicker() {
+            setCategoryPickerExpanded(false);
+        }
+
+        function setCategoryPickerExpanded(expanded) {
+            categoryPickerExpanded = expanded;
+            const body = document.getElementById('category-picker-body');
+            const chevron = document.getElementById('category-chevron');
+            const toggle = document.getElementById('category-toggle');
+
+            body.classList.toggle('expanded', expanded);
+            body.classList.toggle('collapsed', !expanded);
+            chevron.innerHTML = expanded ? '&#9650;' : '&#9660;';
+            toggle.setAttribute('aria-expanded', expanded);
+            updateSelectionSummary();
+        }
+
+        function toggleCategoryPicker() {
+            setCategoryPickerExpanded(!categoryPickerExpanded);
+        }
+
+        function formatSelectionSummary(selected, questionCount, searchQuery, visibleCount, totalCount) {
+            if (selected.length === 0) {
+                return { text: 'Select at least one category', isError: true };
+            }
+            const catLabel = selected.length === 1 ? 'category' : 'categories';
+            const qLabel = questionCount === 1 ? 'question' : 'questions';
+            let text = selected.length + ' ' + catLabel + ' · ' + questionCount + ' ' + qLabel + ' selected';
+            if (searchQuery && visibleCount !== totalCount) {
+                text += ' · showing ' + visibleCount + ' matches';
+            }
+            return { text, isError: false };
+        }
+
+        function setStartButtonsEnabled(enabled) {
+            document.querySelectorAll('.start-study-btn').forEach(btn => {
+                btn.disabled = !enabled;
+            });
+        }
+
+        function setMobileStartBarVisible(visible) {
+            document.getElementById('mobile-start-bar').classList.toggle('hidden', !visible);
+        }
+
+        function renderSectionCards() {
+            const container = document.getElementById('section-cards');
+            container.innerHTML = '';
+
+            Object.keys(allData.sections).forEach(section => {
+                const count = allData.sections[section].length;
+                if (count === 0) return;
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'section-card selected';
+                card.dataset.section = section;
+                card.setAttribute('aria-pressed', 'true');
+
+                const body = document.createElement('div');
+                body.className = 'section-card-body';
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'section-card-name';
+                nameEl.textContent = section;
+
+                const countEl = document.createElement('span');
+                countEl.className = 'section-card-count';
+                countEl.textContent = count + (count === 1 ? ' card' : ' cards');
+
+                const checkEl = document.createElement('span');
+                checkEl.className = 'section-card-check';
+                checkEl.setAttribute('aria-hidden', 'true');
+                checkEl.textContent = '\u2713';
+
+                body.appendChild(nameEl);
+                body.appendChild(countEl);
+                card.appendChild(body);
+                card.appendChild(checkEl);
+                card.onclick = () => toggleSectionCard(card);
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSectionCard(card) {
+            setCardSelected(card, !card.classList.contains('selected'));
+            updateSelectionSummary();
+        }
+
+        function filterSections() {
+            const query = document.getElementById('section-search').value.trim().toLowerCase();
+            document.querySelectorAll('.section-card').forEach(card => {
+                const name = card.dataset.section.toLowerCase();
+                card.classList.toggle('hidden-by-search', query && !name.includes(query));
+            });
+            updateSelectionSummary();
+        }
+
+        function updateSelectionSummary() {
+            const selected = getSelectedSections();
+            const questionCount = selected.reduce((sum, sec) => {
+                return sum + (allData.sections[sec] ? allData.sections[sec].length : 0);
+            }, 0);
+
+            const searchQuery = document.getElementById('section-search').value.trim().toLowerCase();
+            const totalCards = document.querySelectorAll('.section-card').length;
+            const visibleCount = document.querySelectorAll('.section-card:not(.hidden-by-search)').length;
+            const { text, isError } = formatSelectionSummary(selected, questionCount, searchQuery, visibleCount, totalCards);
+
+            const summary = document.getElementById('selection-summary');
+            const toggleSummary = document.getElementById('category-toggle-summary');
+            const mobileSummary = document.getElementById('mobile-selection-summary');
+
+            summary.textContent = categoryPickerExpanded ? text : '';
+            summary.className = 'text-sm mt-3 ' + (isError ? 'text-amber-400' : 'text-slate-400');
+
+            toggleSummary.textContent = text;
+            toggleSummary.className = 'text-sm truncate mt-0.5 ' + (isError ? 'text-amber-400' : 'text-slate-400');
+
+            mobileSummary.textContent = text;
+            mobileSummary.className = 'text-xs text-center mb-2 truncate ' + (isError ? 'text-amber-400' : 'text-slate-400');
+
+            setStartButtonsEnabled(!isError);
+        }
+
+        function updateTeamNameInputs() {
+            numTeams = parseInt(document.getElementById('num-teams').value);
+            const container = document.getElementById('team-names');
+            container.innerHTML = '';
+            const defaults = ["Team A", "Team B", "Team C", "Team D"];
+
+            for (let i = 0; i < numTeams; i++) {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <input type="text" id="team-name-${i+1}" value="${defaults[i]}" 
+                           placeholder="Team ${String.fromCharCode(65 + i)}"
+                           class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white">
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function getSelectedSections() {
+            return Array.from(document.querySelectorAll('.section-card.selected')).map(card => card.dataset.section);
+        }
+
+        function setCardSelected(card, selected) {
+            card.classList.toggle('selected', selected);
+            card.setAttribute('aria-pressed', selected);
+        }
+
+        function selectAllSections() {
+            const query = document.getElementById('section-search').value.trim().toLowerCase();
+            document.querySelectorAll('.section-card').forEach(card => {
+                if (!query || card.dataset.section.toLowerCase().includes(query)) {
+                    setCardSelected(card, true);
+                }
+            });
+            updateSelectionSummary();
+        }
+
+        function clearAllSections() {
+            document.querySelectorAll('.section-card').forEach(card => setCardSelected(card, false));
+            updateSelectionSummary();
+        }
+
+        function selectRandomSections() {
+            const allCards = Array.from(document.querySelectorAll('.section-card'));
+            if (allCards.length === 0) return;
+
+            allCards.forEach(card => setCardSelected(card, false));
+
+            const shuffled = [...allCards].sort(() => Math.random() - 0.5);
+            const count = Math.min(5, shuffled.length);
+            for (let i = 0; i < count; i++) {
+                setCardSelected(shuffled[i], true);
+            }
+            updateSelectionSummary();
+        }
+
+        function resolveTeamSetup() {
+            if (!teamGameEnabled) {
+                numTeams = 1;
+                teamNames = ["You"];
+                return;
+            }
+
+            numTeams = parseInt(document.getElementById('num-teams').value);
+            teamGameMode = document.getElementById('team-game-mode').value;
+            teamNames = [];
+            for (let i = 0; i < numTeams; i++) {
+                const input = document.getElementById(`team-name-${i+1}`);
+                let name = input ? input.value.trim() : '';
+                if (!name) {
+                    name = "Team " + String.fromCharCode(65 + i);
+                }
+                teamNames.push(name);
+            }
+        }
+
+        function resolveSessionLimit(roundSize) {
+            if (isTeamMode() && teamGameMode === 'rotation') {
+                cardsPerTeam = parseInt(roundSize);
+                sessionLimit = cardsPerTeam * numTeams;
+                return;
+            }
+            cardsPerTeam = 0;
+            sessionLimit = roundSize === 'all' ? fullPool.length : parseInt(roundSize);
+        }
+
+        function initStudySession() {
+            const unseen = getUnseenCards(fullPool);
+            const source = unseen.length > 0 ? unseen : fullPool;
+            const shuffled = [...source].sort(() => Math.random() - 0.5);
+            const count = Math.min(sessionLimit, shuffled.length);
+            studyRotationQueue = shuffled.slice(0, count);
+            studyLearnedCount = 0;
+            sessionShownCount = 0;
+        }
+
+        function pickNextStudyCard(excludeId) {
+            const pool = studyRotationQueue.filter(card => card.id !== excludeId);
+            if (pool.length > 0) return pickRandomCard(pool);
+            if (studyRotationQueue.length > 0) return studyRotationQueue[0];
+            return null;
+        }
+
+        function updateStudyBar() {
+            const learnedEl = document.getElementById('study-learned-count');
+            const queueEl = document.getElementById('study-queue-count');
+            if (learnedEl) {
+                learnedEl.textContent = studyLearnedCount + ' / ' + sessionLimit;
+            }
+            if (queueEl) {
+                const remaining = studyRotationQueue.length;
+                queueEl.textContent = remaining + (remaining === 1 ? ' card' : ' cards') + ' in rotation';
+            }
+        }
+
+        function renderStudyBar() {
+            const container = document.getElementById('score-bar');
+            container.innerHTML = '';
+            container.className = 'study-bar';
+            container.innerHTML = `
+                <div class="study-bar-panel">
+                    <div class="study-bar-label">Learned this round</div>
+                    <div id="study-learned-count" class="study-bar-count">${studyLearnedCount} / ${sessionLimit}</div>
+                    <div id="study-queue-count" class="study-bar-queue"></div>
+                    <p class="study-bar-hint">− keep in rotation · + mark learned</p>
+                    <div class="flex justify-between gap-2 mt-3">
+                        <button onclick="studyKeepInRotation()"
+                                class="flex-1 bg-red-700 hover:bg-red-800 text-white text-sm py-2.5 rounded-lg font-semibold touch-manipulation">−</button>
+                        <button onclick="studyMarkLearned()"
+                                class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm py-2.5 rounded-lg font-semibold touch-manipulation">+</button>
+                    </div>
+                </div>
+            `;
+            updateStudyBar();
+        }
+
+        function studyMarkLearned() {
+            const current = getCurrentCard();
+            if (!current) return;
+
+            markCardSeen(current);
+            studyRotationQueue = studyRotationQueue.filter(card => card.id !== current.id);
+            studyLearnedCount++;
+            playPointSound(true);
+            updateStudyBar();
+
+            if (studyLearnedCount >= sessionLimit || studyRotationQueue.length === 0) {
+                endRound();
+                return;
+            }
+
+            replaceCurrentCard(pickRandomCard(studyRotationQueue));
+        }
+
+        function studyKeepInRotation() {
+            const current = getCurrentCard();
+            if (!current) return;
+
+            playPointSound(false);
+
+            if (studyRotationQueue.length <= 1) {
+                document.getElementById('flip-card').classList.remove('flipped');
+                showMessage('Keep studying this card — tap + when you know it.');
+                return;
+            }
+
+            const next = pickNextStudyCard(current.id);
+            if (next) replaceCurrentCard(next);
+        }
+
+        function startStudy() {
+            if (getSelectedSections().length === 0) return;
+
+            sessionActive = true;
+            resolveTeamSetup();
+
+            const selected = getSelectedSections();
+            let allSelected = [];
+
+            selected.forEach(sec => {
+                if (allData.sections[sec]) allSelected = allSelected.concat(allData.sections[sec]);
+            });
+
+            if (allSelected.length === 0) {
+                alert("Please select at least one section.");
+                return;
+            }
+
+            const roundSize = document.getElementById('round-size').value;
+            fullPool = allSelected;
+            currentQuestions = fullPool;
+
+            teamGameActive = teamGameEnabled;
+            if (teamGameActive) {
+                teamGameMode = document.getElementById('team-game-mode').value;
+            }
+            resolveSessionLimit(roundSize);
+            sessionDealtCardIds = new Set();
+            if (isRotationMode()) {
+                resolveRotationStartTeam();
+            } else {
+                rotationStartTeamIndex = 1;
+            }
+            activeTeamIndex = rotationStartTeamIndex;
+
+            if (isStudyMode()) {
+                initStudySession();
+                if (studyRotationQueue.length === 0) {
+                    alert('No cards available in this selection.');
+                    return;
+                }
+                const firstCard = pickRandomCard(studyRotationQueue);
+                cardHistory = [firstCard];
+                historyIndex = 0;
+            } else {
+                const unseen = getUnseenCards(fullPool);
+                const startPool = unseen.length > 0 ? unseen : fullPool;
+                const firstCard = pickRandomCard(startPool);
+
+                cardHistory = [firstCard];
+                historyIndex = 0;
+
+                if (!isCardSeen(firstCard)) {
+                    sessionShownCount = 1;
+                    sessionDealtCardIds.add(firstCard.id);
+                } else {
+                    sessionShownCount = 0;
+                }
+            }
+
+            scores = {};
+            for (let i = 1; i <= numTeams; i++) scores[i] = 0;
+
+            document.getElementById('selection-screen').classList.add('hidden');
+            document.getElementById('study-screen').classList.remove('hidden');
+            setMobileStartBarVisible(false);
+
+            syncActiveTeamFromCardCount();
+            renderScoreBar();
+            updateCard();
+
+            if (isTeamMode() && isCardSeen(firstCard)) {
+                const skipWho = isRotationMode() ? teamNames[activeTeamIndex - 1] : 'a team';
+                showMessage('Starting card was already seen. Tap Skip under ' + skipWho + ' for a different question.');
+            } else if (isRotationMode()) {
+                const randomNote = isRandomRotationStartEnabled() ? ' (random start)' : '';
+                showMessage(teamNames[activeTeamIndex - 1] + ' goes first' + randomNote + '. Each team gets ' + cardsPerTeam + ' cards (' + sessionLimit + ' total).');
+            } else if (isStudyMode()) {
+                const unseen = getUnseenCards(fullPool);
+                if (unseen.length === 0) {
+                    showMessage("You've seen every card in this selection. Reviewing cards until you mark them learned.");
+                } else {
+                    showMessage('Tap + when you know a card · tap − to keep it in rotation.');
+                }
+            }
+        }
+
+        function buildTeamScorePanel(teamIndex, { isActive = false, isInactive = false } = {}) {
+            const c = getTeamColor(teamIndex);
+            const div = document.createElement('div');
+            const panelClasses = ['score-panel', 'p-3', 'rounded-2xl', 'shadow', 'text-center'];
+            if (isActive) panelClasses.push('score-panel--active');
+            if (isInactive) panelClasses.push('score-panel--inactive');
+            div.className = panelClasses.join(' ');
+            div.style.backgroundColor = c.panelBg;
+            div.style.border = '2px solid ' + c.border;
+            if (isActive) {
+                div.style.boxShadow = '0 0 0 3px ' + c.accent + ', 0 0 20px ' + c.border + '66, 0 4px 14px rgba(0,0,0,0.35)';
+            }
+
+            const showSkip = isTeamMode() && (!isRotationMode() || teamIndex === activeTeamIndex);
+            const lightBtnText = c.skipText || '#fff';
+            const plusBtnStyle = c.skipText
+                ? 'background-color:' + c.border + ';color:' + c.skipText
+                : 'background-color:' + c.border + ';color:#fff';
+            const skipBtn = showSkip
+                ? `<button onclick="skipCardForTeam(${teamIndex})" class="score-panel-skip w-full mt-2 text-xs py-2 rounded-lg touch-manipulation font-medium" style="background-color:${c.border};color:${lightBtnText};border:2px solid ${c.accent}">Skip</button>`
+                : '';
+            const turnLabel = isActive
+                ? `<div class="score-panel-turn text-xs font-semibold mb-1" style="color:${c.accent}">Their turn</div>`
+                : '';
+            const scoreBtnClass = isRotationMode() && !isActive
+                ? 'opacity-40 cursor-not-allowed'
+                : '';
+            div.innerHTML = `
+                ${turnLabel}
+                <div class="score-panel-name" style="color:${c.accent}">${teamNames[teamIndex - 1]}</div>
+                <div id="score-${teamIndex}" class="score-panel-score" style="color:${c.score}">${scores[teamIndex]}</div>
+                <div class="score-panel-controls flex justify-between gap-2 ${scoreBtnClass}">
+                    <button onclick="awardPoint(${teamIndex}, -1)" class="flex-1 bg-red-700 hover:bg-red-800 text-white text-xs py-1 rounded-lg">−</button>
+                    <button onclick="awardPoint(${teamIndex}, 1)" class="flex-1 text-xs py-1 rounded-lg font-medium" style="${plusBtnStyle}">+</button>
+                </div>
+                ${skipBtn}
+            `;
+            return div;
+        }
+
+        function renderScoreBar() {
+            const container = document.getElementById('score-bar');
+            container.innerHTML = '';
+
+            if (isStudyMode()) {
+                renderStudyBar();
+                return;
+            }
+
+            const rotation = isRotationMode() && numTeams > 1;
+
+            container.className = rotation ? 'score-bar score-bar--rotation' : 'score-bar score-bar--ffa';
+
+            if (rotation) {
+                container.appendChild(buildTeamScorePanel(activeTeamIndex, { isActive: true }));
+                const inactiveStack = document.createElement('div');
+                inactiveStack.className = 'score-inactive-stack';
+                for (let i = 1; i <= numTeams; i++) {
+                    if (i !== activeTeamIndex) {
+                        inactiveStack.appendChild(buildTeamScorePanel(i, { isInactive: true }));
+                    }
+                }
+                container.appendChild(inactiveStack);
+                return;
+            }
+
+            for (let i = 1; i <= numTeams; i++) {
+                container.appendChild(buildTeamScorePanel(i));
+            }
+        }
+
+        function awardPoint(team, change) {
+            if (isRotationMode() && team !== activeTeamIndex) {
+                showMessage('Only ' + teamNames[activeTeamIndex - 1] + ' can score on this card.');
+                return;
+            }
+            scores[team] += change;
+            if (scores[team] < 0) scores[team] = 0;
+            document.getElementById(`score-${team}`).innerText = scores[team];
+
+            // Play sound
+            playPointSound(change > 0);
+        }
+
+        function playPointSound(isPositive) {
+            try {
+                const audio = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audio.createOscillator();
+                const gain = audio.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(isPositive ? 880 : 500, audio.currentTime);
+                gain.gain.setValueAtTime(0.35, audio.currentTime);
+
+                oscillator.connect(gain);
+                gain.connect(audio.destination);
+
+                oscillator.start();
+
+                setTimeout(() => {
+                    gain.gain.linearRampToValueAtTime(0.001, audio.currentTime + 0.25);
+                }, 80);
+
+                setTimeout(() => oscillator.stop(), 350);
+            } catch(e) {}
+        }
+
+        function backToSelection() {
+            stopCardAudio();
+            sessionActive = false;
+            document.getElementById('study-screen').classList.add('hidden');
+            document.getElementById('selection-screen').classList.remove('hidden');
+            setMobileStartBarVisible(true);
+            updateSeenProgressSummary();
+        }
+
+        function updateCard() {
+            const card = getCurrentCard();
+            if (!card) return;
+
+            document.getElementById('question-text').innerText = card.q;
+            document.getElementById('answer-text').innerText = card.a;
+            updateCardCategoryLabels(getCardSection(card));
+            document.getElementById('flip-card').classList.remove('flipped');
+
+            if (isRotationMode()) {
+                applyQuestionCardTheme(activeTeamIndex);
+            } else {
+                applyQuestionCardTheme(null);
+            }
+
+            if (!isStudyMode()) {
+                const progress = Math.min((sessionShownCount / sessionLimit) * 100, 100);
+                document.getElementById('progress-bar').style.width = progress + '%';
+            }
+
+            if (isStudyMode()) {
+                const progress = sessionLimit > 0 ? Math.min((studyLearnedCount / sessionLimit) * 100, 100) : 0;
+                document.getElementById('progress-bar').style.width = progress + '%';
+                document.getElementById('progress-text').innerText =
+                    studyLearnedCount + ' / ' + sessionLimit + ' learned';
+                updateStudyBar();
+            } else if (isRotationMode() && sessionShownCount > 0) {
+                document.getElementById('progress-text').innerText =
+                    teamNames[activeTeamIndex - 1] + ' · card ' + getTeamCardNumber() + '/' + cardsPerTeam +
+                    ' · ' + sessionShownCount + '/' + sessionLimit + ' total';
+            } else {
+                const progressLabel = isTeamMode() ? 'scoring cards' : 'cards';
+                document.getElementById('progress-text').innerText =
+                    sessionShownCount + ' / ' + sessionLimit + ' ' + progressLabel;
+            }
+
+            const unseenLeft = getUnseenCards(fullPool).length;
+            const seenInPool = countSeenInPool(fullPool);
+            const statusEl = document.getElementById('seen-status-text');
+            const isNew = !isCardSeen(card);
+            let teamNote = '';
+            if (isStudyMode()) {
+                statusEl.textContent = (isNew ? 'New card' : 'Review card') +
+                    ' · ' + studyRotationQueue.length + ' in rotation · − try again · + learned';
+            } else {
+                if (isRotationMode()) {
+                    teamNote = ' · Take turns: Team 1 → 2 → 3 → 4 → repeat · Skip or → for next card';
+                } else if (isTeamMode()) {
+                    teamNote = ' · All teams compete · Skip replaces card · → advances round';
+                }
+                statusEl.textContent = (isNew ? 'New card' : 'Review card') +
+                    ' · ' + unseenLeft + ' unseen · ' + seenInPool + ' seen in selection' + teamNote;
+            }
+
+            stopCardAudio();
+            syncCardAudioButtons();
+        }
+
+        function flipCard() {
+            document.getElementById('flip-card').classList.toggle('flipped');
+            stopCardAudio();
+        }
+
+        function showHint() {
+            const card = getCurrentCard();
+            if (!card) return;
+            const match = card.a.match(/\(([^)]+)\)/);
+            const hint = match ? `Hint: See ${match[1]}` : "Hint: Think about the biblical story.";
+            showMessage(hint);
+        }
+
+        function isGameRoundComplete() {
+            return sessionShownCount >= sessionLimit;
+        }
+
+        function endRound() {
+            if (isTeamMode() && !isGameRoundComplete()) {
+                const dealt = sessionShownCount;
+                const total = sessionLimit;
+                const remaining = Math.max(0, total - dealt);
+                document.getElementById('end-round-confirm-text').textContent =
+                    'Only ' + dealt + ' of ' + total + ' scoring cards have been dealt' +
+                    (remaining > 0 ? ' (' + remaining + ' remaining).' : '.') +
+                    ' End the round anyway?';
+                document.getElementById('end-round-confirm-modal').classList.remove('hidden');
+                return;
+            }
+            finishEndRound();
+        }
+
+        function cancelEndRoundConfirm() {
+            document.getElementById('end-round-confirm-modal').classList.add('hidden');
+        }
+
+        function confirmEndRound() {
+            cancelEndRoundConfirm();
+            finishEndRound();
+        }
+
+        function finishEndRound() {
+            if (isTeamMode()) {
+                const current = getCurrentCard();
+                if (current) markCardSeen(current);
+            }
+
+            let html = '';
+            if (isStudyMode()) {
+                html = `<div>You learned <span class="font-bold text-emerald-400">${studyLearnedCount}</span> ` +
+                    (studyLearnedCount === 1 ? 'card' : 'cards') + ' this round.</div>';
+                if (studyRotationQueue.length > 0) {
+                    html += `<div class="text-sm text-slate-400 mt-2">${studyRotationQueue.length} still in rotation.</div>`;
+                }
+            } else {
+                for (let i = 1; i <= numTeams; i++) {
+                    html += `<div>${teamNames[i-1]}: <span class="font-bold text-emerald-400">${scores[i]}</span> points</div>`;
+                }
+            }
+            document.getElementById('final-scores').innerHTML = html;
+            document.getElementById('end-round-modal').classList.remove('hidden');
+        }
+
+        function closeEndRoundModal() {
+            document.getElementById('end-round-modal').classList.add('hidden');
+            scores = {};
+            for (let i = 1; i <= numTeams; i++) scores[i] = 0;
+            backToSelection();
+        }
+
+        function nextCard() {
+            stopCardAudio();
+            if (isTeamMode()) {
+                advanceScoringCard();
+                return;
+            }
+
+            if (isStudyMode()) {
+                if (historyIndex < cardHistory.length - 1) {
+                    historyIndex++;
+                    updateCard();
+                    return;
+                }
+                studyKeepInRotation();
+                return;
+            }
+
+            if (historyIndex < cardHistory.length - 1) {
+                historyIndex++;
+                updateCard();
+            }
+        }
+
+        function previousCard() {
+            stopCardAudio();
+            if (historyIndex > 0) {
+                historyIndex--;
+                updateCard();
+            }
+        }
+
+        function showMessage(text) {
+            const area = document.getElementById('message-area');
+            document.getElementById('message-text').innerText = text;
+            area.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            document.getElementById('message-area').classList.add('hidden');
+        }
+
+        window.onload = loadData;

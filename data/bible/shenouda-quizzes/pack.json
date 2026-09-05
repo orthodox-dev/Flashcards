@@ -1,0 +1,1885 @@
+{
+  "id": "shenouda-quizzes",
+  "title": "Quizzes on the Holy Bible",
+  "mode": "bible",
+  "version": "1.0.0",
+  "source": "Pope Shenouda III, Quizzes on the Holy Bible",
+  "sections": {
+    "FIRST": [
+      {
+        "q": "What was the first promise God made to man?",
+        "a": "The first promise God made to man was that the offspring of the woman would bruise the head of the serpent (Gen. 3:15).",
+        "hint": "Gen. 3:15 - seed of woman bruises serpent"
+      },
+      {
+        "q": "When did God first give man permission to eat meat? On what condition?",
+        "a": "The first time God gave man permission to eat meat was after Noah's ark rested. The condition was that man would not eat meat with its blood (Gen. 9:3,4).",
+        "hint": "Gen. 9:3-4 - after the flood, no blood"
+      },
+      {
+        "q": "Who was the first person mentioned by the Bible as being successful? What was the cause of his success?",
+        "a": "The first person the Bible says was successful is Joseph the Righteous, and the reason is that God was with him (Gen. 39:2).",
+        "hint": "Gen. 39:2 - Joseph, God was with him"
+      },
+      {
+        "q": "Who was the first person mentioned in the Bible to have been taken captive?",
+        "a": "The first person mentioned in the Bible to have been taken captive was Lot, when Sodom was taken (Gen. 14:12,14).",
+        "hint": "Gen. 14:12 - Lot captured in Sodom"
+      },
+      {
+        "q": "What was the first collective punishment inflicted by God? What was the second, the third, and the fourth?",
+        "a": "The first collective punishment was the flood (Gen. 6), the second was the punishment for building the tower of Babel (Gen. 11), the third was the burning of Sodom (Gen. 19), and the fourth collective punishment was in the time of Pharaoh and Moses when God sent the plagues upon the Egyptians (Ex. 7-12).",
+        "hint": "Gen. 6, 11, 19 + Ex. 7-12 (flood, Babel, Sodom, plagues)"
+      },
+      {
+        "q": "To whom was it given the first revelation of God? To whom was the second given?",
+        "a": "The first revelation of God was when God appeared to Adam (Gen. 3) and the second was when He appeared to Abram (Gen. 15).",
+        "hint": "Gen. 3 (Adam), Gen. 15 (Abram)"
+      },
+      {
+        "q": "Who was the first to have a vision of angels?",
+        "a": "The first angelic revelation was when the angel of the Lord appeared to Hagar (Gen. 16:7).",
+        "hint": "Gen. 16:7 - Hagar"
+      },
+      {
+        "q": "What is the first verse in the Bible that mentions vegetarian food?",
+        "a": "The first verse in the Bible about vegetarian food was when God told Adam and Eve: \"I give you every seed-bearing plant on the face of the whole earth and every tree that has fruit with seed in it. They will be yours for food\" (Gen. 1:29).",
+        "hint": "Gen. 1:29"
+      },
+      {
+        "q": "Who was the first angel mentioned in the Bible, and what was his mission?",
+        "a": "The first angel mentioned in the Holy Bible was one of the cherubim and his job was to guard the tree of life (Gen. 3:24).",
+        "hint": "Gen. 3:24 - cherubim guards tree of life"
+      },
+      {
+        "q": "What was the first mention of revenge in the Bible?",
+        "a": "The first mention in the Bible of revenge is when God said to Cain, \"If anyone kills Cain, he will suffer vengeance seven times over\" (Gen. 4:15).",
+        "hint": "Gen. 4:15 - Cain"
+      },
+      {
+        "q": "What was the first war between kings recorded in the Bible?",
+        "a": "The first war between kings recorded in the Bible was the war of Kedorlaomer in which four kings fought five kings (Gen. 14).",
+        "hint": "Gen. 14 - Kedorlaomer war"
+      },
+      {
+        "q": "When was laughter first mentioned in the Bible?",
+        "a": "The first time laughter was mentioned in the Bible was when Sarah laughed in her heart when she heard that she would get a son in her old age (Gen. 18:12).",
+        "hint": "Gen. 18:12 - Sarah laughs"
+      },
+      {
+        "q": "Where was the word \"sin\" first mentioned in the Bible? To whom was it mentioned?",
+        "a": "The first sin was mentioned for the first time when God told Cain \"If you do not do well, sin lies at the door; and its desire is for you, but you should rule over it\" (Gen. 4:7).",
+        "hint": "Gen. 4:7 - to Cain"
+      },
+      {
+        "q": "Who was the first man to marry two women? What were the names of the two wives?",
+        "a": "The first man to marry two women is Lamech (a descendant of Cain) and the names of his wives are Adah and Zillah (Gen. 4:19).",
+        "hint": "Gen. 4:19 - Lamech, Adah & Zillah"
+      },
+      {
+        "q": "Who was the first woman to be cursed? What was her curse?",
+        "a": "The first woman to be cursed was Lot's wife when she was turned into a pillar of salt (Gen. 19:26).",
+        "hint": "Gen. 19:26 - Lot's wife"
+      },
+      {
+        "q": "Who was the first person in the Bible of whom it was said that he was a priest?",
+        "a": "The first person the Bible says was a priest was Melchizedek (Gen. 14:18).",
+        "hint": "Gen. 14:18 - Melchizedek"
+      },
+      {
+        "q": "Who was the first man to be cursed? Who was the second?",
+        "a": "The first man to be cursed was Cain (Gen. 4:9,11) and the second was Canaan (Gen. 9:25).",
+        "hint": "Gen. 4:11 (Cain), Gen. 9:25 (Canaan)"
+      },
+      {
+        "q": "When was the expression \"the house of God\" first mentioned, and where?",
+        "a": "The first time the expression \"The house of God\" was mentioned was when Jacob said, \"How awesome is this place! This is no other than the house of God; this is the gate of heaven\" (Gen. 28:17).",
+        "hint": "Gen. 28:17 - Jacob at Bethel"
+      },
+      {
+        "q": "Who was the first son to grieve his parents by his marriage?",
+        "a": "The first son to grieve his parents by his marriage was Esau, when he married two of the daughters of the Hittites (Gen. 26:34,35).",
+        "hint": "Gen. 26:34-35 - Esau"
+      },
+      {
+        "q": "What was the first lie mentioned in the Bible?",
+        "a": "The first lie mentioned in the Bible was when the serpent told Adam and Eve, \"You will not die\" (Gen. 3:4).",
+        "hint": "Gen. 3:4 - the serpent"
+      },
+      {
+        "q": "Who was the first person in the Bible who did good to those who offended him?",
+        "a": "The first person to do good to those who offended him was Joseph the Righteous, who did good to his brothers (Gen. 45).",
+        "hint": "Gen. 45 - Joseph forgives brothers"
+      },
+      {
+        "q": "When was the expression \"the sons of God\" first used in the Bible?",
+        "a": "The first time the expression \"the sons of God\" is used in the Bible was before the flood, \"the sons of God saw that the daughters of men were beautiful\" (Gen. 6:2).",
+        "hint": "Gen. 6:2 - before the flood"
+      },
+      {
+        "q": "Which family first knew music? What musical instruments did they use?",
+        "a": "The first family to know music was Jubal's family and they played the harp and the flute (Gen. 4:21).",
+        "hint": "Gen. 4:21 - Jubal (harp & flute)"
+      },
+      {
+        "q": "When was the word \"tithes\" first used in the Bible? When was the second mention of \"tithes\"?",
+        "a": "The first time the word \"tithes\" was mentioned was when the patriarch Abraham met Melchizedek and \"gave him a tithe of everything\" (Gen. 14:20). The second time tithing was mentioned was when Jacob vowed that if God would be with him \"of all that You give me I will give You a tenth\" (Gen. 28:22).",
+        "hint": "Gen. 14:20 (Abraham), Gen. 28:22 (Jacob)"
+      },
+      {
+        "q": "Who was the first one to have dreams that came true?",
+        "a": "The first one to have dreams that came true was Joseph the Righteous (Gen. 37).",
+        "hint": "Gen. 37 - Joseph"
+      },
+      {
+        "q": "What is the first sin mentioned in the Bible? Who committed this sin?",
+        "a": "The first sin mentioned in the Holy Bible is the sin of pride, which is the devil's sin, and is mentioned in Is. 14:13,14 where he says \"I will ascend into heaven, I will exalt my throne above the stars of God... I will be like the Most High\".",
+        "hint": "Isa. 14:13-14 - Lucifer's pride"
+      },
+      {
+        "q": "When is the consecration of the house of God first mentioned? Who consecrated it and how?",
+        "a": "The first time the consecration of the house of God is mentioned was when Jacob took \"the stone he had put at his head and set it up as a pillar and poured oil on top of it. He called the name of that place Bethel\" (Gen. 28:18,19).",
+        "hint": "Gen. 28:18-19 - Jacob pours oil"
+      },
+      {
+        "q": "Who was the first person to struggle with God and prevail?",
+        "a": "The first person to struggle with God and prevail was Jacob (Gen. 32:28).",
+        "hint": "Gen. 32:28 - Jacob"
+      },
+      {
+        "q": "Who was the first person whom God commanded to meditate in His Law day and night?",
+        "a": "The first man the Lord ordered to meditate in His law day and night was Joshua son of Nun (Jos. 1:8).",
+        "hint": "Jos. 1:8 - Joshua"
+      },
+      {
+        "q": "Who was the first person in the Bible that made a vow and what did he vow?",
+        "a": "The first person the Bible says made a vow was Jacob (Gen. 28:20). He vowed to give God a tenth of everything if God kept him.",
+        "hint": "Gen. 28:20 - Jacob's vow"
+      }
+    ],
+    "WHO?": [
+      {
+        "q": "Who were the two sorcerers that opposed Moses? Who mentioned their names?",
+        "a": "The two sorcerers who opposed Moses were Jannes and Jambres who were mentioned by St. Paul (2 Tim. 3:8).",
+        "hint": "2 Tim. 3:8 - Jannes and Jambres"
+      },
+      {
+        "q": "Who was the last enemy to be destroyed?",
+        "a": "The last enemy to be destroyed is death (1 Cor. 15:26).",
+        "hint": "1 Cor. 15:26 - death"
+      },
+      {
+        "q": "Who was the judge who made a vow and was very sad when he fulfilled it? What was his vow?",
+        "a": "The judge who made a vow and was very sad when he fulfilled it was Jephthah, who had vowed to God saying \"If You deliver the Ammonites into my hands, whatever comes out of the doors of my house to meet me when I return in triumph from the Ammonites shall be the Lord's, and I will sacrifice it as a burnt offering\" (Judg. 11:30,31). The first one to come out of his house to meet him dancing to the sound of timbrels was his only daughter (Judg. 11:34).",
+        "hint": "Judg. 11:30-31 - Jephthah's daughter"
+      },
+      {
+        "q": "Who was the prophet who was ruddy and good looking with handsome features?",
+        "a": "The prophet who was ruddy with a fine appearance and handsome features was David (1 Sam. 16:12; 1 Sam. 17:42).",
+        "hint": "1 Sam. 16:12 - David"
+      },
+      {
+        "q": "Who was St. Paul the Apostle's partner in preaching the Gospel to the Corinthians?",
+        "a": "St. Paul the apostle's partner in preaching the gospel to the Corinthians was Apollos (1 Cor. 3:5).",
+        "hint": "1 Cor. 3:5 - Apollos"
+      },
+      {
+        "q": "Who were the husband and wife who made of their house a church?",
+        "a": "The husband and wife who made of their house a church were Aquila and Priscilla (Rom. 16:3-5).",
+        "hint": "Rom. 16:3-5 - Aquila & Priscilla"
+      },
+      {
+        "q": "Which of the apostles does the book of Acts say was called by God to preach the Gospel in Rome?",
+        "a": "It was to St. Paul that the Lord said, \"As you have testified for Me in Jerusalem, so you must also bear witness at Rome\" (Acts 23:11).",
+        "hint": "Acts 23:11 - Paul to Rome"
+      },
+      {
+        "q": "Who was the Bishop who was young in years?",
+        "a": "The Bishop who was young was St. Timothy to whom St. Paul wrote, \"Let no one despise your youth\" (1 Tim. 4:12).",
+        "hint": "1 Tim. 4:12 - Timothy"
+      },
+      {
+        "q": "Who was the child God loved before he was born and to whom He gave authority over his brothers?",
+        "a": "The child that God loved before he was born was Jacob (Rom. 9:11-13; Gen. 25:23).",
+        "hint": "Rom. 9:11-13 / Gen. 25:23 - Jacob"
+      },
+      {
+        "q": "Who was the person who was called by each of the Persons of the Holy Trinity? When was He called by the Son? When was He called by the Holy Spirit and when was He called by the Father?",
+        "a": "The person who was called by each of the Holy Trinity separately was St. Paul the apostle (Saul of Tarsus). a. He was called by the Son on the road to Damascus (Acts 9:4). b. He was called by the Holy Spirit who said \"Now separate to me Barnabas and Saul for the work to which I have called them\" (Acts 13:2). c. He was called by the Father as we see what St. Paul wrote \"But when it pleased God, who separated me from my mother's womb and called me through His grace, to reveal His son in me so that I might preach Him among the Gentiles, I did not immediately confer with flesh and blood\" (Gal. 1:15,16).",
+        "hint": "Acts 9:4, Acts 13:2, Gal. 1:15-16 - Paul"
+      },
+      {
+        "q": "Who was the child who served in the Temple from his childhood?",
+        "a": "The child who served from his childhood in the Temple was Samuel (1 Sam. 1:24; 1 Sam. 2:11).",
+        "hint": "1 Sam. 1-2 - Samuel"
+      },
+      {
+        "q": "Who was the child who studied the Scriptures when he was still a child?",
+        "a": "The child who studied the Scriptures from his childhood was Timothy (2 Tim. 3:15).",
+        "hint": "2 Tim. 3:15 - Timothy"
+      },
+      {
+        "q": "Who is the person to whom St. Paul preached the Gospel, while he was in prison, and whom he baptised and all his household?",
+        "a": "The person to whom St. Paul preached the gospel while he was in prison and whom he baptized with all his household was the jailer of Philippi (Acts 16:31-34).",
+        "hint": "Acts 16:31-34 - Philippian jailer"
+      },
+      {
+        "q": "Who was the prophet who was beautiful and whose parents hid him for three months after his birth?",
+        "a": "The prophet who was a beautiful child and whose parents hid him three months after his birth was Moses (Heb. 11:23).",
+        "hint": "Heb. 11:23 - Moses"
+      },
+      {
+        "q": "What are the four epistles that St. Paul wrote from Rome?",
+        "a": "The four epistles written by St. Paul from Rome were to the Ephesians, Philippians, Colossians, and to Philemon (See the end of each of these epistles).",
+        "hint": "Prison epistles: Eph, Phil, Col, Philemon"
+      },
+      {
+        "q": "How many years did the following Patriarchs live: Abraham, Isaac, and Jacob?",
+        "a": "Abraham lived 175 years (Gen. 25:7), Isaac lived 180 years (Gen. 35:28), and Jacob lived 147 years (Gen. 47:28).",
+        "hint": "Gen. 25:7, 35:28, 47:28"
+      },
+      {
+        "q": "Who was the prophet that God punished and refused to abolish his punishment?",
+        "a": "God punished Moses by not allowing him to enter the promised land, because he did not obey His order to hit the rock.",
+        "hint": "Num. 20 / Deut. 34 - Moses"
+      },
+      {
+        "q": "Who was the prophet God punished twice? When and how?",
+        "a": "God punished David for his sin of adultery (2 Sam. 12), and another time when he counted the people (2 Sam. 24).",
+        "hint": "2 Sam. 12 & 2 Sam. 24 - David"
+      },
+      {
+        "q": "Who are the apostles who each had two names? Name 5 of these apostles?",
+        "a": "Simon (Peter) (Matt. 10:2). Lebbaeus (Thaddaeus) (Matt. 10:3). Mark (John) (Acts 12:12). Matthew (Levi). Paul (Saul) (Acts 9).",
+        "hint": "Peter, Thaddaeus, Mark, Matthew, Paul"
+      },
+      {
+        "q": "Who is the oldest man in the history of mankind?",
+        "a": "The oldest man in history is Methuselah who lived 969 years (Gen. 5:27).",
+        "hint": "Gen. 5:27 - Methuselah (969 years)"
+      },
+      {
+        "q": "Who is the man who fought his father violently and died without having achieved anything?",
+        "a": "The one who fought his father and died without achieving anything was Absalom, who fought his father David (2 Sam. 15).",
+        "hint": "2 Sam. 15 - Absalom"
+      },
+      {
+        "q": "Who was the young shepherd who killed a lion?",
+        "a": "The young shepherd who killed a lion was David (1 Sam. 17:34,35).",
+        "hint": "1 Sam. 17:34-35 - David"
+      },
+      {
+        "q": "Who was the child who communicated a message from God to the High Priest in his days?",
+        "a": "Samuel the child communicated a message from God to Eli the priest (1 Sam. 3).",
+        "hint": "1 Sam. 3 - Samuel to Eli"
+      },
+      {
+        "q": "Who is the prophet who anointed two kings, one of them good and the other evil?",
+        "a": "Samuel anointed Saul king and Saul was evil (1 Sam. 10), and he anointed David king and David was good (1 Sam. 16).",
+        "hint": "1 Sam. 10 & 16 - Samuel anoints Saul & David"
+      },
+      {
+        "q": "Who was the stupid miserly rich man whose wife saved from death?",
+        "a": "The stupid miserly man was Nabal of Carmel. David sent a message threatening to kill him but his wife Abigail saved him with her wisdom, and so David forgave him (1 Sam. 25).",
+        "hint": "1 Sam. 25 - Nabal & Abigail"
+      },
+      {
+        "q": "Who was the prophet who uttered true prophecies about Christ, but perished?",
+        "a": "The prophet who uttered true prophecies about Christ but perished was Balaam (Num. 23-25) (Rev. 2:14).",
+        "hint": "Num. 23-25 / Rev. 2:14 - Balaam"
+      },
+      {
+        "q": "Who was the commander who refused to go to war unless a woman went with him?",
+        "a": "The commander Barak son of Abinoam refused to go to war unless Deborah the prophetess went with him (Judg. 4:8).",
+        "hint": "Judg. 4:8 - Barak & Deborah"
+      },
+      {
+        "q": "Who needed seventy assistants because of his great responsibilities?",
+        "a": "Moses needed seventy assistants because of his great responsibilities (Num. 11).",
+        "hint": "Num. 11 - 70 elders for Moses"
+      },
+      {
+        "q": "Who are the three persons that the earth swallowed up and why?",
+        "a": "The earth opened up and swallowed Korah, Dathan, and Abiram because they wanted to offer incense, although they were not priests (Num. 16:32).",
+        "hint": "Num. 16 - Korah, Dathan, Abiram"
+      },
+      {
+        "q": "Who fulfilled his oath and perished?",
+        "a": "Herod the king fulfilled his oath and killed John the Baptist, and offered his head on a silver platter to Herodias, and so he perished (Matt. 14:10).",
+        "hint": "Matt. 14:10 - Herod kills John"
+      },
+      {
+        "q": "Whose life was extended fifteen years?",
+        "a": "The person whose life was lengthened by 15 years was Hezekiah the King (Isa. 38:5).",
+        "hint": "Isa. 38:5 - Hezekiah (+15 years)"
+      }
+    ],
+    "THE APOSTLES": [
+      {
+        "q": "Where was the first Holy Synod held? Where was it mentioned in the Bible and why was it held?",
+        "a": "The first Holy Council to meet was convened by the apostles in Jerusalem (Acts 15). It was called to discuss accepting the Gentiles.",
+        "hint": "Acts 15 - Jerusalem council for Gentiles"
+      },
+      {
+        "q": "Who is the apostle of the circumcision and who is the apostle of the uncircumcised? Where do these two terms appear together in the Bible and what do they mean?",
+        "a": "The apostle of the uncircumcised, that is the Gentiles, was St. Paul and the apostle of the circumcised, that is the Jews, was St. Peter.",
+        "hint": "Paul (Gentiles), Peter (Jews)"
+      },
+      {
+        "q": "The Lord Jesus mentioned to St. John the apostle in the Book of Revelation the names of two heresies. What are they and where were they mentioned?",
+        "a": "The two heresies that Lord Jesus mentioned to St. John in the Book of Revelation were the teachings of the Nicolaitans (Rev. 2:15) and the teachings of Balaam (Rev. 2:14).",
+        "hint": "Nicolaitans & Balaam (Rev 2)"
+      },
+      {
+        "q": "Who are the two disciples the Lord Jesus called Boanerges and what does this term mean?",
+        "a": "John and his brother, James, the sons of Zebedee were given the name Boanerges meaning the sons of thunder (Mark 3:17).",
+        "hint": "James & John - sons of thunder (Mark 3:17)"
+      },
+      {
+        "q": "One of the twelve disciples had three names. What are those names?",
+        "a": "Peter the apostle had three names: Peter, Simon, and Cephas.",
+        "hint": "Peter: Simon, Peter, Cephas"
+      },
+      {
+        "q": "What was the town whose citizens mocked St. Paul and called him a babble?",
+        "a": "St. Paul was mocked in Athens and was said by the Athenians to be a babbler (Acts 17:18,32).",
+        "hint": "Athens - babbler (Acts 17)"
+      },
+      {
+        "q": "Who said about St. Paul that he was out of his mind?",
+        "a": "Festus said of St. Paul that he was out of his mind (Acts 26:24).",
+        "hint": "Festus (Acts 26:24)"
+      },
+      {
+        "q": "What was the name of the governor who was afraid before St. Paul?",
+        "a": "Felix, the governor, was afraid in front of St. Paul (Acts 24:25).",
+        "hint": "Felix (Acts 24:25)"
+      },
+      {
+        "q": "What was the name of a king who judged St. Paul, and was almost convinced to become a Christian?",
+        "a": "King Agrippa said to St. Paul during his trial, \"in such a short time you can persuade me to be a Christian?\" (Acts 26:28).",
+        "hint": "King Agrippa (Acts 26:28)"
+      },
+      {
+        "q": "Who was the first apostle to say to the Lord Jesus, \"Rabbi, you are the Son of God\"?",
+        "a": "Nathaniel was the first disciple to say to Lord Jesus Christ, \"Rabbi, you are the Son of God\" (John 1:49).",
+        "hint": "Nathanael (John 1:49)"
+      },
+      {
+        "q": "Who was the disciple whom the Lord rebuked for his lack of faith (before the crucifixion and resurrection), and what was the occasion?",
+        "a": "The disciple whom the Lord Jesus rebuked for his little faith was Peter, when he was afraid while walking on the water and started to drown. The Lord told him, \"You of little faith, why did you doubt?\" (Matt. 14:30,31).",
+        "hint": "Peter on water (Matt 14)"
+      },
+      {
+        "q": "Who is the disciple whom the Lord rebuked after having first blessed him? What did He tell him and why?",
+        "a": "After the Lord blessed St. Peter (Matt. 16:17), He rebuked him when Peter rejected the cross for Him saying, \"This shall not happen to You\". The Lord answered, \"Get behind Me Satan! You are a stumbling block to Me\" (Matt. 16:22,23).",
+        "hint": "Peter after blessing (Matt 16)"
+      },
+      {
+        "q": "Who is the apostle who asked the Lord for something three times and was not given it and why?",
+        "a": "St. Paul asked God three times to remove the thorn in his flesh, but God refused and said to him, \"My grace is sufficient for you\" (2 Cor. 12:7-9).",
+        "hint": "Paul - thorn in flesh (2 Cor 12)"
+      },
+      {
+        "q": "When did the Lord Jesus breathe on his disciples' faces and why?",
+        "a": "The Lord breathed on the faces of His disciples so that they receive the Holy Spirit. This happened in the evening of the Resurrection Sunday (John 20:19-23).",
+        "hint": "Resurrection evening - receive Holy Spirit (John 20)"
+      },
+      {
+        "q": "Who was the apostle whom the people almost worshipped and called by the name of one of their gods? What was that name?",
+        "a": "St. Paul was almost worshipped in Lystra when he healed the crippled man. The people called him Hermes after one of their gods (Acts 14:8-14).",
+        "hint": "Lystra - Hermes (Acts 14)"
+      },
+      {
+        "q": "Who was the indebted slave whose debt one of the apostles was willing to pay?",
+        "a": "The indebted slave was Onesimus: St. Paul in his letter to Philemon promised to pay the debt (Philem. 18,19).",
+        "hint": "Onesimus - Philemon"
+      },
+      {
+        "q": "Who was the apostle on whose neck people fell and wept, and why?",
+        "a": "The congregation fell on the neck of St. Paul and wept when he told them that they would not see him again (Acts 20:37,38).",
+        "hint": "Paul farewell - Acts 20"
+      },
+      {
+        "q": "Which of the twelve disciples was the first to be killed with the sword by Herod?",
+        "a": "The first disciple to be killed with the sword by Herod was James the son of Zebedee, John's brother (Acts 12:1).",
+        "hint": "James son of Zebedee (Acts 12)"
+      },
+      {
+        "q": "Who was the apostle who was stoned and left for dead? Where did this happen?",
+        "a": "The apostle who was stoned and left for dead was St. Paul in Lystra (Acts 14:19).",
+        "hint": "Paul in Lystra (Acts 14:19)"
+      },
+      {
+        "q": "Thaddaeus the disciple had another name. What was it?",
+        "a": "Thaddeus had another name which was Bartholomew (Matt. 10:3).",
+        "hint": "Thaddaeus = Bartholomew"
+      },
+      {
+        "q": "Mention four places in the New Testament where the names of all twelve disciples are listed?",
+        "a": "The places where all the names of the twelve disciples are mentioned are (Matt. 10:2-4), (Mark 3:16-19), (Luke 6:14-16), (Acts 1:13, except for Judas Iscariot).",
+        "hint": "Matt 10, Mark 3, Luke 6, Acts 1"
+      },
+      {
+        "q": "Who are the three disciples who each had two names or titles?",
+        "a": "(Simon - Peter), (Matthew-Levi), (Simon-the Zealot).",
+        "hint": "Peter, Matthew, Simon the Zealot"
+      },
+      {
+        "q": "What was the remark that the Lord Jesus addressed to Philip alone?",
+        "a": "The Lord said to Philip alone, \"Have I been with you all this time, Philip, and you still do not know Me? Whoever has seen Me has seen the Father\" (John 14:9,10).",
+        "hint": "Philip - seen Me = seen Father (John 14)"
+      },
+      {
+        "q": "What was the remark Lord Jesus addressed to Thomas alone?",
+        "a": "The Lord said to Thomas alone, \"Put your finger here; see My hands. Reach out your hand and put it in My side. Do not doubt but believe... because you have seen Me you have believed, blessed are those who have not seen and yet have believed\" (John 20:27,29).",
+        "hint": "Thomas - put finger in wounds (John 20)"
+      },
+      {
+        "q": "What was the remark Lord Jesus addressed to Peter alone?",
+        "a": "The Lord said to Peter alone, \"Get thee behind Me Satan! You are a stumbling block to Me\" (Matt. 16:23), and also \"Blessed are you, Simon son of Jonah, for this was not revealed to you by man, but by My Father in heaven. And I tell you that you are Peter...\" (Matt. 16:17,18), also see (Matt. 26:34) \"You shall deny Me three times\".",
+        "hint": "Peter - Get behind me Satan + keys + denial"
+      },
+      {
+        "q": "What was the remark Lord Jesus addressed to John alone?",
+        "a": "The Lord said to John alone, \"Here is your mother\". It was about the Virgin Mary (John 19:27).",
+        "hint": "John - \"Here is your mother\" (Mary)"
+      },
+      {
+        "q": "What was the remark Lord Jesus addressed to Nathanael alone?",
+        "a": "The Lord said to Nathanael alone, \"I saw you while you are still under the fig tree before Philip called you\", and also \"You believe because I told you I saw you under the fig tree. You shall see greater things than that\" (John 1:48-50).",
+        "hint": "Nathanael - under fig tree (John 1)"
+      },
+      {
+        "q": "What was the remark Lord Jesus addressed to Judas Iscariot alone?",
+        "a": "The Lord said to Judas Iscariot alone, \"Friend, do what you came for\" (Matt. 26:50), and \"Judas, are you betraying the Son of Man with a kiss?\" (Luke 22:48), and \"What you are about to do, do quickly\" (John 13:27).",
+        "hint": "Judas - \"Friend, do what you came for\""
+      },
+      {
+        "q": "Among the disciples, there were three sets of brothers. Who are they?",
+        "a": "There were Peter and Andrew his brother; James and John the sons of Zebedee (Matt. 10:2) and James son of Alphaeus and his brother Judas (Luke 6:16, Acts 1:13).",
+        "hint": "Peter+Andrew, James+John, James Alphaeus + Judas"
+      },
+      {
+        "q": "Who are the two disciples who spoke to the Lord on behalf of some Greeks, who wished to see Him?",
+        "a": "Philip and Andrew are the two disciples who interceded on behalf of the Greeks, who wanted to meet Lord Jesus (John 12:20-22).",
+        "hint": "Philip and Andrew (John 12)"
+      }
+    ],
+    "ST. PAUL’S ASSISTANTS AND DISCIPLES": [
+      {
+        "q": "Name seven of those who shared with St. Paul the apostle in his service, with questions from the New Testament.",
+        "a": "Among the assistants of St. Paul were Mark the Apostle (Col.4:10) (2 Tim. 4:11). Barnabas (Acts 13:2-5). Timothy (1 Cor.16:10). Apollos (1 Cor. 3:6). Tychicus (Eph. 6:25) (2 Tim. 4:12). Aristarchus, Justus, Epaphras, and Luke the doctor (Col. 4:10-14), Onesimus (Col. 4:19), and Silvanus (1 Thess. 1:1).",
+        "hint": "Mark, Barnabas, Timothy, Apollos, Luke, Tychicus, Onesimus, etc."
+      },
+      {
+        "q": "What was the name of one of St. Paul's assistants who perished?",
+        "a": "Demas was an assistant to St. Paul but was lost (2 Tim. 4:10).",
+        "hint": "Demas left (2 Tim 4:10)"
+      },
+      {
+        "q": "What was the name of a deaconess who used to carry St. Paul's letters to the different countries?",
+        "a": "Phoebe, the deaconess, used to carry St. Paul's letters to different countries (Rom. 16:1,2).",
+        "hint": "Phoebe carried letters (Rom 16)"
+      },
+      {
+        "q": "What are the names of two of his disciples who were bishops, one of whom was young?",
+        "a": "Titus, the bishop of Crete (Tit. 1:5) and Timothy, the bishop of Ephesus were young (1 Tim. 4:12).",
+        "hint": "Titus & Timothy (young bishops)"
+      },
+      {
+        "q": "St. Paul called some of his disciples & assistants sons. Who are they?",
+        "a": "St. Paul called Timothy his son (1 Tim. 1:2,18) (2 Tim. 1:2) and also called Onesimus his son (Philem 10).",
+        "hint": "Timothy and Onesimus called \"son\""
+      },
+      {
+        "q": "Which of his disciples did St. Paul mention several times in the introductions to his letters?",
+        "a": "Timothy, St. Paul's disciple was often mentioned in the introductions of St. Paul's letters (2 Cor. 1:1) (Phil. 1:1) (Col. 1:1) (1 Thess. 1:1).",
+        "hint": "Timothy mentioned in many letter introductions"
+      }
+    ],
+    "THE HOLY SPIRIT": [
+      {
+        "q": "What was the first verse about the Holy Spirit in the Holy Bible?",
+        "a": "The first verse about the Holy Spirit is \"and the Spirit of God was hovering over the waters\" (Gen. 1:2).",
+        "hint": "Gen. 1:2 - Spirit of God hovering"
+      },
+      {
+        "q": "Who are the first two kings whom the Holy Spirit came upon?",
+        "a": "The first two kings the Holy Spirit came upon were Saul (1 Sam. 10) and David (1 Sam. 16).",
+        "hint": "Saul and David"
+      },
+      {
+        "q": "When did God promise in the Old Testament that the Holy Spirit would dwell in men?",
+        "a": "God promised in (Ezek. 36:27) saying. \"And I will put My Spirit in you\".",
+        "hint": "Ezek. 36:27"
+      },
+      {
+        "q": "What was the promise given in the Old Testament about the gifts of the Spirit that will be given to people?",
+        "a": "God promised to give gifts to men in (Joel 2:28) saying \"I will pour out My Spirit on all people; your sons and daughters will prophesy, your old men will dream dreams, your young men will see visions\".",
+        "hint": "Joel 2:28-29"
+      },
+      {
+        "q": "Of whom was it said that he was moved by the Holy Spirit?",
+        "a": "It was written of Saul \"and the Spirit of the Lord began to stir him while he was in Mahaneh Dan\" (Judge. 13:25).",
+        "hint": "Saul (Judg. 13:25)"
+      },
+      {
+        "q": "Quote a verse to show that the Holy Spirit used to talk to the Patriarchs.",
+        "a": "It is written in (Acts 28:25) \"The Holy Spirit spoke the truth to your forefathers when he said through Isaiah the prophet..\".",
+        "hint": "Acts 28:25"
+      },
+      {
+        "q": "Quote a verse about the work of the Holy Spirit through inspiration.",
+        "a": "It is written about the Holy Spirit's work through inspiration: \"Because no prophecy ever came by human will, but holy men of God spoke as they were carried along by the Holy Spirit\" (2 Pet. 1:21).",
+        "hint": "2 Pet. 1:21"
+      },
+      {
+        "q": "Quote a verse about the work of the Holy Spirit in prophecy.",
+        "a": "(Acts 28:25) (2 Pet. 1:21).",
+        "hint": "Prophecy by Holy Spirit"
+      },
+      {
+        "q": "What chapter in the New Testament all deals with the gifts of the Spirit?",
+        "a": "The chapter that deals with the gifts of the Spirit is (1 Cor. 12).",
+        "hint": "1 Cor. 12"
+      },
+      {
+        "q": "What chapter all deals with the speaking in tongues (as one of the gifts of the Spirit)?",
+        "a": "The chapter that deals with speaking in tongues is (1 Cor. 14).",
+        "hint": "1 Cor. 14"
+      },
+      {
+        "q": "Who is the person from whom the Holy Spirit departed after having come upon him?",
+        "a": "The Spirit of God departed from Saul after He had come upon him (1 Sam. 16:14).",
+        "hint": "Saul (1 Sam. 16:14)"
+      },
+      {
+        "q": "Who is the person from whom God took off the Spirit that was upon him and gave to others?",
+        "a": "The Lord took from the Spirit that was upon Moses and gave to seventy elders (Num. 11:17,25).",
+        "hint": "Moses and 70 elders (Num. 11)"
+      },
+      {
+        "q": "Where in the Bible are mentioned the ingredients used for composing the holy anointing oil for people, by which the Holy Spirit comes upon them?",
+        "a": "The ingredients used for making the anointing oil are mentioned in (Ex. 30:22-25).",
+        "hint": "Ex. 30:22-25"
+      },
+      {
+        "q": "At the beginning of the apostolic era, the Holy Spirit was received by the laying on of hands. Give two examples of this.",
+        "a": "The people of Samaria received the Holy Spirit by the laying on of the hands of Peter and John the apostles (Acts 8:14,17). The people of Ephesus received the Holy Spirit by the laying on of the hands of the apostle Paul (Acts 19:6).",
+        "hint": "Acts 8 and Acts 19"
+      },
+      {
+        "q": "Where in the New Testament is the anointing for the Holy Spirit mentioned?",
+        "a": "The holy anointing is mentioned in (1 John. 2:20, 27).",
+        "hint": "1 John 2:20,27"
+      },
+      {
+        "q": "Where is the holy breath with which the Holy Spirit is given mentioned?",
+        "a": "Receiving the Holy Spirit through breathing is mentioned in (John 20:22).",
+        "hint": "John 20:22"
+      },
+      {
+        "q": "Where is it mentioned that baptism precedes the coming of the Holy Spirit?",
+        "a": "Baptism precedes the coming of the Holy Spirit (Acts 2:38) (Acts 19:5,6) (Acts 8:16,17).",
+        "hint": "Acts 2:38, 8, 19"
+      },
+      {
+        "q": "Quote two verses from the New Testament about the indwelling of the Holy Spirit in us.",
+        "a": "The indwelling of the Spirit in us is mentioned in (1 Cor. 3:16). \"Don't you know that you yourselves are God's temple and that God's Spirit lives in you\". It is also mentioned in (1 Cor. 6:19).",
+        "hint": "1 Cor. 3:16 and 6:19"
+      },
+      {
+        "q": "Quote a verse about the Holy Spirit procession from the Father.",
+        "a": "The Holy Spirit's procession from the Father is found in (John. 15:26), \"the Spirit of Truth who comes from the Father..\".",
+        "hint": "John 15:26"
+      },
+      {
+        "q": "Quote a verse about the Holy Spirit teaching us everything.",
+        "a": "\"The Holy Spirit ... will teach you everything\" (John. 14:26).",
+        "hint": "John 14:26"
+      },
+      {
+        "q": "Quote a verse about the Holy Spirit staying with us forever.",
+        "a": "He will give you another Advocate to be with you forever\" (John. 14:16).",
+        "hint": "John 14:16"
+      },
+      {
+        "q": "Quote a verse about the Holy Spirit reproving us of sin.",
+        "a": "\"He (the Holy Spirit) will reprove the world of sin (John. 16:8).",
+        "hint": "John 16:8"
+      },
+      {
+        "q": "Quote a verse about the Holy Spirit being the Comforter.",
+        "a": "The Holy Spirit is called the Comforter (John. 14:16).",
+        "hint": "John 14:16"
+      },
+      {
+        "q": "Quote a verse about the coming of the Holy Spirit giving power.",
+        "a": "The Lord said, \"But you will receive power when the Holy Spirit has come upon you; and you will be My witnesses\" (Acts 1:8).",
+        "hint": "Acts 1:8"
+      },
+      {
+        "q": "Quote two verses about the work of the Holy Spirit in craftsmen.",
+        "a": "The Holy Spirit works within craftsmen (Ex. 28:3) and in those who made Aaron's clothes, and in Bezalel \"to make artistic designs for work in gold, silver and bronze, to cut and set stones, to work in wood, and to engage in all kinds of craftsmanship\" (Ex. 31:3-5).",
+        "hint": "Ex. 28:3 and 31:3-5"
+      },
+      {
+        "q": "Quote a verse about the fellowship of the Holy Spirit.",
+        "a": "The fellowship of the Holy Spirit is mentioned in (2 Cor. 13:14) and in (Heb. 6:4).",
+        "hint": "2 Cor. 13:14"
+      },
+      {
+        "q": "Quote a verse on the work of the Holy Spirit in creation.",
+        "a": "It is written \"when you take away their breath, they die and return to the dust. When you send your Spirit, they are created. (Ps. 104:29,30).",
+        "hint": "Ps. 104:29-30"
+      },
+      {
+        "q": "Quote a verse about the presence of God's Spirit everywhere.",
+        "a": "The presence of God's Spirit everywhere is in (Ps. 139:7-10).",
+        "hint": "Ps. 139:7-10"
+      },
+      {
+        "q": "Quote a verse about the eternal nature of the Holy Spirit.",
+        "a": "The eternal nature of the Spirit is found in (Heb. 9:14).",
+        "hint": "Heb. 9:14"
+      },
+      {
+        "q": "Quote two verses that show that the Holy Spirit is God.",
+        "a": "St. Peter said, \"how is it that Satan has so filled your heart that you have lied to the Holy Spirit ... You have not lied to men but to God\" (Acts 5:3,4).",
+        "hint": "Acts 5:3-4"
+      },
+      {
+        "q": "The Holy Spirit calls to service.",
+        "a": "The Holy Spirit calls to service for He said, \"set apart for Me Barnabas and Saul for the work to which I have called them\" (Acts 13:2).",
+        "hint": "Acts 13:2"
+      },
+      {
+        "q": "The Holy Spirit is with the Holy Synod and shares with the fathers in their decisions.",
+        "a": "The Holy Spirit is with the Holy Synod as the apostles said about the decisions of the first Holy Synod, \"It seemed good to the Holy Spirit and to us ... \" (Acts 15:28).",
+        "hint": "Acts 15:28"
+      },
+      {
+        "q": "The Holy Spirit gives them the word they are to speak.",
+        "a": "\"For it will not be you speaking, but the Spirit of your Father speaking through you\" (Matt. 10:20).",
+        "hint": "Matt. 10:20"
+      },
+      {
+        "q": "The Holy Spirit reminds them of all that the Lord said.",
+        "a": "The Holy Spirit reminds us of all that the Lord said (John. 14:26).",
+        "hint": "John 14:26"
+      },
+      {
+        "q": "The Holy Spirit forgives sins on the tongue of the priest.",
+        "a": "The Holy Spirit forgives sins on the mouth of the priest. That is why the Lord Christ told His disciples, \"Receive the Holy Spirit. If you forgive anyone his sins, they are forgiven ...\" (John. 20:22,23).",
+        "hint": "John 20:22-23"
+      },
+      {
+        "q": "The Holy Spirit gives us the second birth through Baptism.",
+        "a": "The Holy Spirit gives the second birth through baptism (John. 3:5).",
+        "hint": "John 3:5"
+      },
+      {
+        "q": "The Holy Spirit anoints for service.",
+        "a": "\"The Spirit of the Lord God is upon Me, because the Lord has anointed Me. He has sent Me to bring good news ... \" (Isa. 61:1).",
+        "hint": "Isa. 61:1"
+      },
+      {
+        "q": "Those who lie to the apostles, lie to the Holy Spirit.",
+        "a": "Anyone who lies to the apostles lies to the Holy Spirit as in the story of Ananias and Sapphira (Acts 5:3,4).",
+        "hint": "Acts 5:3-4"
+      },
+      {
+        "q": "Where was it said that St. Peter the Apostle was filled with the Holy Spirit?",
+        "a": "Peter was filled with the Holy Spirit (Acts 4:8).",
+        "hint": "Acts 4:8"
+      },
+      {
+        "q": "Where was it said that the worshippers were filled with the Spirit?",
+        "a": "The worshippers were filled with the Holy Spirit (Acts 4:31).",
+        "hint": "Acts 4:31"
+      },
+      {
+        "q": "Who are the seven of whom it is said that they were filled with the Holy Spirit and wisdom?",
+        "a": "The seven men who were filled with the Holy Spirit and with wisdom were the seven deacons (Acts 6:3).",
+        "hint": "Seven deacons (Acts 6)"
+      },
+      {
+        "q": "When was it mentioned that all the disciples were filled with the Holy Spirit?",
+        "a": "The disciples were filled with the Holy Spirit on the day of Pentecost (Acts 2:4).",
+        "hint": "Acts 2:4 (Pentecost)"
+      },
+      {
+        "q": "Who was the (female) saint who was filled with the Holy Spirit when she was blessed by another (female) saint?",
+        "a": "Elizabeth was filled with the Holy Spirit when she heard the greeting of the Virgin Mary (Luke. 1:41).",
+        "hint": "Elizabeth (Luke 1:41)"
+      },
+      {
+        "q": "Who was the unborn babe who was filled with the Holy Spirit?",
+        "a": "It was St. John the Baptist of which it was announced that \"he will be filled with the Holy Spirit even from birth\" (Luke. 1:15).",
+        "hint": "John the Baptist (Luke 1:15)"
+      },
+      {
+        "q": "When was it said that the Lord Jesus was filled with the Holy Spirit?",
+        "a": "In (Luke. 4:1) it is written, \"Jesus, full of the Holy Spirit, returned from the Jordan\".",
+        "hint": "Luke 4:1"
+      },
+      {
+        "q": "Who was the deacon of whom it was said that he looked up to heaven being filled with the Holy Spirit?",
+        "a": "It was said of St. Stephen, the first deacon, that when he was stoned, \"Stephen, full of the Holy Spirit, looked up to heaven and saw the glory of God... \" (Acts 7:55).",
+        "hint": "Stephen (Acts 7:55)"
+      },
+      {
+        "q": "Who was the priest who was filled with the Holy Spirit and prophesied?",
+        "a": "Zechariah, the priest, when the period of his dumbness was over, \"was filled with the Holy Spirit and prophesied\" (Luke. 1:67).",
+        "hint": "Zechariah (Luke 1:67)"
+      }
+    ],
+    "FASTING": [
+      {
+        "q": "Mention an example of fasting that was not individual, but where all God's people fasted.",
+        "a": "All the people fasted in the days of Queen Esther (Esther) and all the people of Ninevah fasted also (Jon. 3).",
+        "hint": "Esther and Nineveh"
+      },
+      {
+        "q": "Quote a verse about the Apostle's fasting.",
+        "a": "It Is written \"The time will come when the bridegroom will be taken away from them; then they will fast\" (Matt. 9:15).",
+        "hint": "Matt. 9:15"
+      },
+      {
+        "q": "Quote a verse about vegetarian food in paradise, and another verse about vegetarian food outside paradise.",
+        "a": "Vegetarian food in paradise (Gen. 1:29), and outside paradise when the Lord said to Adam, \"and you will eat the plants of the field\" (Gen. 3:18).",
+        "hint": "Gen. 1:29 and Gen. 3:18"
+      },
+      {
+        "q": "Quote a verse about vegetarian food in the desert of Sinai.",
+        "a": "Manna was the vegetarian food in the wilderness of Sinai (Ex. 16:31).",
+        "hint": "Ex. 16:31 (manna)"
+      },
+      {
+        "q": "Who was the prophet who when fasting did not eat meat or any rich food?",
+        "a": "Daniel, when he fasted, did not eat any meat or rich food (Dan. 10:3).",
+        "hint": "Daniel (Dan. 10:3)"
+      },
+      {
+        "q": "Give an example of fasting with humiliation.",
+        "a": "Fasting with humiliation is mentioned in the fast called for by Joel the prophet (Joel 2:12,13).",
+        "hint": "Joel 2:12-13"
+      },
+      {
+        "q": "Give an example of fasting at set times.",
+        "a": "As for set times for fasting, Zechariah, the prophet, set the fast of the fourth month, the fifth month, the seventh month, and the fast of the tenth month (Zech. 8:19).",
+        "hint": "Zech. 8:19"
+      }
+    ],
+    "WAYS IN WHICH GOD SPOKE": [
+      {
+        "q": "God spoke out of the storm. Who did He speak to?",
+        "a": "God spoke to Job out of the storm (Job 38:1).",
+        "hint": "Job (Job 38:1)"
+      },
+      {
+        "q": "God spoke from the fire. In what form, and to whom?",
+        "a": "God spoke to Moses from fire, from the burning bush (Ex. 3:2,4).",
+        "hint": "Moses - burning bush (Ex. 3)"
+      },
+      {
+        "q": "God spoke in a low gentle voice. Who did He speak to?",
+        "a": "God spoke to Elijah in a gentle whisper (1 Kin. 19:12,13).",
+        "hint": "Elijah (1 Kings 19)"
+      },
+      {
+        "q": "God spoke from the tent of the tabernacle. With whom did He speak?",
+        "a": "God spoke to Moses from the tabernacle (Lev. 1:1).",
+        "hint": "Moses (Lev. 1:1)"
+      },
+      {
+        "q": "God spoke from heaven. Who did He speak with?",
+        "a": "God spoke from the heavens at the baptism of Lord Christ (Matt. 3:17).",
+        "hint": "Jesus' baptism (Matt. 3:17)"
+      },
+      {
+        "q": "God spoke in the midst of the sound of thunder, lightning, trumpet, fire and smoke. Who did He talk to?",
+        "a": "God spoke to Moses from thunder and lightning (Ex. 19:16-20).",
+        "hint": "Moses at Sinai (Ex. 19)"
+      },
+      {
+        "q": "God spoke from the middle of the four living creatures & from the firmament in the clouds. Where did He speak and to whom?",
+        "a": "God spoke to the prophet Ezekiel from above the four creatures and the sparkling dome near the River Chebar (Ezek. 1:5,28).",
+        "hint": "Ezekiel (Ezek. 1)"
+      },
+      {
+        "q": "God spoke from heaven with a voice like thunder saying, \"I have glorified it and will glorify it again\". Where, when and to whom did He say that?",
+        "a": "God spoke from heaven with a voice like thunder saying, \"I have glorified it and will glorify it again\" in Jerusalem on Palm Sunday (John.12:12,15,28,29).",
+        "hint": "John 12 - Palm Sunday"
+      },
+      {
+        "q": "To whom did God speak from the mountain?",
+        "a": "God spoke to the people from the mountain in His Sermon (Matt. 5:1,2).",
+        "hint": "Sermon on the Mount (Matt. 5)"
+      },
+      {
+        "q": "To whom did God speak from the thick darkness?",
+        "a": "God spoke to Moses from the thick darkness (Ex. 20:21, 22).",
+        "hint": "Moses (Ex. 20)"
+      }
+    ],
+    "GOD'S PROMISE": [
+      {
+        "q": "What is the first commandment God gave with a promise?",
+        "a": "The commandment to honor your father and mother is the first one with a promise (Eph. 6:2).",
+        "hint": "Eph. 6:2"
+      },
+      {
+        "q": "God made a promise to David with a condition attached to it. What was the promise? What was the condition? How was it fulfilled?",
+        "a": "God promised David to establish a house for him and his descendant would sit on his seat and his kingdom will be established (2 Sam. 7:12). The condition is \"When he does wrong, I will punish him... but My love will never be taken away from him, as I took it away from Saul (2 Sam. 7:14,15).",
+        "hint": "2 Sam. 7"
+      },
+      {
+        "q": "What are two promises that the Lord made to the twelve disciples, and when was each of them fulfilled?",
+        "a": "The Lord promised His disciples that they would see Him and rejoice (John. 16:22) and this promise was fulfilled after the Resurrection. He promised them to send the Holy Spirit (John. 15:26) and this promise was fulfilled on the Pentecost (Acts 2).",
+        "hint": "Resurrection and Pentecost"
+      },
+      {
+        "q": "Sometimes pain was a promise from God for being the cause of a crown and of glory. Give an example of this.",
+        "a": "The Lord considered pain a promise as He said about Saul of Tarsus, \"I will show him how much he must suffer for My name\" (Acts 9:16). As for pain being a blessing and leading to glory, St. Paul says, \"If indeed we share in His sufferings in order that we may also share in His glory\" (Rom. 8:17).",
+        "hint": "Paul's suffering (Acts 9, Rom. 8)"
+      },
+      {
+        "q": "Whom did God promise would eat of the tree of life?",
+        "a": "God promised in His letter to the church of Ephesus, \"To everyone who conquers, I will give permission to eat from the tree of life\" (Rev. 2:7).",
+        "hint": "Rev. 2:7 (overcomers)"
+      }
+    ],
+    "AFTER THE RESURRECTION": [
+      {
+        "q": "Where is the appearance of the Lord to Mary Magdalene mentioned?",
+        "a": "The appearance of the Lord to Mary Magdalene is mentioned in (Mark. 16:9) (Matt. 28:1-9).",
+        "hint": "Mark 16:9, Matt. 28"
+      },
+      {
+        "q": "Where is the appearance of the Lord to Peter mentioned?",
+        "a": "The appearance of the Lord to Peter and more than 500 brothers is mentioned in (1 Cor.15:5-7).",
+        "hint": "1 Cor. 15:5-7"
+      },
+      {
+        "q": "Where is the appearance of the Lord to Thomas mentioned?",
+        "a": "His appearance to Thomas is mentioned in (John. 20:27).",
+        "hint": "John 20:27"
+      },
+      {
+        "q": "Where is the appearance of the Lord to Saul of Tarsus mentioned?",
+        "a": "His appearance to Saul of Tarsus is mentioned in (Acts 9:1-5).",
+        "hint": "Acts 9"
+      },
+      {
+        "q": "Where is the appearance of the Lord to the disciples of Emmaus mentioned?",
+        "a": "His appearance to the two disciples of Emmaus is mentioned in (Luke. 24:13-15).",
+        "hint": "Luke 24"
+      },
+      {
+        "q": "Where is the appearance of the Lord to the disciples mentioned?",
+        "a": "His appearance to the disciples is mentioned in (John. 20:19,20) (1 Cor. 15).",
+        "hint": "John 20, 1 Cor. 15"
+      },
+      {
+        "q": "Where is the appearance of the Lord to seven of the disciples mentioned?",
+        "a": "The Lord appearance to seven of His disciples at the Sea of Tiberias is mentioned in (John. 21:1-5).",
+        "hint": "John 21"
+      },
+      {
+        "q": "Where is the appearance of the Lord to more than 500 disciples mentioned?",
+        "a": "His appearance to 500 brothers is mentioned in (1 Cor. 15:6).",
+        "hint": "1 Cor. 15:6"
+      },
+      {
+        "q": "What are the places in which Lord Jesus appeared to His disciples?",
+        "a": "The Lord appeared to His disciples in the upper room (John. 20:19,26). He appeared to them in Galilee (Matt. 28:10,16,17), He appeared at the Sea of Tiberias (John. 21:1), in Bethany (Luke. 24:50), and on the Mount of Olives when He ascended (Acts 1:9,12).",
+        "hint": "Upper room, Galilee, Sea of Tiberias, Bethany, Mount of Olives"
+      },
+      {
+        "q": "Where and when did Lord Jesus grant His disciples the sacrament of the priesthood?",
+        "a": "The Lord Christ granted His disciples the Sacrament of the Priesthood when He breathed on their faces saying, \"Receive the Holy Spirit. If you forgive ...\" (John. 20:19-23). This took place in the upper room after the Resurrection.",
+        "hint": "John 20:19-23 (upper room)"
+      },
+      {
+        "q": "Did Mary Magdalene touch the Lord after His resurrection? (Give the reference).",
+        "a": "Yes, Mary Magdalene touched the Lord's feet and worshipped Him after the Resurrection (Matt. 28:1,9).",
+        "hint": "Matt. 28:9 (yes, she did touch)"
+      }
+    ],
+    "WOMEN": [
+      {
+        "q": "Give the names of the women who served or who met the Lord Jesus Christ.",
+        "a": "Among the most famous women who knew the Lord and met Him were: first, of course, the Virgin Mary: then Mary Magdalene, Mary the wife of Clopas, and the mother of James and John, the sons of Zebedee.",
+        "hint": "Virgin Mary, Mary Magdalene, etc."
+      },
+      {
+        "q": "Which of them stood at the foot of His cross?",
+        "a": "The women who stood at the foot of His cross were: St. Mary His mother, her sister the wife of Clopas, and Mary Magdalene (John. 19:25).",
+        "hint": "Mary His mother, her sister, Mary Magdalene (John 19:25)"
+      },
+      {
+        "q": "Whose house became the first church?",
+        "a": "The woman whose house became the first church was Mary the mother of John, surnamed Mark, (the mother of St, Mark, the apostle) (Acts 12:12).",
+        "hint": "Mary mother of Mark (Acts 12:12)"
+      },
+      {
+        "q": "Which of them anointed the Lord's feet with an expensive perfume of pure nard?",
+        "a": "The one who poured an expensive perfume of pure nard on Lord Christ's feet was Mary, the sister of Martha and Lazarus (John. 12:2,3).",
+        "hint": "Mary sister of Martha and Lazarus (John 12)"
+      },
+      {
+        "q": "Whom did the Lord weep when He saw her weeping?",
+        "a": "Lord Christ wept when He saw Mary, the sister of Martha and Lazarus, weeping (John. 11:31-35).",
+        "hint": "Mary sister of Martha and Lazarus (John 11)"
+      },
+      {
+        "q": "Who asked that her sons sit one on the right and one on the left of Lord Christ?",
+        "a": "The woman who asked that her sons sit, one on the right side and one on the left side of the Lord, is the mother of the sons of Zebedee, James and John (Matt. 20:20-21).",
+        "hint": "Mother of James and John (Matt 20)"
+      },
+      {
+        "q": "Whose husband was steward of Herod?",
+        "a": "The wife of the Steward of Herod was Joanna, the wife of Chuza (Luke. 8:3).",
+        "hint": "Joanna wife of Chuza (Luke 8:3)"
+      },
+      {
+        "q": "From which of them did the Lord cast out seven devils?",
+        "a": "The woman from whom the Lord cast out seven devils was Mary Magdalene (Mark. 16:9) (Luke. 8:2).",
+        "hint": "Mary Magdalene (Mark 16, Luke 8)"
+      },
+      {
+        "q": "Give the names of four prophetesses in the Holy Bible, and tell where each of them is mentioned.",
+        "a": "The names of the four prophetesses are: Miriam, the sister of Moses (Ex. 15:20). Deborah (Judg. 4:4). Huldah (2 Kin. 22:14) (2 Chr. 34:22), and Anna (Luke. 2:36).",
+        "hint": "Miriam, Deborah, Huldah, Anna"
+      },
+      {
+        "q": "Give the names of one saintly queen and one evil queen in the Old Testament and give the reference.",
+        "a": "The saintly queen was Queen Esther (the Book of Esther) and the evil queen was Jezebel (1 Kin. 21).",
+        "hint": "Esther and Jezebel"
+      },
+      {
+        "q": "How many women entered the ark? Give the reference.",
+        "a": "Four women entered the ark: Noah's wife, and the wives of his three sons (Gen. 7:7).",
+        "hint": "4 women (Gen. 7:7)"
+      },
+      {
+        "q": "Elkanah had two wives, Hannah, the prophetess Samuel's mother and another wife. What was the name of the other wife?",
+        "a": "Elkanah had two wives, Hannah, Samuel's mother, and Peninnah (1 Sam. 1:2).",
+        "hint": "Peninnah (1 Sam. 1:2)"
+      },
+      {
+        "q": "What was the name of prophet David's first wife and what punishment did she get?",
+        "a": "The first woman whom David married was Michal, Saul's daughter (1 Sam. 18:20-27) and her punishment for despising her husband, David, was to be barren (2 Sam. 26:59).",
+        "hint": "Michal - barren (2 Sam. 6)"
+      },
+      {
+        "q": "What was the name of an exceedingly intelligent wife who was also exceedingly evil, and who helped her husband - who was a king - to do evil and caused his perdition?",
+        "a": "Jezebel was the wife who was both very intelligent and very evil and she caused her husband, Ahab, to perish (1 Kin. 19,21).",
+        "hint": "Jezebel"
+      },
+      {
+        "q": "What are the names of four barren wives whom God granted children? Where are they mentioned in the Holy Bible?",
+        "a": "The wives who were barren and to whom the Lord granted children were: Sarah (Gen. 19), Rachel (Gen. 30:1,22), Hannah, Samuel's mother (1 Sam. 1), and Elizabeth, Zechariah's wife (Luke. 1).",
+        "hint": "Sarah, Rachel, Hannah, Elizabeth"
+      },
+      {
+        "q": "Quote a verse forbidding getting married to foreign women.",
+        "a": "It was forbidden to marry foreign women in the (Book of Exodus 34), (the Book of Proverbs 5:3,29), (the Book of Nehemiah 10:73). and (the Book of Ezra 29:12).",
+        "hint": "Ex. 34, Prov. 5, Neh. 10, Ezra 9"
+      },
+      {
+        "q": "Give an example of a very great man who fell because he married foreign (heathen) women. Give the reference.",
+        "a": "The foreign wives of King Solomon caused him to be lost (1 Kin. 11).",
+        "hint": "Solomon (1 Kings 11)"
+      },
+      {
+        "q": "When did marriage from the sinful race begin? What was the result? Where in the Bible is this mentioned?",
+        "a": "The sons of God, sons of (Seth) married the daughters of men (the descendants of Cain) (Gen. 6:2) before the flood, and the result was the anger of God and the flood.",
+        "hint": "Gen. 6:2 - before the flood"
+      },
+      {
+        "q": "How many wives did the Patriarch Abraham marry? Which of his wives had more children? Which of them did God tell Abraham to obey? Support your answers with verses from the Bible.",
+        "a": "Abraham married Sarah, Hagar and Keturah. The one who had most of the children was Keturah (Gen. 25:1, 2) who bore him six sons. The Lord told him \"Listen to whatever Sarah tells you\" (Gen. 21:12).",
+        "hint": "Sarah, Hagar, Keturah; Keturah had most; obey Sarah (Gen. 21:12)"
+      }
+    ],
+    "MOTHERS": [
+      {
+        "q": "Our mother Eve had three sons. Who were they? From which of them the Lord Christ descended?",
+        "a": "Our mother, Eve, had three sons: Cain, Abel, and Seth (Gen. 4:25,26), and our Lord Christ descended from Seth.",
+        "hint": "Cain, Abel, Seth; from Seth"
+      },
+      {
+        "q": "How old was Sarah when she gave birth to Isaac? Give the reference.",
+        "a": "Sarah was ninety years old when she bore Isaac and Abraham was hundred (Gen. 21:2-5).",
+        "hint": "90 years (Gen. 21:5)"
+      },
+      {
+        "q": "What was Moses' mother called? And why was she one of the greatest mothers in bringing up her children?",
+        "a": "The mother of Moses was called Jochebed (Num. 26:59).",
+        "hint": "Jochebed (Num. 26:59)"
+      },
+      {
+        "q": "St. Timothy the apostle got his faith from his mother and grandmother. What are their names?",
+        "a": "St. Timothy's mother was called Eunice and his grandmother was called Lois (2 Tim, 1:5).",
+        "hint": "Eunice and Lois (2 Tim. 1:5)"
+      },
+      {
+        "q": "What is the name of a mother who wept bitterly, asking for a son whom she would dedicate to the service of God from his childhood?",
+        "a": "Hannah was the mother who wept and prayed to God to give her a son, whom she would dedicate to Him (1 Sam. 1:11) and the Lord gave her Samuel.",
+        "hint": "Hannah (1 Sam. 1)"
+      },
+      {
+        "q": "Who is the mother whose son became an apostle, and whose house became a church?",
+        "a": "Mary, the mother of Mark, had a son who became an apostle, and her house became a church (Acts 12:12).",
+        "hint": "Mary mother of Mark (Acts 12:12)"
+      },
+      {
+        "q": "Who is the mother whose son became a martyr apostle, and whose other son became a professing apostle?",
+        "a": "The mother of James and John, the sons of Zebedee, had a son who became a martyr i.e. James (Acts 12:1) and her other son, John, did not martyred, but suffered so much that he is considered one of the confessors.",
+        "hint": "Mother of James and John"
+      },
+      {
+        "q": "Who is the holy mother who fled with her son to another country because of the plot of the king to kill him?",
+        "a": "The mother who fled with her son to another country to escape from the king's plot to kill him was the Virgin Mary who came to Egypt to escape from Herod the king.",
+        "hint": "Virgin Mary to Egypt (Matt. 2)"
+      }
+    ],
+    "THE HOLY VIRGIN": [
+      {
+        "q": "Which town did the Holy Virgin come from and which province?",
+        "a": "The Virgin comes from Nazareth of Galilee (Luke. 1:26).",
+        "hint": "Nazareth of Galilee (Luke 1:26)"
+      },
+      {
+        "q": "When did the Virgin return to this town after a long absence?",
+        "a": "She returned to Nazareth after the death of Herod (Matt. 2:22-23).",
+        "hint": "After Herod's death (Matt. 2)"
+      },
+      {
+        "q": "Where is the sister of the Virgin Mary mentioned?",
+        "a": "The name of the Virgin's sister is mentioned among those who stood at the foot of the cross; her husband is Clopas (John. 19:25), and her children are James, the younger, Joses, and Salome (Mark. 15:40).",
+        "hint": "Sister at the cross (John 19:25)"
+      },
+      {
+        "q": "Where did the Virgin live after the crucifixion of Lord Jesus, and whom did she live with?",
+        "a": "The Virgin Mary Lived with St. John after the Lord's crucifixion (John. 19:27).",
+        "hint": "With St. John (John 19:27)"
+      },
+      {
+        "q": "Tell of a miracle in which the Virgin interceded?",
+        "a": "The Virgin Mary interceded in the miracle of changing the water into wine, at the wedding of Cana of Galilee (John. 2:3).",
+        "hint": "Cana wedding (John 2)"
+      },
+      {
+        "q": "Where is it written that the Virgin was praying with the disciples of the Lord?",
+        "a": "It is written that the Virgin was praying with the disciples of the Lord (Acts 1:14).",
+        "hint": "Acts 1:14"
+      },
+      {
+        "q": "How many months did the Virgin spend with Elizabeth when she was expecting?",
+        "a": "The Virgin stayed with Elizabeth three months during her pregnancy, for when the angel announced the birth of the Lord to Her, Elizabeth was in her sixth month (Luke. 1:36).",
+        "hint": "3 months (Luke 1:36)"
+      },
+      {
+        "q": "Give two places in the New Testament where the annunciation by the angel Gabriel to the Virgin is mentioned.",
+        "a": "The Annunciation by the angel to the Virgin Mary is mentioned in (Luke 1:26-38). The angel told Joseph of this virgin birth in (Matthew 1:20-23).",
+        "hint": "Luke 1 and Matthew 1"
+      },
+      {
+        "q": "What is the prophecy in the Old Testament about a Virgin bearing a Son and about His name?",
+        "a": "It is written in (Isa. 7:14), \"A virgin will be with child and will give birth to a Son, and will call Him Emmanuel\".",
+        "hint": "Isa. 7:14 - Emmanuel"
+      },
+      {
+        "q": "When did the Virgin ask to meet Lord Jesus Christ?",
+        "a": "It is mentioned that the Virgin asked to meet Lord Jesus Christ in (Matt. 12:46,47).",
+        "hint": "Matt. 12:46-47"
+      },
+      {
+        "q": "What was the spiritual effect of the visit of Virgin Mary on Elizabeth?",
+        "a": "\"When Elizabeth heard Mary's greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit\" (Luke. 1:41).",
+        "hint": "Luke 1:41"
+      },
+      {
+        "q": "Where in the Bible does it say that the Virgin also needed to be saved?",
+        "a": "It was mentioned that the Virgin also needed to be saved, when she said in her magnificat \"and my spirit rejoices in God my Savior\" (Luke. 1:47).",
+        "hint": "Luke 1:47 (my Savior)"
+      }
+    ],
+    "CHILDREN": [
+      {
+        "q": "Quote a verse that shows that children are a gift of God.",
+        "a": "The verse that indicates that children are a gift from God is when Jacob spoke to Esau about his children saying, \"the children God has graciously given your servant\" (Gen. 33:5), and Job the righteous, when his children died, said \"the Lord gave and the Lord has taken away\" (Job 1:21).",
+        "hint": "Gen. 33:5 and Job 1:21"
+      },
+      {
+        "q": "Who was the first son to be given to a barren woman in fulfillment of a previous promise?",
+        "a": "The first son to be given by God in fulfillment of a promise is Isaac, the son of Abraham (Gen. 17:15,19), (Gen. 18:10).",
+        "hint": "Isaac (Gen. 17, 18)"
+      },
+      {
+        "q": "What is the name of a son dedicated to God before his birth?",
+        "a": "The son whose mother dedicated to the Lord before his birth was Samuel (1 Sam. 1:11).",
+        "hint": "Samuel (1 Sam. 1)"
+      },
+      {
+        "q": "What is the name of a son whom the angel of God told his parents before he was born that he would be dedicated to the Lord?",
+        "a": "The son whose parents were told by the angel that he would be dedicated to God was Samson (Judg. 13:7).",
+        "hint": "Samson (Judg. 13)"
+      },
+      {
+        "q": "Who was a barren woman who gave hospitality to a prophet, so he promised that she would be granted a son?",
+        "a": "Elisha the prophet promised the Shunamite woman who was barren that she would have a son (2 Kin. 4:16,17).",
+        "hint": "Shunammite woman (2 Kings 4)"
+      },
+      {
+        "q": "Who is the son who was chosen by God while still in his mother's womb to be a prophet to the nations?",
+        "a": "The son whom God chose to be a prophet while he was still in his mother's womb was Jeremiah (Jer. 1:5).",
+        "hint": "Jeremiah (Jer. 1:5)"
+      },
+      {
+        "q": "Where is it written that Lord Christ blessed a child and set him as an example to the disciples?",
+        "a": "The Lord Christ blessed a child and held him up as an example to the disciples (Matt. 18:3).",
+        "hint": "Matt. 18:3"
+      },
+      {
+        "q": "Who is the child who served in the Temple of the Lord from his childhood, and whose mother made him a vest?",
+        "a": "The child who served in the Temple from his childhood is Samuel (1 Sam. 1:21-28).",
+        "hint": "Samuel (1 Sam. 1-2)"
+      },
+      {
+        "q": "Quote a verse about those who are a stumbling block to children.",
+        "a": "On the punishment of those who are a stumbling block to children, Lord Christ said. \"But if anyone causes one of these little ones who believe in me to sin, it would be better for him to have a large millstone hung around his neck and to be drowned in the depths of the sea.\" (Matt. 18:6).",
+        "hint": "Matt. 18:6"
+      },
+      {
+        "q": "How did Lord Christ defend the children on Palm Sunday?",
+        "a": "Lord Christ defended the children on Palm Sunday when the chief priests and the teachers of the law saw the wonderful things he did and the children shouting in the temple area, \"Hosanna to the Son of David,\" they were indignant. \"Do you hear what these children are saying?\" they asked him. \"Yes,\" replied Jesus, \"have you never read, 'From the lips of children and infants you have ordained praise'?\" (Matt. 21:15-16).",
+        "hint": "Matt. 21:15-16"
+      },
+      {
+        "q": "Quote a verse in which the Lord Christ calls little children unto Him.",
+        "a": "Lord Christ said, \"Let the little children come to me, and do not hinder them, for the kingdom of heaven belongs to such as these.\" (Matt. 19:14).",
+        "hint": "Matt. 19:14"
+      },
+      {
+        "q": "What did a child offer in the miracle of the feeding of the five thousand?",
+        "a": "A boy who had five small barley loaves and two small fish (John. 6:9).",
+        "hint": "Boy with 5 loaves and 2 fish (John 6)"
+      },
+      {
+        "q": "Where is it written that the boy Jesus talked to the elders and they were amazed at Him?",
+        "a": "It is written that the boy Jesus talked to the elders and they were amazed at Him in the temple (Luke. 2:46-47).",
+        "hint": "Luke 2:46-47"
+      },
+      {
+        "q": "Quote a verse on the Lord's embracing and blessing the children.",
+        "a": "Lord Christ took the children in his arms, put his hands on them and blessed them (Mark. 10:16).",
+        "hint": "Mark 10:16"
+      },
+      {
+        "q": "When did two women fight over the motherhood of a child? Who judged them (in the Old Testament)?",
+        "a": "Two women fought over the motherhood of a child and King Solomon judged them (1 Kin. 3:16-28).",
+        "hint": "Solomon (1 Kings 3)"
+      },
+      {
+        "q": "When was a child to be circumcised in the Old Testament?",
+        "a": "A male child was to be circumcised when he was eight days old (Gen. 17:12) (Lev. 12:3).",
+        "hint": "8th day (Gen. 17:12)"
+      },
+      {
+        "q": "How were the first-born sons saved from the sword of the angel of death?",
+        "a": "The first-born sons were saved by the blood of the Passover lamb on the doorposts (Ex. 12:13,23).",
+        "hint": "Passover blood (Ex. 12)"
+      },
+      {
+        "q": "Who is the child who studied the Scriptures and they gave him wisdom?",
+        "a": "Timothy studied the Scriptures from childhood and they gave him wisdom (2 Tim. 3:15).",
+        "hint": "Timothy (2 Tim. 3:15)"
+      },
+      {
+        "q": "The infant Jesus was held in the arms of two elderly saints, one a man and the other a woman. Who were they?",
+        "a": "The infant Jesus was held in the arms of Simeon and Anna (Luke. 2:25-38).",
+        "hint": "Simeon and Anna (Luke 2)"
+      },
+      {
+        "q": "All the little boys were killed in the reign of Herod the king except two boys. Who were they?",
+        "a": "All the little boys were killed except Jesus who was taken to Egypt and John the Baptist who was hidden (Matt. 2).",
+        "hint": "Jesus and John the Baptist"
+      }
+    ],
+    "KINGS AND PROPHETS": [
+      {
+        "q": "Who is the king who being annoyed by the prophecy of a prophet, ordered him to be thrown in jail, and to be given bread and water of affliction? Who is the prophet?",
+        "a": "Ahab the king was annoyed by the prophecy of Micaiah, the prophet, (1 Kin. 22:27).",
+        "hint": "Ahab & Micaiah (1 Kings 22)"
+      },
+      {
+        "q": "Who was both a king and a prophet?",
+        "a": "David was both king and prophet.",
+        "hint": "David"
+      },
+      {
+        "q": "Who did the Lord say was greater than a prophet?",
+        "a": "The Lord said about John the Baptist that he was greater than prophet (Matt. 11:9).",
+        "hint": "John the Baptist (Matt. 11:9)"
+      },
+      {
+        "q": "Who is the mother who gave birth to a prophet, a prophetess, and a high priest?",
+        "a": "Jochebed was the woman who bore a prophet, Moses, a prophetess, Miriam and a High Priest, Aaron.",
+        "hint": "Jochebed (Moses, Aaron, Miriam)"
+      },
+      {
+        "q": "Give the names of two kings of Israel who spread the worship of idols most.",
+        "a": "King Jeroboam and king Ahab were the two kings who spread the worship of idols the most (1 Kin. 12:33).",
+        "hint": "Ahab & Jeroboam"
+      },
+      {
+        "q": "One was killed by a king.",
+        "a": "John the Baptist rebuked king Herod for sin, and so Herod beheaded him (Matt. 14).",
+        "hint": "John the Baptist by Herod"
+      },
+      {
+        "q": "The second was imprisoned.",
+        "a": "Micaiah, the prophet, rebuked king Ahab and was imprisoned.",
+        "hint": "Micaiah imprisoned"
+      },
+      {
+        "q": "The third, the king said to him \"I have sinned\".",
+        "a": "Nathan, the prophet, rebuked king David for sin and David confessed his sin (2 Sam. 12:13).",
+        "hint": "Nathan to David"
+      },
+      {
+        "q": "A fourth king who, when rebuked by the prophet, tore his clothes, put ashes, fasted, and humbled himself.",
+        "a": "Elijah, the prophet, convicted king Ahab and Ahab tore his clothes, put on sackcloth and fasted (1 Kin. 21:27).",
+        "hint": "Ahab humbled (1 Kings 21)"
+      },
+      {
+        "q": "Who is the king to whom God appeared twice and who stood and blessed the people?",
+        "a": "God appeared to King Solomon twice (1 Kin. 9:2) and Solomon blessed the people (1 Kin. 8:55).",
+        "hint": "Solomon"
+      },
+      {
+        "q": "Who was the king who ordered that a prophet be killed in a horrible way, then was very sad that night and could not sleep?",
+        "a": "King Darius ordered, reluctantly, that Daniel be thrown into the lions' den, and he was so sad that he couldn't sleep that night (Dan. 6:14-18).",
+        "hint": "Darius and Daniel"
+      },
+      {
+        "q": "Who was the king who was smitten by the angel of God, and was eaten by worms and died because he did not give the glory to God?",
+        "a": "The angel of the Lord smote Herod because he did not give glory to God, so the worms ate him and he died (Acts 12:23).",
+        "hint": "Herod Agrippa (Acts 12)"
+      },
+      {
+        "q": "Who was the good king who removed all worship of idols that spread before his reign?",
+        "a": "Josiah the king was the good king who removed all worship of idol in his reign (2 Chr. 34:3-7).",
+        "hint": "Josiah"
+      },
+      {
+        "q": "In which Book of the Bible is Lord Jesus Christ called the King of kings?",
+        "a": "Lord Jesus Christ is called King of kings and Lord of lords in (Rev. 19:16).",
+        "hint": "Rev. 19:16"
+      },
+      {
+        "q": "Who was the first king whom God loved?",
+        "a": "The first king to be loved by God was David.",
+        "hint": "David"
+      },
+      {
+        "q": "Who was the king who made an illegal marriage and was rebuked by a prophet for this?",
+        "a": "Herod the king married the wife of his brother, Philip. John the Baptist condemned him for this, saying, \"It is not lawful for you to have her\" (Matt. 14:4).",
+        "hint": "Herod (Matt 14)"
+      },
+      {
+        "q": "Who is the king who was taken captive and was rescued by one of the prophets?",
+        "a": "The king of Sodom was taken captive and was rescued by Abraham (Gen. 14).",
+        "hint": "King of Sodom rescued by Abraham"
+      },
+      {
+        "q": "Who is the king who was required to do something beyond his power, and so tore his clothes? How did a prophet intercede to solve the problem?",
+        "a": "Hezekiah was faced with a serious problem and Isaiah, the prophet, interceded and the angel of God delivered them from the Assyrian army (2 Kin. 19).",
+        "hint": "Hezekiah & Isaiah (2 Kings 19)"
+      },
+      {
+        "q": "Who was the king who returned to his house sullen and displeased? Why?",
+        "a": "Ahab returned to his house sullen and displeased because Naboth refused to sell him his vineyard (1 Kin. 21).",
+        "hint": "Ahab (Naboth's vineyard)"
+      }
+    ],
+    "CHURCH SACRAMENTS": [
+      {
+        "q": "Quote two verses giving their references to show the power of baptism as birth from God, or as a second birth.",
+        "a": "The effectiveness of baptism and the new birth or the second birth are mentioned in John 3:3,5 and Titus 3:5.",
+        "hint": "John 3:3,5 and Titus 3:5"
+      },
+      {
+        "q": "Quote two verses to show the power of baptism for the forgiveness of sins, and for washing man of his sins.",
+        "a": "The power of baptism for the forgiveness of sins is found in (Acts 2:38), and the washing of sin is found in (Acts 22:16).",
+        "hint": "Acts 2:38 and Acts 22:16"
+      },
+      {
+        "q": "Quote a verse or more on the relationship of baptism to salvation.",
+        "a": "On baptism & salvation: \"He who believes and is baptized will be saved\" (Mark 16:16); \"He saved us through the washing of regeneration and renewing of the Holy Spirit\" (Tit. 3:5); see also (1 Pet. 3:20,21).",
+        "hint": "Mark 16:16, Titus 3:5, 1 Pet. 3:20-21"
+      },
+      {
+        "q": "Quote a verse on the Sacrament of Anointing of the Sick.",
+        "a": "On the Sacrament of Anointing of the sick: \"Is anyone among you sick? Let him call for the elders of the church and let them pray over him anointing him with oil in the name of the Lord. And the prayer of faith will save the sick, and the Lord will raise him up. And if he has committed sins, he will be forgiven\" (Jas. 5:14,15).",
+        "hint": "James 5:14-15"
+      },
+      {
+        "q": "Quote a verse to show that marriage is a divine sacrament, that what God joins, no man must separate.",
+        "a": "The Sacrament of Marriage: \"Therefore what God has joined together, let man not separate\" (Matt. 19:6).",
+        "hint": "Matt. 19:6"
+      },
+      {
+        "q": "Quote two verses from the same chapter about the Holy Anointing.",
+        "a": "On the Holy Anointing: (1 John 2:20,27).",
+        "hint": "1 John 2:20,27"
+      },
+      {
+        "q": "Quote a verse from the Gospel of St. Matthew and another from the Acts of the Apostles on priests hearing confessions.",
+        "a": "Of John the Baptist, it is written \"They were baptized by him in the Jordan, confessing their sins\" (Matt. 3:6), and \"Many of those who had believed came confessing and telling their deeds\" (Acts 19:18).",
+        "hint": "Matt. 3:6 and Acts 19:18"
+      }
+    ],
+    "WORSHIP IN THE OLD TESTAMENT": [
+      {
+        "q": "Prove by a verse from the Bible, that Moses did not make the tabernacle and its contents as he wished, but in accordance to specifications provided by God.",
+        "a": "Moses made the Tabernacle just as the Lord had told him, \"Make this tabernacle and all its furnishings exactly like the pattern I will show you\" (Ex. 25:9), and so they did, \"as the Lord commanded Moses\" (Ex. 39:1,21,31). \"Moses inspected the work and saw that they had done it just as the Lord had commanded. So Moses blessed them\" (Ex. 39:43).",
+        "hint": "Ex. 25:9 and Ex. 39"
+      },
+      {
+        "q": "Quote verses about the pictures in Solomon's Temple.",
+        "a": "The pictures in Solomon's Temple are mentioned in (1 Kin. 7:17-36) and they were of lions, bulls, cherubim, palms, and garlands of flowers (1 Kin. 7:25,29,36) as well as networks of chains (1 Kin. 7:17), and images of gourds and lily blossoms (1 Kin. 7:24-26).",
+        "hint": "1 Kings 7:17-36"
+      },
+      {
+        "q": "Quote a verse about the statues above the Ark of the Covenant.",
+        "a": "There were two cherubim of gold above the Ark (Ex. 25:18-20).",
+        "hint": "Ex. 25:18-20 (cherubim)"
+      },
+      {
+        "q": "Quote a verse to show that the prohibition against statues and pictures was not categorical, but that what was prohibited was their use for the purpose of worship.",
+        "a": "The reason why pictures and statues were forbidden was to prevent people worshipping them, \"you shall not bow down to them or worship them\" (Ex. 20:4,5).",
+        "hint": "Ex. 20:4-5"
+      },
+      {
+        "q": "Quote a verse on the anointing of Aaron and his sons as priests.",
+        "a": "Aaron and his sons were anointed with the sacred oil for the priesthood (Ex. 40:13,14).",
+        "hint": "Ex. 40:13-14"
+      },
+      {
+        "q": "Quote a verse on the beauty, glory, and holiness of the garments of Aaron, the High Priest.",
+        "a": "The Lord said to Moses, \"Make holy garments for Aaron your brother, for glory and for beauty\" (Ex. 28:2).",
+        "hint": "Ex. 28:2"
+      },
+      {
+        "q": "Quote some verses on kings anointed by prophets.",
+        "a": "Saul was anointed king (1 Sam. 10:1) and so was David (1 Sam. 16:13). Hazael and Jehu were also anointed kings (1 Kin. 19:15,16).",
+        "hint": "Saul, David, Hazael, Jehu"
+      },
+      {
+        "q": "Quote a verse about a prophet anointing another prophet.",
+        "a": "Elijah, the prophet, was commanded by God to anoint Elisha to succeed him as prophet (1 Kin. 19:16).",
+        "hint": "Elijah anoints Elisha (1 Kings 19)"
+      },
+      {
+        "q": "Quote one verse or more on the consecration of the Tabernacle and all its utensils.",
+        "a": "The Lord said to Moses, \"Take the anointing oil and anoint the tabernacle and everything in it, consecrate it and all its furnishings, and it will be holy. Then anoint the altar of burnt offering, and all its utensils: consecrate the altar, and it will be most holy\" (Ex. 40:9,10).",
+        "hint": "Ex. 40:9-10"
+      },
+      {
+        "q": "Quote a verse on the making of incense and its consecration.",
+        "a": "As for the making of incense and its consecration, it is written, \"It shall be for you most holy. When you make incense according to this composition you shall not make it for yourselves; it shall be regarded by you as holy to the Lord\" (Ex. 30:34,37).",
+        "hint": "Ex. 30:34,37"
+      }
+    ],
+    "FROM THE PARABLES OF LORD JESUS": [
+      {
+        "q": "Mention a parable Lord Jesus said about humility.",
+        "a": "The parable of the Pharisee and the tax-collector is on humility (Luke 18:13).",
+        "hint": "Pharisee and tax-collector (Luke 18)"
+      },
+      {
+        "q": "Mention a parable about praying without ceasing.",
+        "a": "The parable of the widow and the judge is about praying at all times (Luke 18:1-7).",
+        "hint": "Persistent widow (Luke 18)"
+      },
+      {
+        "q": "Mention a parable about sudden death.",
+        "a": "The parable of the foolish rich man is about sudden death (Luke 12:20).",
+        "hint": "Rich fool (Luke 12)"
+      },
+      {
+        "q": "Mention a parable about compassion.",
+        "a": "The parable of the good Samaritan is about compassion (Luke 10:33).",
+        "hint": "Good Samaritan (Luke 10)"
+      },
+      {
+        "q": "Mention a parable about wisdom.",
+        "a": "The parable of the unjust steward is about wisdom (Luke 16:8).",
+        "hint": "Unjust steward (Luke 16)"
+      },
+      {
+        "q": "Mention a parable about growth.",
+        "a": "The parable of the growing seed is about growth (Mark 4:28).",
+        "hint": "Growing seed (Mark 4)"
+      },
+      {
+        "q": "Mention a parable about being ready.",
+        "a": "The parable of the wise and foolish virgins is about being ready (Matt. 25).",
+        "hint": "Wise and foolish virgins (Matt 25)"
+      },
+      {
+        "q": "Mention a parable about spiritual watchfulness.",
+        "a": "We should be spiritually watchful like the servants who are waiting for their master (Luke 12:37).",
+        "hint": "Watchful servants (Luke 12)"
+      }
+    ],
+    "WORK": [
+      {
+        "q": "When was work first mentioned in the Holy Bible?",
+        "a": "The first mention of work was the work of creation (Gen. 1) (Gen. 2:1-3). As for men, God placed Adam in the garden of Eden \"to till it and keep it\" (Gen. 2:15).",
+        "hint": "Gen. 1-2 (creation and Adam)"
+      },
+      {
+        "q": "Quote a verse on success in work.",
+        "a": "A verse about success at work is found in (Psalm 1). It was also said of Joseph, \"the Lord gave him success in everything he did\" (Gen. 39:3).",
+        "hint": "Gen. 39:3 (Joseph) or Ps. 1"
+      },
+      {
+        "q": "Quote a verse on faithfulness in work.",
+        "a": "About faithfulness in work, the Lord said of Moses, \"Not so with My servant Moses, he is entrusted with all My house\" (Num. 12:7). The Lord also said, \"Who then is the faithful and wise manager...\" (Luke 12:42,43). He said, \"Be faithful, until death and I will give you the crown of life\" (Rev. 2:10).",
+        "hint": "Num. 12:7, Luke 12:42-43, Rev. 2:10"
+      },
+      {
+        "q": "Quote a verse on not being lazy or slack in work.",
+        "a": "About laxity in work, the Bible says, \"Accursed is the one who is slack in doing the Lord's work\" (Jer. 48:10). And about laziness, it says, \"Go to the ant, you lazybones, consider its ways and be wise\" (Prov. 6:6) and also, \"How long will you lie there, O lazybones? When will you get up from your sleep?\" (Prov. 6:9).",
+        "hint": "Jer. 48:10 and Prov. 6:6,9"
+      },
+      {
+        "q": "Quote a verse on working with God.",
+        "a": "About working with God, St. Paul says of himself and his co-worker, Apollos, \"For we are laborers together with God\" (1 Cor. 3:9).",
+        "hint": "1 Cor. 3:9"
+      },
+      {
+        "q": "Quote a verse on being perfect.",
+        "a": "About perfection, the Lord said, \"Be perfect, therefore, as your heavenly Father is perfect\" (Matt. 5:48).",
+        "hint": "Matt. 5:48"
+      },
+      {
+        "q": "Quote a verse on doing good on the Sabbath.",
+        "a": "About doing good on the Sabbath (Mark 3:4,5) and (Luke 13:14-16).",
+        "hint": "Mark 3:4-5 and Luke 13:14-16"
+      },
+      {
+        "q": "Quote a verse on the importance of good works besides faith.",
+        "a": "\"Faith without works is dead\" (Jas. 2:17,20).",
+        "hint": "James 2:17,20"
+      },
+      {
+        "q": "Quote a verse showing that for every work there is a right time.",
+        "a": "In the Book of Ecclesiastes, it is written, \"For everything there is a season and a time for every matter under heaven\" (Ecc. 3:1).",
+        "hint": "Eccl. 3:1"
+      },
+      {
+        "q": "Quote a verse showing that God rewards every person according to his works.",
+        "a": "It is written \"For the Son of Man will come in the glory of His Father with His angels, and then He will reward each according to his works\" (Matt. 16:27).",
+        "hint": "Matt. 16:27"
+      },
+      {
+        "q": "Quote a verse showing that God knows the works of everyone.",
+        "a": "The Lord said to each of the angels of the seven churches, \"I know your works\" (Rev. 2:2,9,13,19) and (Rev. 3:1,8,15).",
+        "hint": "Rev. 2 and Rev. 3"
+      }
+    ],
+    "GIVING": [
+      {
+        "q": "Where in the Bible is the commandment of tithes mentioned?",
+        "a": "The commandment to give tithes is mentioned in (Deut. 12:6), and (Deut. 14:22). Before that, Abraham gave tithes to Melchizedek (Gen. 14:20).",
+        "hint": "Deut. 12:6, 14:22 and Gen. 14:20"
+      },
+      {
+        "q": "Quote a verse to show that we have to pay more than tithes.",
+        "a": "As for giving more than the tithes, our Lord said, \"For I say to you, that unless your righteousness exceeds that of the Scribes and Pharisees, you will by no means enter the kingdom of heaven\" (Matt. 5:20). These paid tithes. Our Lord also said, \"Give to him who asks you\" (Matt. 5:42).",
+        "hint": "Matt. 5:20 and Matt. 5:42"
+      },
+      {
+        "q": "Quote a verse on the first fruits.",
+        "a": "The first fruits are mentioned in (Ex. 23:19) and (Prov. 3:9).",
+        "hint": "Ex. 23:19 and Prov. 3:9"
+      },
+      {
+        "q": "Quote a verse on giving out of one's poverty.",
+        "a": "The widow who gave out of her poverty put in two very small copper coins, worth only a fraction of a penny (Mark 12:41-44).",
+        "hint": "Widow's mite (Mark 12)"
+      },
+      {
+        "q": "Quote a verse on not standing before God empty-handed.",
+        "a": "No one is to appear before the Lord empty-handed (Deut. 16:16-17) and (Ex. 23:15).",
+        "hint": "Deut. 16:16-17 and Ex. 23:15"
+      },
+      {
+        "q": "Quote a verse on the necessity of responding to the plea of the poor.",
+        "a": "Whoever shuts their ears to the cry of the poor will also cry out and not be answered (Prov. 21:13).",
+        "hint": "Prov. 21:13"
+      },
+      {
+        "q": "Quote a verse on giving in secret.",
+        "a": "When you give to the needy, do not let your left hand know what your right hand is doing, so that your giving may be in secret (Matt. 6:3-4).",
+        "hint": "Matt. 6:3-4"
+      },
+      {
+        "q": "Quote a verse on giving to enemies.",
+        "a": "If your enemy is hungry, give him food to eat; if he is thirsty, give him water to drink (Prov. 25:21).",
+        "hint": "Prov. 25:21"
+      },
+      {
+        "q": "Quote a verse on joyful giving.",
+        "a": "Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver (2 Cor. 9:7).",
+        "hint": "2 Cor. 9:7"
+      },
+      {
+        "q": "Quote a verse on leaving something for the poor during harvest.",
+        "a": "When you reap the harvest of your land, do not reap to the very edges of your field or gather the gleanings of your harvest. Leave them for the poor and for the foreigner residing among you (Lev. 19:9-10).",
+        "hint": "Lev. 19:9-10 (gleaning)"
+      },
+      {
+        "q": "Quote a verse on its being better to give than to receive.",
+        "a": "It is more blessed to give than to receive (Acts 20:35).",
+        "hint": "Acts 20:35"
+      },
+      {
+        "q": "Quote a verse on giving oneself for one's beloved.",
+        "a": "Greater love has no one than this: to lay down one's life for one's friends (John 15:13).",
+        "hint": "John 15:13"
+      },
+      {
+        "q": "Quote a verse on giving the heart to God.",
+        "a": "My son, give me your heart and let your eyes delight in my ways (Prov. 23:26).",
+        "hint": "Prov. 23:26"
+      },
+      {
+        "q": "Quote a verse on giving abundantly.",
+        "a": "Remember this: Whoever sows sparingly will also reap sparingly, and whoever sows generously will also reap generously (2 Cor. 9:6).",
+        "hint": "2 Cor. 9:6"
+      }
+    ],
+    "PERSONALITIES": [
+      {
+        "q": "Give the name of 8 persons in the New Testament who all had the name of Simon.",
+        "a": "There are seven people in the gospels with the name of Simon: 1. Simon Peter, the disciple (Matt. 10). 2. Simon, Jesus' kinsman (Matt. 13:55). 3. Simon the Elder (Luke 2:25-35). 4. Simon the Cyrene (Matt. 27:32). 5. Simon the Leper (Matt. 26:6-13). 6. Simon the Pharisee (Luke 7:36). 7. Simon the father of Judas Iscariot (John 6:71).",
+        "hint": "Simon Peter, kinsman, Elder, Cyrene, Leper, Pharisee, father of Judas"
+      },
+      {
+        "q": "Give the names of 3 persons in the Bible with the name of Jacob.",
+        "a": "There are three people in the Bible with the name of James: 1. James the son of Zebedee, the brother of John (Matt. 10:2). 2. James the son of Alphaeus (Matt. 10:3). 3. Jacob, the Patriarch (John 4:12).",
+        "hint": "James son of Zebedee, James son of Alphaeus, Jacob the Patriarch"
+      },
+      {
+        "q": "Who is Rufus and what is his father's name?",
+        "a": "Rufus is the son of Simon the Cyrene (Mark 15:21). He is mentioned in St. Paul's epistle to the Romans (Rom. 16:13).",
+        "hint": "Rufus - son of Simon of Cyrene (Mark 15:21, Rom 16)"
+      },
+      {
+        "q": "Who is Chuza and what is his wife's name?",
+        "a": "Chuza was Herod's steward, and his wife, Joanna, was one of the women who served the Lord out of their own means.",
+        "hint": "Chuza - Herod's steward, wife Joanna (Luke 8)"
+      },
+      {
+        "q": "Give the names of four persons God chose from their mothers' womb.",
+        "a": "Four people were chosen by God while they were still in their mothers' wombs: 1. Jeremiah the prophet (Jer. 1:5). 2. Jacob the patriarch (Rom. 9:11-13). 3. John the Baptist (Luke. 1:15). 4. Saul of Tarsus (St. Paul) (Gal. 1:15).",
+        "hint": "Jeremiah, Jacob, John the Baptist, Paul"
+      },
+      {
+        "q": "Who rejoiced in David's trouble and insulted him when he was fleeing from Absalom?",
+        "a": "Shimei son of Gera gloated at David when he was fleeing from Absalom, his son, and cursed David (2 Sam. 16:5-8).",
+        "hint": "Shimei (2 Sam. 16)"
+      },
+      {
+        "q": "Who are the daughters of men as in Genesis 6:2?",
+        "a": "The daughters of men (Gen. 6:2) are those who descended from Cain.",
+        "hint": "Descendants of Cain (Gen. 6)"
+      },
+      {
+        "q": "Who was Nimrod and how is he described in the Bible?",
+        "a": "It was said of Nimrod that he was a mighty one on the earth, and that he was a mighty hunter before the Lord (Gen. 10:8,9).",
+        "hint": "Mighty hunter before the Lord (Gen. 10)"
+      },
+      {
+        "q": "Who was Nimrod's father and what was the beginning of his kingdom?",
+        "a": "The father of Nimrod was Cush and the beginning of his kingdom was Babel (Gen. 10:8,10).",
+        "hint": "Cush; Babel (Gen. 10)"
+      }
+    ],
+    "ABOUT LORD JESUS CHRIST": [
+      {
+        "q": "Quote a verse showing that He is in heaven and on earth at the same time.",
+        "a": "Lord Christ said when He was talking to Nicodemus, \"No one has ever gone into heaven except the one who came from heaven ... the Son of Man\" (John 3:13).",
+        "hint": "John 3:13"
+      },
+      {
+        "q": "Quote a verse on His presence with believers.",
+        "a": "\"And surely I am with you always to the very end of the age\" (Matt. 28:20), and \"For where two or three are come together in My name, I am there in the midst of them\" (Matt. 18:20).",
+        "hint": "Matt. 28:20 and Matt. 18:20"
+      },
+      {
+        "q": "Quote a verse on His standing at sinners' doors.",
+        "a": "The Lord says, \"Here I am! I stand at the door and knock. If anyone hears My voice and opens the door, I will come in and eat with him, and he with Me\" (Rev. 3:20).",
+        "hint": "Rev. 3:20"
+      },
+      {
+        "q": "Quote a verse about Lord Jesus Christ and the Father being one.",
+        "a": "The Lord said, \"I and the Father are one\" (John. 10:30).",
+        "hint": "John 10:30"
+      },
+      {
+        "q": "Quote a verse on the Son being before the beginning of times.",
+        "a": "The Son said to the Father, \"And now, Father, glorify Me in Your presence with the glory I had with You before the world began\" (John. 17:5).",
+        "hint": "John 17:5"
+      },
+      {
+        "q": "Quote a verse on His being the Creator.",
+        "a": "The gospel says about Lord Christ, \"Through Him all things were made: without Him nothing was made that was made\" (John. 1:3).",
+        "hint": "John 1:3"
+      },
+      {
+        "q": "Quote a verse or verses proving His Divinity.",
+        "a": "St. Paul said about the Jews, \"and from them is traced the human ancestry of Christ, who is God over all, forever praised! Amen\" (Rom. 9:5); also \"In the beginning was the Word, and the Word was with God, and the Word was God\" (John 1:1). St. Thomas, the disciple, said to Him, \"My Lord and my God!\" (John. 20:28) and the Lord accepted this from him as evidence of his faith. Also see (Isa. 9:5) and (Heb. 1:7-8).",
+        "hint": "Rom. 9:5, John 1:1, John 20:28, Isa. 9:5, Heb. 1"
+      },
+      {
+        "q": "Quote a verse about His authority over angels.",
+        "a": "\"Who has gone into heaven and is at God's right hand... with angels, authorities and powers in submission to Him\" (1 Pet. 3:21,22).",
+        "hint": "1 Pet. 3:21-22"
+      },
+      {
+        "q": "Quote a verse showing that the angels served Him.",
+        "a": "\"and angels ministered to Him\" (Mark. 1:13) and (Matt. 4:11).",
+        "hint": "Mark 1:13 and Matt. 4:11"
+      },
+      {
+        "q": "Quote a verse showing that the angels bow before Him.",
+        "a": "\"That at the name of Jesus every knee should bow, in heaven and earth and under the earth\" (Phil. 2:10), see also (Heb. 1:6).",
+        "hint": "Phil. 2:10 and Heb. 1:6"
+      },
+      {
+        "q": "Quote a verse to show that the angels are His angels.",
+        "a": "The angels are His. \"The Son of man will send out His angels...\" (Matt. 13:41), also, \"And He will send His angels with a loud trumpet call, and they will gather His elect from the four winds\" (Matt. 24:31).",
+        "hint": "Matt. 13:41 and Matt. 24:31"
+      },
+      {
+        "q": "Quote a verse showing the Lord's power over devils.",
+        "a": "He sent them out and they feared Him and shouted in fear of Him (Mark. 1:22,24), (Mark. 3:11), (Luke 8:28), and (Matt. 8:29).",
+        "hint": "Mark 1, Mark 3, Luke 8, Matt. 8"
+      },
+      {
+        "q": "Quote a verse or verses showing His authority over the Law.",
+        "a": "About the Lord's authority over the law, He said, \"You have heard that it was said to the people long ago ... but I tell you ...\" (Matt. 5:22,27,32,34,39,44). He also said, \"A new command I give you\" (John. 13:34).",
+        "hint": "Matt. 5 and John 13:34"
+      },
+      {
+        "q": "Quote a verse to show His power over life and death.",
+        "a": "About the Lord's authority over life and death, the apostle Paul says, \"... our Savior, Christ Jesus, who has destroyed death and has brought life and immortality to light through the gospel\" (2 Tim. 1:10). The Lord also said, \"And I hold the keys of death and Hades\" (Rev. 1:18); and He said, \"I am the resurrection and the life\" (John. 11:25,26).",
+        "hint": "2 Tim. 1:10, Rev. 1:18, John 11:25-26"
+      },
+      {
+        "q": "Quote a verse or verses proving His power over the sea and waters.",
+        "a": "The Lord had authority over the sea and the waters, \"Peace! Be still!\" And the wind ceased and there was a great calm\" (Mark. 4:37,39). He also walked on the water (Matt. 14:25,32).",
+        "hint": "Mark 4 and Matt. 14"
+      },
+      {
+        "q": "Quote a verse or more showing His power over diseases.",
+        "a": "He had authority over diseases and could heal all sorts of diseases and every weakness in the people. It is written \"and people brought to Him all who were ill with various diseases, those suffering severe pain, the demon-possessed, those having seizures, and the paralyzed, and He healed them\" (Matt. 4:23,24).",
+        "hint": "Matt. 4:23-24"
+      },
+      {
+        "q": "Quote a verse showing His authority over the Sabbath.",
+        "a": "He said, \"For the Son of Man is Lord also of the Sabbath\" (Matt. 12:8).",
+        "hint": "Matt. 12:8"
+      },
+      {
+        "q": "Quote a verse showing that the Kingdom is His.",
+        "a": "It is written that the kingdom is His (Matt. 16:28), (Matt. 13:41,42), (Matt. 24:31).",
+        "hint": "Matt. 16, 13, 24"
+      },
+      {
+        "q": "Quote a verse to show that He accepted worship.",
+        "a": "He accepted that the man born blind bow down and worship Him (John. 9:38), and those in the ship also worshipped Him when He walked on the water and told Him, \"Truly You are the Son of God\" (Matt. 14:33). The eleven also worshipped Him after the Resurrection (Matt. 28:17) and so did the two Marys (Matt. 28:7).",
+        "hint": "John 9:38, Matt. 14:33, Matt. 28:17"
+      },
+      {
+        "q": "Quote a verse about His sitting on the right hand of God.",
+        "a": "\"After Lord Jesus had spoken to them. He was received up into heaven and He sat down at the right hand of God\" (Mark. 16:19). St. Stephen witnessed this (Acts 7:56) and it is written in (Ps. 110:1).",
+        "hint": "Mark 16:19, Acts 7:56, Ps. 110:1"
+      },
+      {
+        "q": "Quote three verses stating that Lord Christ is the Only Begotten Son of God.",
+        "a": "It is written that He is God's Only-Begotten Son (John. 3:16), (John. 3:18), (John. 1:18), (1 John 4:9).",
+        "hint": "John 3:16, 3:18, 1:18, 1 John 4:9"
+      },
+      {
+        "q": "Quote a verse showing that Lord Christ is the Alpha and Omega, the beginning and the end.",
+        "a": "He said, \"I am the Alpha and Omega\" (Rev. 1:11). See also (Rev. 22:13) and (Rev. 1:8,17).",
+        "hint": "Rev. 1:11, 22:13, 1:8,17"
+      },
+      {
+        "q": "Quote a verse from the Bible about unintentional sin.",
+        "a": "A verse about unintentional sin is (Lev. 4:2).",
+        "hint": "Lev. 4:2"
+      },
+      {
+        "q": "Give an instance of a man keeping away from the sin of lustful looks.",
+        "a": "Job said, \"I made a covenant with my eyes not to look lustfully at a girl\" (Job 31:1).",
+        "hint": "Job 31:1"
+      },
+      {
+        "q": "Quote a verse on the sin of thought.",
+        "a": "A verse about the sin of thought is \"The devising of foolishness is sin\" (Prov. 24:9).",
+        "hint": "Prov. 24:9"
+      },
+      {
+        "q": "Quote two examples to show that sin is addressed against God.",
+        "a": "Two verses about sins against God are: \"Against You and You only have I sinned\" (Ps. 51:4) and \"How then could I do such a wicked thing and sin against God?\" (Gen. 39:9).",
+        "hint": "Ps. 51:4 and Gen. 39:9"
+      },
+      {
+        "q": "Quote a verse to show that sin is ignorance and that atheism is itself ignorance.",
+        "a": "\"The fool says in his heart 'There is no God'\" (Ps. 14:1).",
+        "hint": "Ps. 14:1"
+      },
+      {
+        "q": "Show how knowledge can sometimes lead to sin.",
+        "a": "\"Knowledge puffs up, but love builds up\" (1 Cor. 8:1).",
+        "hint": "1 Cor. 8:1"
+      },
+      {
+        "q": "Quote a verse about eternal punishment of sin.",
+        "a": "Eternal punishment of sin is \"The wages of sin is death\" (Rom. 6:23). 'This is how it will be at the end of the age. The angels will come and separate the wicked from the righteous and throw them into the fiery furnace, where there will be weeping and gnashing of teeth\" (Matt. 13:49,50).",
+        "hint": "Rom. 6:23 and Matt. 13:49-50"
+      },
+      {
+        "q": "Give two examples of earthly punishment for sin.",
+        "a": "Earthly punishment is like David's punishment (2 Sam. 12), (2 Sam. 24) and also Solomon's punishment (1 Kin. 11:11-13).",
+        "hint": "David (2 Sam. 12, 24) and Solomon (1 Kings 11)"
+      },
+      {
+        "q": "Quote a verse or more to indicate that a sinner is a person who is spiritually dead.",
+        "a": "The sinner is spiritually dead as the angel of the Lord says to the church of Sardis \"you have a reputation of being alive, but you are dead\" (Rev. 3:1), and as the father of the lost son repenting said of him, \"this brother of yours was dead and is alive again; he was lost and is found\" (Luke. 15:24,32).",
+        "hint": "Rev. 3:1 and Luke 15:24,32"
+      },
+      {
+        "q": "Quote a verse or more to show that God does not condemn a repentant sinner for his old sins.",
+        "a": "\"Blessed are they whose transgressions are forgiven, whose sin is covered. Blessed is the man whose sin the Lord will never count against him\" (Rom. 4:7,8), and also (Ps. 32:1,2), (Jer. 31:34), (2 Cor. 5:19).",
+        "hint": "Rom. 4:7-8, Ps. 32, Jer. 31:34, 2 Cor. 5:19"
+      }
+    ],
+    "MISCELLANEOUS": [
+      {
+        "q": "Give the name of a man whom St. Paul raised from the dead.",
+        "a": "St. Paul raised the youth, Eutychus, from the dead (Acts 20:9-11).",
+        "hint": "Eutychus (Acts 20)"
+      },
+      {
+        "q": "Give the name of a woman whom St. Paul raised from the dead.",
+        "a": "St. Peter raised Tabitha from the dead (Acts 9:40,41).",
+        "hint": "Tabitha / Dorcas (Acts 9)"
+      },
+      {
+        "q": "Give the names of four persons to whom St. Paul dictated his letters.",
+        "a": "St. Paul wrote his epistles by the hand of Tychicus, Epaphroditus, Onesimus, and Timothy (the letters are to the Ephesians, Philippians, Colossians, Philemon and Hebrews).",
+        "hint": "Tychicus, Epaphroditus, Onesimus, Timothy"
+      },
+      {
+        "q": "Give the names of three persons who each fasted forty days.",
+        "a": "The three who each fasted forty days are: 1. Lord Jesus Christ (Matt. 4:2). 2. Moses the prophet (Ex. 34:28). 3. Elijah (1 Kin. 19:8).",
+        "hint": "Jesus, Moses, Elijah"
+      },
+      {
+        "q": "Where and when did these three meet together?",
+        "a": "The Lord Christ, Moses and Elijah met together on the Mount of Transfiguration (Mark. 9:4).",
+        "hint": "Mount of Transfiguration (Mark 9)"
+      },
+      {
+        "q": "What is the name of the servant of the High Priest whose ear St. Peter cut off.",
+        "a": "The High Priest's servant whose ear St. Peter cut off was called Malchus (John. 18:10).",
+        "hint": "Malchus (John 18:10)"
+      },
+      {
+        "q": "In the gospels, there are two men called John and two men called Joseph. Who are they?",
+        "a": "The two called John are John the Baptist and John the Evangelist. The two called Joseph are Joseph the Carpenter and Joseph of Arimathea.",
+        "hint": "John the Baptist & Evangelist; Joseph the Carpenter & of Arimathea"
+      },
+      {
+        "q": "Quote two verses in the New Testament that talked about incense.",
+        "a": "The two verses from the New Testament about incense are: 1. It is said about the twenty-four elders in the Book of Revelation. \"Each one had a harp and were holding golden bowls full of incense, which are the prayers of the saints\" (Rev. 5:8). 2. \"Another angel, who had a golden censer, came and stood at the altar. He was given much incense to offer, with the prayers of all the saints... The smoke of the incense, together with the prayers of the saints, went up before God\" (Rev. 8:3,4).",
+        "hint": "Rev. 5:8 and Rev. 8:3-4"
+      }
+    ],
+    "SPECIALISED CHAPTERS": [
+      {
+        "q": "Which chapter in the Bible dealt all with blessings and curses?",
+        "a": "The chapter on blessings and curses is (Deut. 28).",
+        "hint": "Deut. 28"
+      },
+      {
+        "q": "Which chapter dealt all with the virtuous woman?",
+        "a": "The chapter on the virtuous woman is (Prov. 31).",
+        "hint": "Prov. 31"
+      },
+      {
+        "q": "Which chapter dealt all with those who lived long?",
+        "a": "The chapter on those who lived long is (Gen. 5).",
+        "hint": "Gen. 5"
+      },
+      {
+        "q": "Which chapter dealt with the heavenly Jerusalem?",
+        "a": "The chapter on the heavenly Jerusalem is (Rev. 21).",
+        "hint": "Rev. 21"
+      },
+      {
+        "q": "Which chapter dealt with the shepherds and the flock?",
+        "a": "The chapter on the shepherd and the flock is (Ezek. 34).",
+        "hint": "Ezek. 34"
+      },
+      {
+        "q": "Which chapter dealt with the second coming and on the destruction of Jerusalem?",
+        "a": "The chapter on the second coming and on the destruction of Jerusalem is (Matt. 24).",
+        "hint": "Matt. 24"
+      },
+      {
+        "q": "Which chapter dealt with spiritual gifts?",
+        "a": "The chapter on spiritual gifts is (1 Cor. 12).",
+        "hint": "1 Cor. 12"
+      },
+      {
+        "q": "Which chapter dealt with speaking in tongues?",
+        "a": "The chapter on speaking in tongues is (1 Cor. 14).",
+        "hint": "1 Cor. 14"
+      },
+      {
+        "q": "Which chapter dealt with accepting the repentants?",
+        "a": "The chapter on accepting the repentants is (Luke 15).",
+        "hint": "Luke 15"
+      },
+      {
+        "q": "Which chapter dealt with preaching the gospel in Rome?",
+        "a": "The chapter on preaching the gospel in Rome is (Acts 28).",
+        "hint": "Acts 28"
+      },
+      {
+        "q": "Which chapter dealt with the parables of the kingdom?",
+        "a": "The chapter on the parables of the kingdom is (Matt. 13).",
+        "hint": "Matt. 13"
+      },
+      {
+        "q": "Which chapter is all about love?",
+        "a": "The chapter on love is (1 Cor. 13).",
+        "hint": "1 Cor. 13"
+      }
+    ]
+  }
+}
