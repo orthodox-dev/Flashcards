@@ -1,6 +1,6 @@
 # Bible Flashcards
 
-A browser flashcard app based on **Pope Shenouda III’s *Quizzes on the Holy Bible***. Study on your own or play a scored team game. The selection screen and cards use a Coptic cross motif.
+A browser flashcard app based on **Pope Shenouda III’s *Quizzes on the Holy Bible***. Study on your own or play a scored team game. This is the template for creating custom uploads using the same features.
 
 **Version:** 2.6  
 **Live files:** open `index.html` with `data.json` and the image assets in the same folder.
