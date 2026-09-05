@@ -2,15 +2,18 @@
 
 ## Last session
 
-- Shipped locally (this commit): v4.0.0 multi-mode file tree. Hub, mode list, play engine on `pack.json`, CSV/XLSX/published-Sheet import, IndexedDB library, optional audio buttons, submit-via-download.
-- Bible content moved from `data.json` to `data/bible/shenouda-quizzes/pack.json` (366 cards, 23 categories). Not rewritten.
-- User rule: do **not** spawn subagents unless they approve. Ask first if a task would benefit.
+- Bumped app version **4.0.0 → 4.1.0** (MINOR: branding, hub modes, hub chrome). Pack `version` in Shenouda `pack.json` left at 1.0.0.
+- Hub chrome: dark page + off-white `.app-frame` on Home / mode / library / import / submit. Nav is high-contrast pills; current page is marked. Coptic cross sits in a small navy medallion inside the panel, not on the full-page background. Play stays dark (cards still use the cross).
+- Hub cards: Bible → **Games**, Trivia → **Liturgies**. Mode ids unchanged (`bible`, `trivia`).
+- **Music** mode with nested **Hymns** and **Spiritual Songs**.
+- Hub branding: **Step by Step**. Bible pack file was not rewritten.
 
 ## What works
 
-- Static v4.0.0 hub (`index.html`) with modes Bible, Languages, Trivia.
+- Static v4.1.0 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with modes Games, Languages, Liturgies, Music. Off-white content panel on a dark page; Coptic cross in a header medallion.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`.
-- `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode.
+- `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
+- Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
 - `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params).
 - Import: CSV, XLSX (SheetJS CDN), published Google Sheet CSV URL, or `pack.json`. Use once or save to IndexedDB.
 - Submit: convert to `pack.json`, download, email or open a GitHub issue. Approval is git (`catalog.json` + pack folder).
@@ -27,15 +30,17 @@
 - One data mismatch: MISCELLANEOUS asks for a woman St. Paul raised; the answer is St. Peter / Tabitha.
 - Submit has no hosted inbox (no Formspree). Users download `pack.json` and send it.
 - Google Sheet import is published-CSV or downloaded file only (no Google API).
-- Languages and Trivia have no official packs yet.
+- Languages, Liturgies, Hymns, and Spiritual Songs have no official packs yet.
+- Mode / play / library / import / submit document titles still say Flashcards.
 
 ## Next
 
 Wait for the user’s task. Optional follow-ups (do not start unless asked):
 
+- Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.
 - Host a copy-template Google Sheet URL in `schema/templates/GOOGLE-SHEET.md`.
 - Optional Formspree (or similar) endpoint on Submit.
-- First official language or trivia pack.
+- First official Languages, Liturgies, Hymns, or Spiritual Songs pack.
 - Push this commit to `origin/main` (Hostinger) when they ask after review.
 
 ## Do not

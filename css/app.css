@@ -18,22 +18,79 @@
             position: relative;
         }
 
-        #selection-screen::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: var(--coptic-cross);
-            background-repeat: no-repeat;
-            background-position: center center;
-            background-size: min(100vw, 100vh);
-            opacity: 0.26;
-            pointer-events: none;
-            z-index: 0;
-        }
-
         #selection-screen > * {
             position: relative;
             z-index: 1;
+        }
+
+        .app-frame {
+            position: relative;
+            background-color: #f3f1eb;
+            color: #1e293b;
+            border: 1px solid #d8d3c8;
+            border-radius: 1.25rem;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+            padding: 1.5rem 1.15rem 1.75rem;
+        }
+
+        @media (min-width: 640px) {
+            .app-frame {
+                padding: 2rem 2rem 2.25rem;
+            }
+        }
+
+        .app-frame::before {
+            content: '';
+            display: block;
+            width: 5.25rem;
+            height: 5.25rem;
+            margin: 0 auto 1.1rem;
+            border-radius: 50%;
+            background-color: #0a1220;
+            background-image:
+                linear-gradient(rgba(10, 18, 32, 0.28), rgba(10, 18, 32, 0.28)),
+                var(--coptic-cross);
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 78%;
+            box-shadow: inset 0 0 0 2px #243656, 0 6px 16px rgba(0, 0, 0, 0.28);
+        }
+
+        .app-frame h1 {
+            color: #0f1a2e;
+        }
+
+        .app-frame .hub-lede {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            color: #3f4c5c;
+            max-width: 34rem;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 0.75rem;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+
+        .app-frame .hub-version {
+            color: #64748b;
+        }
+
+        .app-frame .panel {
+            background-color: #1e2937;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        .app-frame > p.text-slate-400 {
+            color: #4b5563;
+        }
+
+        .app-frame > .hub-error,
+        .app-frame > p.hub-error,
+        .app-frame #mode-list .hub-error {
+            color: #b91c1c;
         }
         
         .panel {
@@ -333,11 +390,11 @@
             background-color: #059669;
         }
 
-        #selection-screen {
+        #selection-screen.play-select {
             padding-bottom: 6.5rem;
         }
         @media (min-width: 640px) {
-            #selection-screen {
+            #selection-screen.play-select {
                 padding-bottom: 0;
             }
         }
@@ -541,6 +598,57 @@
 }
 .app-nav a:hover {
     color: #f8fafc;
+}
+.app-frame .app-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+.app-frame .app-nav a {
+    display: inline-block;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    padding: 0.5rem 0.9rem;
+    border-radius: 9999px;
+    background: #e7e4dc;
+    border: 1px solid #cfc9bc;
+}
+@media (max-width: 639px) {
+    .app-frame .hub-lede {
+        font-size: 0.9375rem;
+        line-height: 1.45;
+    }
+    .app-frame .app-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        max-width: 22rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .app-frame .app-nav a {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+        font-size: 0.8125rem;
+        padding: 0.5rem 0.5rem;
+        white-space: normal;
+    }
+}
+.app-frame .app-nav a:hover {
+    color: #0f172a;
+    background: #ddd8cc;
+    border-color: #c4beaf;
+}
+.app-frame .app-nav a[aria-current="page"] {
+    color: #f8fafc;
+    background: #13233d;
+    border-color: #13233d;
 }
 .audio-btn {
     margin-top: 0.75rem;

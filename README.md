@@ -1,8 +1,8 @@
-# Flashcards
+# Step by Step
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.0.0
+**Version:** 4.1.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -10,9 +10,16 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 - **MINOR** — mid-size changes (new features or noticeable UX work)
 - **PATCH** — small fixes and tweaks
 
+## Version history
+
+- **4.1.0** — Branded **Step by Step**. Hub modes: Games, Languages, Liturgies, Music (Hymns and Spiritual Songs). Off-white hub panel on a dark page; Coptic cross in a header medallion. Mode ids `bible` and `trivia` unchanged.
+- **4.0.0** — Multi-mode packs, spreadsheet import, IndexedDB library, submit-via-download.
+- **3.0.0** — MAJOR.MINOR.PATCH versioning; study/game engine.
+- **1.x / 2.x** — Single-page Bible flashcards.
+
 ## Features
 
-- **Hub** to pick a mode: Bible, Languages, Trivia
+- **Hub** to pick a mode: Games, Languages, Liturgies, Music
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
 - Flip a card to see the answer; **hint** button shows a short cue
@@ -38,7 +45,7 @@ Progress is stored only on this device (localStorage + IndexedDB). Nothing is se
 
 ## How to use
 
-1. Choose a mode (Bible, Languages, or Trivia).
+1. Choose a mode (Games, Languages, Liturgies, or Music).
 2. Open an official pack, a pack from **My Library**, or **Import**.
 3. Pick **Study** or **Game**, set questions per round, and start.
 4. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.

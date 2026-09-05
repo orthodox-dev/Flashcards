@@ -14,7 +14,7 @@ The app does not use a Google API key. Authors fill a sheet that matches the CSV
 Optional second tab named `meta` with two columns `key` and `value`:
 
 - title
-- mode (`bible`, `languages`, `trivia`, or another catalog mode id)
+- mode (`bible` for Games, `languages`, `trivia` for Liturgies, `music`, `hymns`, `spiritual-songs`, or another catalog mode id)
 - author
 - description
 

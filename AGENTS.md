@@ -1,12 +1,12 @@
 # Flashcard App
 
-Static flashcard web app (v4.0.0). Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Other modes (Languages, Trivia) can hold official packs plus packs saved on the device.
+Static flashcard web app (v4.1.0), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub modes: Games (`bible`), Languages, Liturgies (`trivia`), Music. Music has nested categories Hymns and Spiritual Songs.
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `index.html` | Hub: pick Bible / Languages / Trivia. |
+| `index.html` | Hub: pick Games / Languages / Liturgies / Music. |
 | `mode.html` | Official + personal packs for one mode. |
 | `play.html` | Study/game UI (moved from the old single-page app). |
 | `library.html` | Personal packs stored in this browser. |
@@ -17,7 +17,7 @@ Static flashcard web app (v4.0.0). Official Bible content is from Pope Shenouda 
 | `data/catalog.json` | Official modes and packs (the public list). |
 | `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. |
 | `data/<mode>/<slug>/audio/` | Optional audio files referenced from that pack. |
-| `assets/images/CopticCross2.png` | Background artwork (`--coptic-cross`). |
+| `assets/images/CopticCross2.png` | Cross mark inside the light hub panel (`--coptic-cross`). Also used faintly on play-card fronts. |
 | `assets/images/CopticCross.png` | Present; not referenced. |
 | `schema/pack.v1.json` | JSON Schema for `pack.json`. |
 | `schema/templates/` | CSV + XLSX templates and Google Sheet instructions. |
@@ -61,9 +61,9 @@ A pack wraps sections:
 
 ## UI (what exists)
 
-**Hub** (`index.html`): choose a product area.
+**Hub** (`index.html`): choose Games / Languages / Liturgies / Music. Dark page, off-white `.app-frame` panel, Coptic cross in a small navy medallion (not a full-page background). Nav links are high-contrast pills. Same chrome on mode / library / import / submit. Play stays dark.
 
-**Mode** (`mode.html?mode=bible`): official packs from `catalog.json`, personal packs for that mode, link to Import.
+**Mode** (`mode.html?mode=bible`): official packs from `catalog.json`, personal packs for that mode, link to Import. Music lists nested categories (Hymns, Spiritual Songs) instead of packs.
 
 **Play** (`play.html?source=official&mode=bible&pack=shenouda-quizzes`)
 
@@ -102,6 +102,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
+- App version **4.1.0** lives in `data/catalog.json` (`appVersion`) and page chrome (`v4.1.0`). Pack files have their own `version` (Shenouda is `1.0.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 
@@ -144,7 +145,7 @@ Keep `index.html`, `play.html`, `data/`, `js/`, `css/`, and `assets/` together.
 
 - Hosted Google Sheet “Make a copy” template URL
 - Formspree (or similar) submit inbox
-- First official Languages or Trivia pack
+- First official Languages, Liturgies, Hymns, or Spiritual Songs pack
 - Cloud sync of personal packs
 - Logged-in admin review dashboard
 - Language-model help via API

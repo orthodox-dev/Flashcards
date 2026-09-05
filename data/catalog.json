@@ -1,10 +1,10 @@
 {
-  "appVersion": "4.0.0",
+  "appVersion": "4.1.0",
   "modes": [
     {
       "id": "bible",
-      "title": "Bible",
-      "description": "Scripture quizzes and study packs",
+      "title": "Games",
+      "description": "Quiz games and study packs",
       "packs": [
         {
           "id": "shenouda-quizzes",
@@ -24,9 +24,29 @@
     },
     {
       "id": "trivia",
-      "title": "Trivia",
-      "description": "General knowledge packs",
+      "title": "Liturgies",
+      "description": "Liturgy quizzes and study packs",
       "packs": []
+    },
+    {
+      "id": "music",
+      "title": "Music",
+      "description": "Hymns and spiritual songs",
+      "packs": [],
+      "categories": [
+        {
+          "id": "hymns",
+          "title": "Hymns",
+          "description": "Hymn packs",
+          "packs": []
+        },
+        {
+          "id": "spiritual-songs",
+          "title": "Spiritual Songs",
+          "description": "Spiritual song packs",
+          "packs": []
+        }
+      ]
     }
   ]
 }

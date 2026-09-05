@@ -123,10 +123,10 @@ async function fillImportModes() {
     if (!select) return;
     const catalog = await loadCatalog();
     select.innerHTML = '<option value="">Choose a mode</option>';
-    (catalog.modes || []).forEach(function (mode) {
+    flattenCatalogModes(catalog.modes || []).forEach(function (item) {
         const option = document.createElement('option');
-        option.value = mode.id;
-        option.textContent = mode.title;
+        option.value = item.id;
+        option.textContent = item.label;
         select.appendChild(option);
     });
     const params = new URLSearchParams(window.location.search);

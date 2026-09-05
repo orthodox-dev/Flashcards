@@ -232,11 +232,11 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
         function applyPackChrome() {
             const title = currentPack && currentPack.title ? currentPack.title : 'Flashcards';
-            document.title = title + ' v4.0.0';
+            document.title = title + ' v4.1.0';
             const heading = document.getElementById('pack-title');
             if (heading) heading.textContent = title;
             const version = document.getElementById('pack-version');
-            if (version) version.textContent = 'v4.0.0';
+            if (version) version.textContent = 'v4.1.0';
             const subtitle = document.getElementById('pack-subtitle');
             if (subtitle) {
                 subtitle.textContent = currentPack.source || currentPack.description || '';
