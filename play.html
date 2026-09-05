@@ -5,19 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards v4.1.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.1.0">
+    <link rel="stylesheet" href="css/app.css?v=4.1.0-mark">
 </head>
-<body class="py-4 sm:py-8">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+<body class="py-4 sm:py-8 px-4 sm:px-6">
+    <div class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
         
         <!-- SCREEN 1: Selection -->
         <div id="selection-screen" class="play-select">
-            <div class="text-center mb-6 sm:mb-8">
-                <p class="app-nav text-sm mb-3"><a id="back-to-mode" href="index.html">← Packs</a> · <a href="index.html">Home</a></p>
-                <h1 id="pack-title" class="text-3xl sm:text-4xl font-bold text-white">Flashcards</h1>
-                <p id="pack-version" class="text-slate-500 text-sm mt-1">v4.1.0</p>
-                <p id="pack-subtitle" class="text-slate-400 text-base sm:text-lg mt-2"></p>
+            <div class="text-center mb-6">
+                <h1 id="pack-title" class="text-3xl sm:text-4xl font-bold">Flashcards</h1>
+                <p id="pack-version" class="hub-version text-sm mt-1">v4.1.0</p>
+                <p id="pack-subtitle" class="hub-lede text-base sm:text-lg mt-2"></p>
             </div>
+
+            <nav class="app-nav flex flex-wrap justify-center mb-6" aria-label="Main">
+                <a id="back-to-mode" href="index.html">← Packs</a>
+                <a href="index.html">Home</a>
+            </nav>
 
             <div class="panel rounded-2xl shadow p-4 sm:p-6 mb-6 sm:mb-8">
                 <!-- Categories (collapsible) -->
@@ -134,14 +138,14 @@
         <!-- SCREEN 2: Game Mode -->
         <div id="study-screen" class="hidden">
             <!-- Fixed Score Bar -->
-            <div class="sticky top-0 z-50 py-3 border-b border-slate-700 bg-slate-900">
+            <div class="play-score-wrap sticky top-0 z-50 py-3 px-3 mb-4 rounded-2xl">
                 <div id="score-bar" class="grid grid-cols-2 gap-3"></div>
             </div>
 
             <!-- Progress -->
-            <div class="mb-4 px-1 mt-4">
+            <div class="mb-4 px-1">
                 <div class="flex justify-between items-center gap-2">
-                    <div id="progress-text" class="font-semibold text-sm sm:text-base"></div>
+                    <div id="progress-text" class="play-progress-text font-semibold text-sm sm:text-base"></div>
                     <div class="w-32 sm:w-48 bg-slate-700 rounded-full h-2.5 shrink-0">
                         <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all"></div>
                     </div>
@@ -187,11 +191,13 @@
         </div>
     </div>
 
-    <!-- Hint Message -->
-    <div id="message-area" onclick="hideMessage()" 
-         class="hidden fixed top-6 left-1/2 transform -translate-x-1/2 bg-emerald-700 text-white px-8 py-5 rounded-2xl shadow-2xl cursor-pointer z-50 max-w-[90%] w-[520px]">
-        <div id="message-text" class="text-center text-lg leading-relaxed"></div>
-        <div class="text-center text-xs mt-2 opacity-70">(Click to close)</div>
+    <!-- Hint / instruction popups -->
+    <div id="message-area" onclick="hideMessage()"
+         class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 cursor-pointer">
+        <div class="bg-emerald-700 text-white px-8 py-5 rounded-2xl shadow-2xl max-w-[90%] w-[520px]">
+            <div id="message-text" class="text-center text-lg leading-relaxed"></div>
+            <div class="text-center text-xs mt-2 opacity-70">(Click to close)</div>
+        </div>
     </div>
 
     <!-- End Round Confirm Modal -->

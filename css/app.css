@@ -46,18 +46,28 @@
             height: 5.25rem;
             margin: 0 auto 1.1rem;
             border-radius: 50%;
-            background-color: #0a1220;
+            background-color: #e7e4dc;
             background-image:
-                linear-gradient(rgba(10, 18, 32, 0.28), rgba(10, 18, 32, 0.28)),
+                linear-gradient(rgba(231, 228, 220, 0.2), rgba(231, 228, 220, 0.2)),
                 var(--coptic-cross);
             background-repeat: no-repeat;
             background-position: center;
-            background-size: 78%;
-            box-shadow: inset 0 0 0 2px #243656, 0 6px 16px rgba(0, 0, 0, 0.28);
+            background-size: 72%;
+            box-shadow: inset 0 0 0 2px #cfc9bc, 0 4px 12px rgba(15, 23, 42, 0.1);
+        }
+
+        .app-frame:has(#study-screen:not(.hidden))::before {
+            display: none;
         }
 
         .app-frame h1 {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
             color: #0f1a2e;
+            white-space: normal;
+            overflow-wrap: break-word;
+            padding: 0 0.35rem;
         }
 
         .app-frame .hub-lede {
@@ -81,6 +91,18 @@
             background-color: #1e2937;
             backdrop-filter: none;
             -webkit-backdrop-filter: none;
+        }
+
+        .app-frame .play-score-wrap {
+            background-color: #0f172a;
+        }
+
+        .app-frame .play-progress-text {
+            color: #0f1a2e;
+        }
+
+        .app-frame #seen-status-text {
+            color: #4b5563;
         }
 
         .app-frame > p.text-slate-400 {
@@ -619,6 +641,10 @@
     border: 1px solid #cfc9bc;
 }
 @media (max-width: 639px) {
+    .app-frame h1 {
+        font-size: 1.7rem;
+        line-height: 1.2;
+    }
     .app-frame .hub-lede {
         font-size: 0.9375rem;
         line-height: 1.45;
