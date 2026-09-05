@@ -2,6 +2,7 @@
 
 ## Last session
 
+- Live/repo was still showing old hub chrome while localhost was 4.1.0: likely cached `css/app.css`. Stylesheet now `css/app.css?v=4.1.0`; hub panels also have Tailwind `bg-[#f3f1eb]` so the off-white box still paints if CSS is stale.
 - Bumped app version **4.0.0 → 4.1.0** (MINOR: branding, hub modes, hub chrome). Pack `version` in Shenouda `pack.json` left at 1.0.0.
 - Hub chrome: dark page + off-white `.app-frame` on Home / mode / library / import / submit. Nav is high-contrast pills; current page is marked. Coptic cross sits in a small navy medallion inside the panel, not on the full-page background. Play stays dark (cards still use the cross).
 - Hub cards: Bible → **Games**, Trivia → **Liturgies**. Mode ids unchanged (`bible`, `trivia`).
