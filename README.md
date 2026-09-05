@@ -2,8 +2,16 @@
 
 A browser flashcard app based on **Pope Shenouda III’s *Quizzes on the Holy Bible***. Study on your own or play a scored team game. The selection screen and cards use a Coptic cross motif.
 
-**Version:** 2.6  
+**Version:** 3.0.0  
 **Live files:** open `index.html` with `data.json` and the image assets in the same folder.
+
+Version numbers use `MAJOR.MINOR.PATCH`:
+
+- **MAJOR** — large changes (new modes, big redesigns, breaking behavior)
+- **MINOR** — mid-size changes (new features or noticeable UX work)
+- **PATCH** — small fixes and tweaks
+
+Current release is **3.0.0**. From here, bump only the last number that matches the size of the change.
 
 ## Features
 
