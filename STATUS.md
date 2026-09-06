@@ -2,8 +2,9 @@
 
 ## Last session
 
-- Live/repo was still showing old hub chrome while localhost was 4.1.0: likely cached `css/app.css`. Stylesheet now `css/app.css?v=4.1.0`; hub panels also have Tailwind `bg-[#f3f1eb]` so the off-white box still paints if CSS is stale.
-- Bumped app version **4.0.0 → 4.1.0** (MINOR: branding, hub modes, hub chrome). Pack `version` in Shenouda `pack.json` left at 1.0.0.
+- Bumped **4.1.1 → 4.1.2** (PATCH: Home version sits in the lower-right of the panel). Visible version is Home only.
+- Standing rule: always bump app version on shipped changes (MAJOR/MINOR/PATCH). Do not show `v…` on subpages.
+- Play/study uses the light hub chrome; Coptic cross hidden during a round; green toasts centered; cream medallion.
 - Hub chrome: dark page + off-white `.app-frame` on Home / mode / library / import / submit. Nav is high-contrast pills; current page is marked. Coptic cross sits in a small navy medallion inside the panel, not on the full-page background. Play stays dark (cards still use the cross).
 - Hub cards: Bible → **Games**, Trivia → **Liturgies**. Mode ids unchanged (`bible`, `trivia`).
 - **Music** mode with nested **Hymns** and **Spiritual Songs**.
@@ -11,7 +12,7 @@
 
 ## What works
 
-- Static v4.1.0 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with modes Games, Languages, Liturgies, Music. Off-white content panel on a dark page; Coptic cross in a header medallion.
+- Static v4.1.2 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with modes Games, Languages, Liturgies, Music. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.

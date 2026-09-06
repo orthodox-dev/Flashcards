@@ -1,6 +1,6 @@
 # Flashcard App
 
-Static flashcard web app (v4.1.0), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub modes: Games (`bible`), Languages, Liturgies (`trivia`), Music. Music has nested categories Hymns and Spiritual Songs.
+Static flashcard web app (v4.1.2), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub modes: Games (`bible`), Languages, Liturgies (`trivia`), Music. Music has nested categories Hymns and Spiritual Songs.
 
 ## Files
 
@@ -102,7 +102,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.1.0** lives in `data/catalog.json` (`appVersion`) and page chrome (`v4.1.0`). Pack files have their own `version` (Shenouda is `1.0.0`).
+- App version **4.1.2** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 
@@ -121,6 +121,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 - No secrets, API keys, or model weights in the repo. No Google Sheets API.
 - Do not push unless the user asks after review.
 - Do not spawn subagents unless the user has approved them for that task. If a task would go faster with subagents, ask first.
+- **Always bump the app version** when shipping a change, using `MAJOR.MINOR.PATCH` in README: MAJOR = new modes / big redesigns / breaking behavior; MINOR = new features or noticeable UX; PATCH = small fixes and tweaks. Update `data/catalog.json` `appVersion`, Home chrome, README history, `AGENTS.md`, and `STATUS.md`. Show the version on Home only. Do not bump a pack’s `version` unless that pack’s cards or metadata changed.
 
 ## How to test locally
 

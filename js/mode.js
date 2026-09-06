@@ -88,7 +88,7 @@ window.addEventListener('DOMContentLoaded', async function () {
         if (!mode) {
             throw new Error('Unknown mode.');
         }
-        document.title = mode.title + ' · Flashcards v4.1.0';
+        document.title = mode.title + ' · Flashcards';
         const heading = document.getElementById('mode-title');
         if (heading) heading.textContent = mode.title;
         const desc = document.getElementById('mode-description');

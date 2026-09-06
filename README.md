@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.1.0
+**Version:** 4.1.2
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.1.2** — Home version moved to the lower-right of the panel.
+- **4.1.1** — Play/study uses the light hub chrome; Coptic cross hidden during a round; green hint/instruction popups centered; cream medallion. App version is shown on the Home page only.
 - **4.1.0** — Branded **Step by Step**. Hub modes: Games, Languages, Liturgies, Music (Hymns and Spiritual Songs). Off-white hub panel on a dark page; Coptic cross in a header medallion. Mode ids `bible` and `trivia` unchanged.
 - **4.0.0** — Multi-mode packs, spreadsheet import, IndexedDB library, submit-via-download.
 - **3.0.0** — MAJOR.MINOR.PATCH versioning; study/game engine.
