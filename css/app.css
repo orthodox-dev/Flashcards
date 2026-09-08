@@ -519,33 +519,44 @@
         }
         .alphabet-chart-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.45rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.55rem;
         }
         @media (min-width: 640px) {
             .alphabet-chart-grid {
-                grid-template-columns: repeat(7, minmax(0, 1fr));
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.65rem;
             }
         }
         .alphabet-chart-cell {
             background-color: var(--navy-input);
             border: 1px solid var(--gold-line);
-            border-radius: 0.5rem;
-            padding: 0.4rem 0.15rem 0.35rem;
+            border-radius: 0.65rem;
+            padding: 0.65rem 0.35rem 0.55rem;
             text-align: center;
         }
         .alphabet-chart-letter {
-            font-size: 1.35rem;
+            font-size: 2rem;
             line-height: 1.2;
             font-weight: 600;
             color: var(--ivory);
             font-family: "Segoe UI", "Noto Naskh Arabic", "Arial Unicode MS", sans-serif;
         }
         .alphabet-chart-name {
-            margin-top: 0.15rem;
-            font-size: 0.6rem;
-            line-height: 1.2;
+            margin-top: 0.3rem;
+            font-size: 0.875rem;
+            line-height: 1.25;
+            font-weight: 600;
             color: var(--gold-soft);
+            overflow-wrap: anywhere;
+        }
+        @media (min-width: 640px) {
+            .alphabet-chart-letter {
+                font-size: 2.25rem;
+            }
+            .alphabet-chart-name {
+                font-size: 1rem;
+            }
         }
 
         .mode-card {

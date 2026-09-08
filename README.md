@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.2.0
+**Version:** 4.2.1
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.2.1** — Alphabet chart type enlarged (3 columns on phone, 4 on desktop) so English names are readable.
 - **4.2.0** — First Languages pack: **Egyptian Arabic** (Alphabet + 50 beginner words). Play setup shows an in-order alphabet chart before flashcards.
 - **4.1.7** — Library, Import, Submit, and play dark panels use navy and gold instead of cold slate.
 - **4.1.6** — Wider gap between cover columns; fallback Coptic-cross tile uses navy and gold.
