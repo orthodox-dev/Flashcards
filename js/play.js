@@ -223,6 +223,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 migrateLegacyBibleSeen(currentPack.id);
                 loadSeenCards();
                 renderSectionCards();
+                renderAlphabetChart();
                 applyStudyDefaults();
                 applyPackChrome();
             } catch (err) {
@@ -243,6 +244,52 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             if (modeLink && currentPack.mode) {
                 modeLink.href = 'mode.html?mode=' + encodeURIComponent(currentPack.mode);
             }
+        }
+
+        function getAlphabetSection() {
+            const sections = (currentPack && currentPack.sections) || {};
+            const key = Object.keys(sections).find(function (name) {
+                return name.toLowerCase() === 'alphabet';
+            });
+            return key ? { name: key, cards: sections[key] || [] } : null;
+        }
+
+        function renderAlphabetChart() {
+            const wrap = document.getElementById('alphabet-chart');
+            const grid = document.getElementById('alphabet-chart-grid');
+            if (!wrap || !grid) return;
+            const found = getAlphabetSection();
+            if (!found || !found.cards.length) {
+                wrap.hidden = true;
+                return;
+            }
+            wrap.hidden = false;
+            grid.innerHTML = '';
+            found.cards.forEach(function (card) {
+                const cell = document.createElement('div');
+                cell.className = 'alphabet-chart-cell';
+                const letter = document.createElement('div');
+                letter.className = 'alphabet-chart-letter';
+                letter.lang = 'ar';
+                letter.dir = 'rtl';
+                letter.textContent = card.q;
+                const name = document.createElement('div');
+                name.className = 'alphabet-chart-name';
+                name.textContent = (card.hint || String(card.a || '').split('—')[0] || '').trim();
+                cell.appendChild(letter);
+                cell.appendChild(name);
+                grid.appendChild(cell);
+            });
+        }
+
+        function toggleAlphabetChart() {
+            const body = document.getElementById('alphabet-chart-body');
+            const chevron = document.getElementById('alphabet-chart-chevron');
+            if (!body) return;
+            const open = !body.classList.contains('expanded');
+            body.classList.toggle('expanded', open);
+            body.classList.toggle('collapsed', !open);
+            if (chevron) chevron.innerHTML = open ? '&#9650;' : '&#9660;';
         }
 
         function showLoadError(err) {
@@ -1024,8 +1071,14 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             const card = getCurrentCard();
             if (!card) return;
 
-            document.getElementById('question-text').innerText = card.q;
-            document.getElementById('answer-text').innerText = card.a;
+            const qEl = document.getElementById('question-text');
+            const aEl = document.getElementById('answer-text');
+            qEl.innerText = card.q;
+            aEl.innerText = card.a;
+            const isGlyph = !!(card.q && card.q.trim().length <= 3 && /[\u0600-\u06FF]/.test(card.q));
+            qEl.classList.toggle('card-glyph', isGlyph);
+            qEl.lang = isGlyph ? 'ar' : '';
+            qEl.dir = isGlyph ? 'rtl' : 'auto';
             updateCardCategoryLabels(getCardSection(card));
             document.getElementById('flip-card').classList.remove('flipped');
 

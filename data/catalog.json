@@ -1,5 +1,5 @@
 {
-  "appVersion": "4.1.7",
+  "appVersion": "4.2.0",
   "modes": [
     {
       "id": "bible",
@@ -23,7 +23,17 @@
       "title": "Languages",
       "description": "Vocabulary and listening packs",
       "image": "assets/images/modes/languages.jpg",
-      "packs": []
+      "packs": [
+        {
+          "id": "egyptian-arabic-alphabet",
+          "title": "Egyptian Arabic",
+          "author": "Step by Step",
+          "path": "data/languages/egyptian-arabic-alphabet/pack.json",
+          "image": "assets/images/packs/egyptian-arabic-alphabet.jpg",
+          "cardCount": 78,
+          "hasAudio": false
+        }
+      ]
     },
     {
       "id": "trivia",

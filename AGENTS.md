@@ -1,6 +1,6 @@
 # Flashcard App
 
-Static flashcard web app (v4.1.7), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home and mode pack lists use square cover tiles (image + caption).
+Static flashcard web app (v4.2.0), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home and mode pack lists use square cover tiles (image + caption).
 
 ## Files
 
@@ -15,7 +15,7 @@ Static flashcard web app (v4.1.7), branded **Step by Step**. Official Bible cont
 | `css/app.css` | Shared styles. Tailwind still via CDN. |
 | `js/` | Vanilla JS. Shared: `catalog.js`, `pack.js`, `play.js`, `storage.js`, `spreadsheet.js`, `convert.js`, `import.js`, `audio.js`, `submit.js`. Page scripts: `hub.js`, `mode.js`, `library.js`. |
 | `data/catalog.json` | Official modes and packs (the public list). |
-| `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. |
+| `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. Languages: `data/languages/egyptian-arabic-alphabet/pack.json`. |
 | `data/<mode>/<slug>/audio/` | Optional audio files referenced from that pack. |
 | `assets/images/CopticCross2.png` | Cross mark inside the light hub panel (`--coptic-cross`). Also used faintly on play-card fronts. |
 | `assets/images/modes/` | Home mode cover images (`games.jpg`, `languages.jpg`). |
@@ -104,7 +104,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.1.7** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`).
+- App version **4.2.0** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.1.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 
@@ -148,7 +148,8 @@ Keep `index.html`, `play.html`, `data/`, `js/`, `css/`, and `assets/` together.
 
 - Hosted Google Sheet “Make a copy” template URL
 - Formspree (or similar) submit inbox
-- First official Languages, Liturgies, Hymns, or Spiritual Songs pack
+- First official Liturgies, Hymns, or Spiritual Songs pack
+- Games Jeopardy board (team only; own page, not play.js)
 - Cloud sync of personal packs
 - Logged-in admin review dashboard
 - Language-model help via API

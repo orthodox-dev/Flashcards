@@ -221,6 +221,12 @@
             width: 100%;
             min-height: 0;
         }
+        #question-text.card-glyph {
+            font-size: 5.25rem;
+            line-height: 1.15;
+            font-weight: 600;
+            font-family: "Segoe UI", "Noto Naskh Arabic", "Arial Unicode MS", sans-serif;
+        }
 
         .card-category-label {
             flex-shrink: 0;
@@ -503,6 +509,43 @@
         #category-picker-body.expanded {
             max-height: 80rem;
             opacity: 1;
+        }
+
+        #alphabet-chart-body.collapsed {
+            display: none;
+        }
+        #alphabet-chart-body.expanded {
+            display: block;
+        }
+        .alphabet-chart-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+        @media (min-width: 640px) {
+            .alphabet-chart-grid {
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+            }
+        }
+        .alphabet-chart-cell {
+            background-color: var(--navy-input);
+            border: 1px solid var(--gold-line);
+            border-radius: 0.5rem;
+            padding: 0.4rem 0.15rem 0.35rem;
+            text-align: center;
+        }
+        .alphabet-chart-letter {
+            font-size: 1.35rem;
+            line-height: 1.2;
+            font-weight: 600;
+            color: var(--ivory);
+            font-family: "Segoe UI", "Noto Naskh Arabic", "Arial Unicode MS", sans-serif;
+        }
+        .alphabet-chart-name {
+            margin-top: 0.15rem;
+            font-size: 0.6rem;
+            line-height: 1.2;
+            color: var(--gold-soft);
         }
 
         .mode-card {

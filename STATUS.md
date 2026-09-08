@@ -2,7 +2,7 @@
 
 ## Last session
 
-- Bumped **4.1.6 → 4.1.7** (PATCH: navy/gold dark chrome on Library, Import, Submit, and play).
+- Bumped **4.1.7 → 4.2.0** (MINOR: first Languages pack — **Egyptian Arabic**, Alphabet + 50 beginner words, in-order alphabet chart on play setup).
 - Home shows Games and Languages as 1:1 covers with title + description under the image. Hidden modes still skipped.
 - Games (`mode.html?mode=bible`) still has **Official packs** and **On this device**. Official packs are cover tiles; Shenouda uses `assets/images/packs/shenouda-quizzes.jpg` (original book-cover style art, not a scraped photo). Caption is title + author.
 - Personal packs use the same tile with the Coptic-cross fallback when there is no `image`.
@@ -16,8 +16,9 @@
 
 ## What works
 
-- Static v4.1.7 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray.
+- Static v4.2.0 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square book-cover tile.
+- Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50). Play setup shows an ordered alphabet chart above categories. Short Arabic questions render large.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
 - `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips on play are unchanged.
@@ -35,7 +36,7 @@
 - One data mismatch: MISCELLANEOUS asks for a woman St. Paul raised; the answer is St. Peter / Tabitha.
 - Submit has no hosted inbox (no Formspree). Users download `pack.json` and send it.
 - Google Sheet import is published-CSV or downloaded file only (no Google API).
-- Languages, Liturgies, Hymns, and Spiritual Songs have no official packs yet.
+- Liturgies, Hymns, and Spiritual Songs have no official packs yet.
 - Mode / play / library / import / submit document titles still say Flashcards.
 - Cover images are generated originals, not the printed Shenouda book jacket.
 
@@ -48,7 +49,8 @@ Wait for the user’s task. Optional follow-ups (do not start unless asked):
 - Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.
 - Host a copy-template Google Sheet URL in `schema/templates/GOOGLE-SHEET.md`.
 - Optional Formspree (or similar) endpoint on Submit.
-- First official Languages, Liturgies, Hymns, or Spiritual Songs pack.
+- First official Liturgies, Hymns, or Spiritual Songs pack.
+- Games Jeopardy board (team only; own page).
 - Push this commit to `origin/main` (Hostinger) when they ask after review.
 
 ## Do not

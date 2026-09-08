@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.1.7">
+    <link rel="stylesheet" href="css/app.css?v=4.2.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -23,6 +23,20 @@
             </nav>
 
             <div class="panel rounded-2xl shadow p-4 sm:p-6 mb-6 sm:mb-8">
+                <div id="alphabet-chart" hidden class="mb-6">
+                    <button type="button" id="alphabet-chart-toggle" onclick="toggleAlphabetChart()"
+                            class="theme-button w-full px-4 py-3 rounded-xl font-medium text-left flex justify-between items-center gap-3 min-h-[52px] touch-manipulation">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-white">Alphabet chart</div>
+                            <div class="text-sm text-slate-400 truncate mt-0.5">Study the letters in order, then start flashcards</div>
+                        </div>
+                        <span id="alphabet-chart-chevron" class="text-slate-400 shrink-0">&#9650;</span>
+                    </button>
+                    <div id="alphabet-chart-body" class="expanded mt-3">
+                        <div id="alphabet-chart-grid" class="alphabet-chart-grid"></div>
+                    </div>
+                </div>
+
                 <!-- Categories (collapsible) -->
                 <div>
                     <button type="button" id="category-toggle" onclick="toggleCategoryPicker()"

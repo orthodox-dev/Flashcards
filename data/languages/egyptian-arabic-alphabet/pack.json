@@ -1,0 +1,205 @@
+{
+  "id": "egyptian-arabic-alphabet",
+  "title": "Egyptian Arabic",
+  "mode": "languages",
+  "version": "1.1.0",
+  "author": "Step by Step",
+  "source": "Egyptian Arabic (Cairene)",
+  "description": "Alphabet chart plus beginner words. Front is Egyptian Arabic; back is English.",
+  "sections": {
+    "Alphabet": [
+      {
+        "q": "ا",
+        "a": "alef — a as in father (vowel carrier)",
+        "hint": "alef"
+      },
+      {
+        "q": "ب",
+        "a": "be — b as in boy",
+        "hint": "be"
+      },
+      {
+        "q": "ت",
+        "a": "te — t as in top",
+        "hint": "te"
+      },
+      {
+        "q": "ث",
+        "a": "se — s as in sun (Egyptian; not English th)",
+        "hint": "se"
+      },
+      {
+        "q": "ج",
+        "a": "geem — g as in go (Egyptian; not j)",
+        "hint": "geem"
+      },
+      {
+        "q": "ح",
+        "a": "ha — strong h from the throat (no English match)",
+        "hint": "ha"
+      },
+      {
+        "q": "خ",
+        "a": "kha — kh as in Scottish loch",
+        "hint": "kha"
+      },
+      {
+        "q": "د",
+        "a": "dal — d as in dog",
+        "hint": "dal"
+      },
+      {
+        "q": "ذ",
+        "a": "zal — z as in zoo (Egyptian; not English th)",
+        "hint": "zal"
+      },
+      {
+        "q": "ر",
+        "a": "re — tapped r, as in Spanish pero",
+        "hint": "re"
+      },
+      {
+        "q": "ز",
+        "a": "zen — z as in zoo",
+        "hint": "zen"
+      },
+      {
+        "q": "س",
+        "a": "seen — s as in sun",
+        "hint": "seen"
+      },
+      {
+        "q": "ش",
+        "a": "sheen — sh as in ship",
+        "hint": "sheen"
+      },
+      {
+        "q": "ص",
+        "a": "sad — heavy s (emphatic; deeper than س)",
+        "hint": "sad"
+      },
+      {
+        "q": "ض",
+        "a": "dad — heavy d (emphatic; deeper than د)",
+        "hint": "dad"
+      },
+      {
+        "q": "ط",
+        "a": "ta — heavy t (emphatic; deeper than ت)",
+        "hint": "ta"
+      },
+      {
+        "q": "ظ",
+        "a": "za — heavy z (Egyptian emphatic; deeper than ز)",
+        "hint": "za"
+      },
+      {
+        "q": "ع",
+        "a": "ein — voiced sound from the throat (no English match)",
+        "hint": "ein"
+      },
+      {
+        "q": "غ",
+        "a": "ghein — gh, like a French r",
+        "hint": "ghein"
+      },
+      {
+        "q": "ف",
+        "a": "fe — f as in far",
+        "hint": "fe"
+      },
+      {
+        "q": "ق",
+        "a": "qaf — glottal stop, like the catch in uh-oh (Cairo; not a q sound)",
+        "hint": "qaf"
+      },
+      {
+        "q": "ك",
+        "a": "kaf — k as in key",
+        "hint": "kaf"
+      },
+      {
+        "q": "ل",
+        "a": "lam — l as in lamp",
+        "hint": "lam"
+      },
+      {
+        "q": "م",
+        "a": "meem — m as in moon",
+        "hint": "meem"
+      },
+      {
+        "q": "ن",
+        "a": "noon — n as in no",
+        "hint": "noon"
+      },
+      {
+        "q": "ه",
+        "a": "he — h as in hat",
+        "hint": "he"
+      },
+      {
+        "q": "و",
+        "a": "waw — w as in we, or long oo",
+        "hint": "waw"
+      },
+      {
+        "q": "ي",
+        "a": "ye — y as in yes, or long ee",
+        "hint": "ye"
+      }
+    ],
+    "Beginner words": [
+      { "q": "أهلا", "a": "hello (ahlan)", "hint": "ahlan" },
+      { "q": "سلام", "a": "hi / peace (salaam)", "hint": "salaam" },
+      { "q": "صباح الخير", "a": "good morning (sabah el-kheir)", "hint": "sabah el-kheir" },
+      { "q": "مساء الخير", "a": "good evening (masa el-kheir)", "hint": "masa el-kheir" },
+      { "q": "مع السلامة", "a": "goodbye (ma'a el-salama)", "hint": "ma'a el-salama" },
+      { "q": "ازيك؟", "a": "how are you? — to a man (izzayak)", "hint": "izzayak" },
+      { "q": "ازيكِ؟", "a": "how are you? — to a woman (izzayik)", "hint": "izzayik" },
+      { "q": "تمام", "a": "fine / okay (tamaam)", "hint": "tamaam" },
+      { "q": "كويس", "a": "good (kwayyis)", "hint": "kwayyis" },
+      { "q": "شكرا", "a": "thank you (shukran)", "hint": "shukran" },
+      { "q": "عفوا", "a": "you're welcome (afwan)", "hint": "afwan" },
+      { "q": "من فضلك", "a": "please (min fadlak)", "hint": "min fadlak" },
+      { "q": "أيوه", "a": "yes (aywa)", "hint": "aywa" },
+      { "q": "لأ", "a": "no (la')", "hint": "la'" },
+      { "q": "معلش", "a": "never mind / it's okay (maalesh)", "hint": "maalesh" },
+      { "q": "أنا", "a": "I (ana)", "hint": "ana" },
+      { "q": "انت", "a": "you — man (inta)", "hint": "inta" },
+      { "q": "انتي", "a": "you — woman (inti)", "hint": "inti" },
+      { "q": "هو", "a": "he (howwa)", "hint": "howwa" },
+      { "q": "هي", "a": "she (heyya)", "hint": "heyya" },
+      { "q": "احنا", "a": "we (ehna)", "hint": "ehna" },
+      { "q": "اسم", "a": "name (ism)", "hint": "ism" },
+      { "q": "بابا", "a": "dad (baba)", "hint": "baba" },
+      { "q": "ماما", "a": "mom (mama)", "hint": "mama" },
+      { "q": "ولد", "a": "boy (walad)", "hint": "walad" },
+      { "q": "بنت", "a": "girl (bint)", "hint": "bint" },
+      { "q": "بيت", "a": "house (beit)", "hint": "beit" },
+      { "q": "ميه", "a": "water (mayya)", "hint": "mayya" },
+      { "q": "عيش", "a": "bread (eish)", "hint": "eish" },
+      { "q": "شاي", "a": "tea (shay)", "hint": "shay" },
+      { "q": "قهوة", "a": "coffee (ahwa)", "hint": "ahwa" },
+      { "q": "أكل", "a": "food (akl)", "hint": "akl" },
+      { "q": "كتاب", "a": "book (ketaab)", "hint": "ketaab" },
+      { "q": "كنيسة", "a": "church (keneesa)", "hint": "keneesa" },
+      { "q": "يوم", "a": "day (yom)", "hint": "yom" },
+      { "q": "ليل", "a": "night (leil)", "hint": "leil" },
+      { "q": "كبير", "a": "big (kebeer)", "hint": "kebeer" },
+      { "q": "صغير", "a": "small (soghayyar)", "hint": "soghayyar" },
+      { "q": "حلو", "a": "nice / sweet (helw)", "hint": "helw" },
+      { "q": "يلا", "a": "let's go (yalla)", "hint": "yalla" },
+      { "q": "هنا", "a": "here (hena)", "hint": "hena" },
+      { "q": "هناك", "a": "there (henak)", "hint": "henak" },
+      { "q": "دلوقتي", "a": "now (delwa'ti)", "hint": "delwa'ti" },
+      { "q": "بكره", "a": "tomorrow (bokra)", "hint": "bokra" },
+      { "q": "فين", "a": "where? (fein)", "hint": "fein" },
+      { "q": "إيه", "a": "what? (eh)", "hint": "eh" },
+      { "q": "عايز", "a": "I want — said by a man (ayez)", "hint": "ayez" },
+      { "q": "ممكن", "a": "can I / maybe (momken)", "hint": "momken" },
+      { "q": "خلاص", "a": "done / enough (khalaas)", "hint": "khalaas" },
+      { "q": "مصر", "a": "Egypt (masr)", "hint": "masr" }
+    ]
+  }
+}
