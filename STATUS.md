@@ -2,6 +2,7 @@
 
 ## Last session
 
+- Bumped **4.3.5 → 4.3.6** (PATCH: all Arabic language-card questions use the large alphabet type; longer beginner words wrap instead of staying `text-xl`).
 - Bumped **4.3.4 → 4.3.5** (PATCH: no-voice note follows the device UI language; 1s pause before auto-play on flip-to-answer).
 - Bumped **4.3.3 → 4.3.4** (PATCH: prefer installed natural Arabic voices; speak with `lang: ar-EG` so OneCore Hoda can play; no-voice note only after Arabic speech fails; less padding above the note).
 - Bumped **4.3.2 → 4.3.3** (PATCH: alphabet chart starts collapsed; no-Arabic-voice note sits above the chart with a Microsoft language-pack help link).
@@ -18,9 +19,9 @@
 
 ## What works
 
-- Static v4.3.5 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
+- Static v4.3.6 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square book-cover tile.
-- Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Short Arabic questions render large. Chart tap + flip auto-play + under-card replay use native files when present, else Web Speech API.
+- Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Arabic questions (letters and beginner words) use the large alphabet type. Chart tap + flip auto-play + under-card replay use native files when present, else Web Speech API.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
 - `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips start unselected. Alphabet chart starts collapsed.

@@ -1119,7 +1119,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             const aEl = document.getElementById('answer-text');
             qEl.innerText = card.q;
             aEl.innerText = card.a;
-            const isGlyph = !!(card.q && card.q.trim().length <= 3 && /[\u0600-\u06FF]/.test(card.q));
+            const isGlyph = !!(card.q && /[\u0600-\u06FF]/.test(card.q));
             qEl.classList.toggle('card-glyph', isGlyph);
             qEl.lang = isGlyph ? 'ar' : '';
             qEl.dir = isGlyph ? 'rtl' : 'auto';

@@ -226,6 +226,8 @@
             line-height: 1.15;
             font-weight: 600;
             font-family: "Segoe UI", "Noto Naskh Arabic", "Arial Unicode MS", sans-serif;
+            overflow-wrap: anywhere;
+            text-align: center;
         }
 
         .card-category-label {
