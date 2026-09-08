@@ -2,10 +2,16 @@
   "id": "egyptian-arabic-alphabet",
   "title": "Egyptian Arabic",
   "mode": "languages",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Step by Step",
   "source": "Egyptian Arabic (Cairene)",
   "description": "Alphabet chart plus beginner words. Front is Egyptian Arabic; back is English.",
+  "speech": {
+    "lang": "ar-EG",
+    "fallbackLangs": ["ar-SA", "ar"],
+    "text": "q",
+    "autoPlayOnFlip": true
+  },
   "sections": {
     "Alphabet": [
       {

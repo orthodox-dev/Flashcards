@@ -529,11 +529,29 @@
             }
         }
         .alphabet-chart-cell {
+            display: block;
+            width: 100%;
+            appearance: none;
+            -webkit-appearance: none;
+            font: inherit;
+            color: inherit;
             background-color: var(--navy-input);
             border: 1px solid var(--gold-line);
             border-radius: 0.65rem;
             padding: 0.65rem 0.35rem 0.55rem;
             text-align: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .alphabet-chart-cell:hover,
+        .alphabet-chart-cell:focus-visible {
+            border-color: var(--gold);
+            outline: none;
+        }
+        .alphabet-chart-cell.is-playing {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px rgba(196, 165, 116, 0.35);
         }
         .alphabet-chart-letter {
             font-size: 2rem;
@@ -549,6 +567,24 @@
             font-weight: 600;
             color: var(--gold-soft);
             overflow-wrap: anywhere;
+        }
+        .speech-voice-hint {
+            margin: 0 0 0.4rem;
+            font-size: 0.8125rem;
+            line-height: 1.35;
+            color: var(--muted-on-navy);
+        }
+        .speech-voice-hint[dir="rtl"] {
+            text-align: right;
+        }
+        .speech-voice-hint a {
+            color: var(--gold-soft);
+            text-decoration: underline;
+        }
+        .speech-voice-hint a:hover,
+        .speech-voice-hint a:focus-visible {
+            color: var(--ivory);
+            outline: none;
         }
         @media (min-width: 640px) {
             .alphabet-chart-letter {
@@ -811,6 +847,44 @@
 .flip-card-back .audio-btn {
     border-color: #86efac;
     color: #dcfce7;
+}
+.replay-pronunciation-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 0.85rem;
+}
+.replay-pronunciation-wrap:has(.replay-pronunciation-btn:not([hidden])) {
+    min-height: 2.75rem;
+    margin-top: 0.15rem;
+}
+.replay-pronunciation-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    border: 1px solid var(--gold-line);
+    background: var(--navy-raised);
+    color: var(--ivory);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.replay-pronunciation-btn[hidden] {
+    display: none;
+}
+.replay-pronunciation-btn:hover,
+.replay-pronunciation-btn:focus-visible {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+    outline: none;
+}
+.replay-pronunciation-btn.is-playing {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(196, 165, 116, 0.35);
 }
 .pack-card {
     display: flex;

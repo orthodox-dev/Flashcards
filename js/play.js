@@ -216,6 +216,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 currentPack = await resolvePlayPack(source, mode, packId);
                 currentPackSource = currentPack.sourceType || source;
                 currentPackAudioBase = currentPack.audioBase || '';
+                if (packHasSpeech(currentPack)) prefetchSpeechVoices();
                 allData = { sections: currentPack.sections };
                 assignCardIds();
                 SEEN_STORAGE_KEY_STUDY = seenStorageKey('study', currentPack.id);
@@ -224,6 +225,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 loadSeenCards();
                 renderSectionCards();
                 renderAlphabetChart();
+                updateSpeechVoiceHint(currentPack);
                 applyStudyDefaults();
                 applyPackChrome();
             } catch (err) {
@@ -266,8 +268,11 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             wrap.hidden = false;
             grid.innerHTML = '';
             found.cards.forEach(function (card) {
-                const cell = document.createElement('div');
+                const cell = document.createElement('button');
+                cell.type = 'button';
                 cell.className = 'alphabet-chart-cell';
+                const letterName = (card.hint || String(card.a || '').split('—')[0] || '').trim();
+                cell.setAttribute('aria-label', 'Play ' + (letterName || card.q));
                 const letter = document.createElement('div');
                 letter.className = 'alphabet-chart-letter';
                 letter.lang = 'ar';
@@ -275,21 +280,44 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 letter.textContent = card.q;
                 const name = document.createElement('div');
                 name.className = 'alphabet-chart-name';
-                name.textContent = (card.hint || String(card.a || '').split('—')[0] || '').trim();
+                name.textContent = letterName;
                 cell.appendChild(letter);
                 cell.appendChild(name);
+                cell.addEventListener('click', function () {
+                    playAlphabetLetter(card, cell);
+                });
                 grid.appendChild(cell);
             });
+        }
+
+        function playAlphabetLetter(card, cell) {
+            document.querySelectorAll('.alphabet-chart-cell.is-playing').forEach(function (el) {
+                el.classList.remove('is-playing');
+            });
+            if (cell) cell.classList.add('is-playing');
+            playPronunciation(card, 'q', currentPack);
+        }
+
+        function onPronunciationPlaying(playing) {
+            const replay = document.getElementById('replay-pronunciation-btn');
+            if (replay) replay.classList.toggle('is-playing', playing);
+            if (!playing) {
+                document.querySelectorAll('.alphabet-chart-cell.is-playing').forEach(function (el) {
+                    el.classList.remove('is-playing');
+                });
+            }
         }
 
         function toggleAlphabetChart() {
             const body = document.getElementById('alphabet-chart-body');
             const chevron = document.getElementById('alphabet-chart-chevron');
+            const toggle = document.getElementById('alphabet-chart-toggle');
             if (!body) return;
             const open = !body.classList.contains('expanded');
             body.classList.toggle('expanded', open);
             body.classList.toggle('collapsed', !open);
             if (chevron) chevron.innerHTML = open ? '&#9650;' : '&#9660;';
+            if (toggle) toggle.setAttribute('aria-expanded', open);
         }
 
         function showLoadError(err) {
@@ -306,8 +334,22 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             const qBtn = document.getElementById('question-audio-btn');
             const aBtn = document.getElementById('answer-audio-btn');
             if (!qBtn || !aBtn) return;
+            if (packHasSpeech(currentPack)) {
+                qBtn.classList.add('hidden');
+                aBtn.classList.add('hidden');
+                return;
+            }
             qBtn.classList.toggle('hidden', !cardHasAudio(card, 'q'));
             aBtn.classList.toggle('hidden', !cardHasAudio(card, 'a'));
+        }
+
+        function syncReplayPronunciationButton(showingAnswer) {
+            const btn = document.getElementById('replay-pronunciation-btn');
+            if (!btn) return;
+            const card = getCurrentCard();
+            const show = !!(showingAnswer && packHasSpeech(currentPack) && cardCanPronounce(card, currentPack));
+            btn.hidden = !show;
+            if (!show) btn.classList.remove('is-playing');
         }
 
         function assignCardIds() {
@@ -625,9 +667,9 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
                 const card = document.createElement('button');
                 card.type = 'button';
-                card.className = 'section-card selected';
+                card.className = 'section-card';
                 card.dataset.section = section;
-                card.setAttribute('aria-pressed', 'true');
+                card.setAttribute('aria-pressed', 'false');
 
                 const body = document.createElement('div');
                 body.className = 'section-card-body';
@@ -856,6 +898,8 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
             if (studyRotationQueue.length <= 1) {
                 document.getElementById('flip-card').classList.remove('flipped');
+                stopCardAudio();
+                syncReplayPronunciationButton(false);
                 showMessage('Keep studying this card — tap + when you know it.');
                 return;
             }
@@ -1129,11 +1173,20 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
             stopCardAudio();
             syncCardAudioButtons();
+            syncReplayPronunciationButton(false);
         }
 
         function flipCard() {
-            document.getElementById('flip-card').classList.toggle('flipped');
+            const el = document.getElementById('flip-card');
+            el.classList.toggle('flipped');
             stopCardAudio();
+            const showingAnswer = el.classList.contains('flipped');
+            syncReplayPronunciationButton(showingAnswer);
+            if (!showingAnswer) return;
+            const card = getCurrentCard();
+            const speech = packSpeechConfig(currentPack);
+            if (!card || !speech || speech.autoPlayOnFlip === false) return;
+            playPronunciationAfterFlip(card, 'a', currentPack);
         }
 
         function showHint() {

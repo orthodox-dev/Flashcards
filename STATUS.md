@@ -2,29 +2,31 @@
 
 ## Last session
 
-- Bumped **4.2.0 → 4.2.1** (PATCH: alphabet chart uses larger type and fewer columns so names are readable on phone and desktop).
-- Home shows Games and Languages as 1:1 covers with title + description under the image. Hidden modes still skipped.
-- Games (`mode.html?mode=bible`) still has **Official packs** and **On this device**. Official packs are cover tiles; Shenouda uses `assets/images/packs/shenouda-quizzes.jpg` (original book-cover style art, not a scraped photo). Caption is title + author.
-- Personal packs use the same tile with the Coptic-cross fallback when there is no `image`.
-- Catalog `image` is optional on modes, categories, and packs.
+- Bumped **4.3.4 → 4.3.5** (PATCH: no-voice note follows the device UI language; 1s pause before auto-play on flip-to-answer).
+- Bumped **4.3.3 → 4.3.4** (PATCH: prefer installed natural Arabic voices; speak with `lang: ar-EG` so OneCore Hoda can play; no-voice note only after Arabic speech fails; less padding above the note).
+- Bumped **4.3.2 → 4.3.3** (PATCH: alphabet chart starts collapsed; no-Arabic-voice note sits above the chart with a Microsoft language-pack help link).
+- Bumped **4.3.1 → 4.3.2** (PATCH: play category chips start unselected so the user picks what to study or play).
+- Bumped **4.3.0 → 4.3.1** (PATCH: pronunciation was silent on this PC because only English SAPI voices are installed).
+- TTS prefers listed natural/local Arabic voices, then `utterance.lang = ar-EG` (so Windows OneCore Hoda can play even when late to `getVoices()`). English names and the help note appear only if Arabic speech errors. Chromium cancel-then-speak is delayed 60ms so the utterance is not dropped.
+- Bumped **4.2.1 → 4.3.0** (MINOR: language-pack pronunciation).
+- Egyptian Arabic pack **1.1.0 → 1.2.0** (added `speech` metadata only; cards unchanged).
+- Alphabet chart letters are buttons: tap to hear. Native recording first, else browser TTS (`ar-EG` with `ar-SA` / `ar` fallbacks).
+- Flipping a language card to the answer auto-plays the target-language text (`q`), not the English gloss.
+- Replay is a speaker button **under** the card (not inside `#flip-card`), so it cannot flip the card. Hidden on the question face.
+- Bible / Games: still file-only Play question / Play answer; no TTS, no auto-play, no replay icon.
 - Standing rule: always bump app version on shipped changes (MAJOR/MINOR/PATCH). Do not show `v…` on subpages.
-- Play/study uses the light hub chrome; Coptic cross hidden during a round; green toasts centered; cream medallion.
-- Hub chrome: dark page + off-white `.app-frame` on Home / mode / library / import / submit. Nav is high-contrast pills; current page is marked. Coptic cross sits in a small navy medallion inside the panel, not on the full-page background. Play stays dark (cards still use the cross).
-- Hub cards: Bible → **Games**, Trivia → **Liturgies**. Mode ids unchanged (`bible`, `trivia`).
-- **Music** mode with nested **Hymns** and **Spiritual Songs** (catalog only while hidden).
-- Hub branding: **Step by Step**. Bible pack file was not rewritten.
 
 ## What works
 
-- Static v4.2.1 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names.
+- Static v4.3.5 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square book-cover tile.
-- Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50). Play setup shows an ordered alphabet chart above categories. Short Arabic questions render large.
+- Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Short Arabic questions render large. Chart tap + flip auto-play + under-card replay use native files when present, else Web Speech API.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
-- `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips on play are unchanged.
+- `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips start unselected. Alphabet chart starts collapsed.
 - Import: CSV, XLSX (SheetJS CDN), published Google Sheet CSV URL, or `pack.json`. Use once or save to IndexedDB.
 - Submit: convert to `pack.json`, download, email or open a GitHub issue. Approval is git (`catalog.json` + pack folder).
-- Optional card audio buttons when `audio.q` / `audio.a` are present.
+- Optional card audio buttons when `audio.q` / `audio.a` are present (non-speech packs).
 - Seen history is per pack; Shenouda keys migrate from the v3 localStorage names.
 - GitHub `main` (`orthodox-dev/Flashcards`) is the source of truth; Hostinger deploys from `main`.
 
@@ -39,11 +41,14 @@
 - Liturgies, Hymns, and Spiritual Songs have no official packs yet.
 - Mode / play / library / import / submit document titles still say Flashcards.
 - Cover images are generated originals, not the printed Shenouda book jacket.
+- Browser Arabic TTS is device-dependent and usually MSA, not Cairene (e.g. `ج` / `ق`). This machine’s SAPI voices are English-only (David, Zira), so the app currently falls back to English names. Native speaker files override TTS when added as `audio.q` / `audio.a`. Install an Arabic voice in Windows Speech settings for native TTS.
+- No Coptic browser voice; a future Coptic pack needs recordings for playback.
 
 ## Next
 
 Wait for the user’s task. Optional follow-ups (do not start unless asked):
 
+- Drop native-speaker mp3s into `data/languages/egyptian-arabic-alphabet/audio/` and set `audio.q` on cards.
 - Swap in a rights-cleared photo of the printed Quizzes on the Holy Bible cover.
 - Unhide Liturgies / Music (or add official packs) when they want those buttons back.
 - Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.

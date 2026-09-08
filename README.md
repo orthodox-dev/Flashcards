@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.2.1
+**Version:** 4.3.5
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,12 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.3.5** — No-voice note uses the device UI language (English or Arabic). Flipping to an answer waits 1 second before pronunciation plays.
+- **4.3.4** — Language TTS prefers installed natural Arabic voices (then `lang: ar-EG` so Windows OneCore voices like Hoda can play). The no-voice note only appears if Arabic speech actually fails. Tighter padding above that note.
+- **4.3.3** — Alphabet chart starts collapsed. If the device has no Arabic voice, a help note with a Microsoft language-pack link sits above the chart, not inside it.
+- **4.3.2** — Play setup starts with no categories selected; Start stays disabled until the user picks topics.
+- **4.3.1** — Language pronunciation no longer fails silently when the device has no Arabic voice; English names play instead, with a note on the alphabet chart.
+- **4.3.0** — Language packs can pronounce letters and words: tap a letter on the alphabet chart; flipping a card auto-plays the target language, with a replay button under the card. Native recordings play when present; otherwise the browser’s Arabic voice is used.
 - **4.2.1** — Alphabet chart type enlarged (3 columns on phone, 4 on desktop) so English names are readable.
 - **4.2.0** — First Languages pack: **Egyptian Arabic** (Alphabet + 50 beginner words). Play setup shows an in-order alphabet chart before flashcards.
 - **4.1.7** — Library, Import, Submit, and play dark panels use navy and gold instead of cold slate.
@@ -32,7 +38,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
 - Flip a card to see the answer; **hint** button shows a short cue
-- Optional **audio** on a card when the pack includes it
+- Optional **audio** on a card when the pack includes it; language packs fall back to the device’s speech voice when no recording is present
+- **Alphabet chart** letters are tappable to hear pronunciation; flipping a language card auto-plays, and a speaker under the card replays without flipping
 - **Study mode:** mark a card learned (`+`) or keep it in rotation (`−`); seen cards are remembered in the browser
 - **Game mode:** 2–4 named teams (all teams compete, or take turns)
 - Import **CSV**, **Excel**, a **published Google Sheet CSV URL**, or `pack.json`

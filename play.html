@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.2.1">
+    <link rel="stylesheet" href="css/app.css?v=4.3.5">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -22,17 +22,19 @@
                 <a href="index.html">Home</a>
             </nav>
 
-            <div class="panel rounded-2xl shadow p-4 sm:p-6 mb-6 sm:mb-8">
-                <div id="alphabet-chart" hidden class="mb-6">
+            <div class="panel rounded-2xl shadow px-4 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-6 mb-6 sm:mb-8">
+                <div id="alphabet-chart" hidden class="mb-4">
+                    <p id="speech-voice-hint" class="speech-voice-hint" hidden></p>
                     <button type="button" id="alphabet-chart-toggle" onclick="toggleAlphabetChart()"
-                            class="theme-button w-full px-4 py-3 rounded-xl font-medium text-left flex justify-between items-center gap-3 min-h-[52px] touch-manipulation">
+                            class="theme-button w-full px-4 py-3 rounded-xl font-medium text-left flex justify-between items-center gap-3 min-h-[52px] touch-manipulation"
+                            aria-expanded="false">
                         <div class="min-w-0">
                             <div class="font-semibold text-white">Alphabet chart</div>
                             <div class="text-sm text-slate-400 truncate mt-0.5">Study the letters in order, then start flashcards</div>
                         </div>
-                        <span id="alphabet-chart-chevron" class="text-slate-400 shrink-0">&#9650;</span>
+                        <span id="alphabet-chart-chevron" class="text-slate-400 shrink-0">&#9660;</span>
                     </button>
-                    <div id="alphabet-chart-body" class="expanded mt-3">
+                    <div id="alphabet-chart-body" class="collapsed mt-3">
                         <div id="alphabet-chart-grid" class="alphabet-chart-grid"></div>
                     </div>
                 </div>
@@ -167,7 +169,7 @@
             </div>
 
             <!-- Card -->
-            <div id="flip-card" onclick="flipCard()" class="flip-card w-full h-96 cursor-pointer mb-6">
+            <div id="flip-card" onclick="flipCard()" class="flip-card w-full h-96 cursor-pointer mb-2">
                 <div class="flip-card-inner rounded-2xl shadow-xl">
                     <div class="flip-card-front">
                         <div class="card-category-label"></div>
@@ -188,6 +190,15 @@
                         <div class="card-category-label"></div>
                     </div>
                 </div>
+            </div>
+
+            <div class="replay-pronunciation-wrap">
+                <button type="button" id="replay-pronunciation-btn" class="replay-pronunciation-btn" hidden
+                        onclick="replayCurrentPronunciation()" aria-label="Replay pronunciation">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                    </svg>
+                </button>
             </div>
 
             <!-- Controls -->
@@ -246,7 +257,7 @@
     <script src="js/catalog.js"></script>
     <script src="js/pack.js"></script>
     <script src="js/storage.js"></script>
-    <script src="js/audio.js"></script>
-    <script src="js/play.js"></script>
+    <script src="js/audio.js?v=4.3.5"></script>
+    <script src="js/play.js?v=4.3.5"></script>
 </body>
 </html>
