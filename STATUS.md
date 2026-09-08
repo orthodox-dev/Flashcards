@@ -2,9 +2,11 @@
 
 ## Last session
 
-- Bumped **4.1.2 → 4.1.3** (PATCH: Home skips catalog modes with `"hidden": true`).
-- Liturgies (`trivia`) and Music stay in `data/catalog.json` with `"hidden": true`. Games and Languages are unchanged and still draw on Home.
-- `js/hub.js` returns early when `mode.hidden` is true. Modes are not deleted from the JSON.
+- Bumped **4.1.6 → 4.1.7** (PATCH: navy/gold dark chrome on Library, Import, Submit, and play).
+- Home shows Games and Languages as 1:1 covers with title + description under the image. Hidden modes still skipped.
+- Games (`mode.html?mode=bible`) still has **Official packs** and **On this device**. Official packs are cover tiles; Shenouda uses `assets/images/packs/shenouda-quizzes.jpg` (original book-cover style art, not a scraped photo). Caption is title + author.
+- Personal packs use the same tile with the Coptic-cross fallback when there is no `image`.
+- Catalog `image` is optional on modes, categories, and packs.
 - Standing rule: always bump app version on shipped changes (MAJOR/MINOR/PATCH). Do not show `v…` on subpages.
 - Play/study uses the light hub chrome; Coptic cross hidden during a round; green toasts centered; cream medallion.
 - Hub chrome: dark page + off-white `.app-frame` on Home / mode / library / import / submit. Nav is high-contrast pills; current page is marked. Coptic cross sits in a small navy medallion inside the panel, not on the full-page background. Play stays dark (cards still use the cross).
@@ -14,11 +16,11 @@
 
 ## What works
 
-- Static v4.1.3 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with Home buttons for Games and Languages. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right.
-- Official Bible pack at `data/bible/shenouda-quizzes/pack.json`.
+- Static v4.1.7 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray.
+- Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square book-cover tile.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
-- `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params).
+- `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips on play are unchanged.
 - Import: CSV, XLSX (SheetJS CDN), published Google Sheet CSV URL, or `pack.json`. Use once or save to IndexedDB.
 - Submit: convert to `pack.json`, download, email or open a GitHub issue. Approval is git (`catalog.json` + pack folder).
 - Optional card audio buttons when `audio.q` / `audio.a` are present.
@@ -29,18 +31,19 @@
 
 - `hint` on each card is unused. 💡 parses the first `(...)` in `a` instead.
 - `fetch` needs HTTP; opening files as `file://` often shows no packs.
-- `CopticCross.png` is unused.
 - No shuffle control. Randomization is only at session start (and Random 5 for categories).
 - One data mismatch: MISCELLANEOUS asks for a woman St. Paul raised; the answer is St. Peter / Tabitha.
 - Submit has no hosted inbox (no Formspree). Users download `pack.json` and send it.
 - Google Sheet import is published-CSV or downloaded file only (no Google API).
 - Languages, Liturgies, Hymns, and Spiritual Songs have no official packs yet.
 - Mode / play / library / import / submit document titles still say Flashcards.
+- Cover images are generated originals, not the printed Shenouda book jacket.
 
 ## Next
 
 Wait for the user’s task. Optional follow-ups (do not start unless asked):
 
+- Swap in a rights-cleared photo of the printed Quizzes on the Holy Bible cover.
 - Unhide Liturgies / Music (or add official packs) when they want those buttons back.
 - Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.
 - Host a copy-template Google Sheet URL in `schema/templates/GOOGLE-SHEET.md`.

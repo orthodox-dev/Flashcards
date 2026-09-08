@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.1.3
+**Version:** 4.1.7
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,10 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.1.7** — Library, Import, Submit, and play dark panels use navy and gold instead of cold slate.
+- **4.1.6** — Wider gap between cover columns; fallback Coptic-cross tile uses navy and gold.
+- **4.1.5** — Cover tiles sized like phone album art; missing pack art uses `CopticCross.png`.
+- **4.1.4** — Home and mode pack lists use square cover tiles (image + caption). Shenouda pack uses a book-cover tile.
 - **4.1.3** — Home skips catalog modes marked `"hidden": true` (Liturgies and Music). Games and Languages stay on the hub; hidden modes remain in `catalog.json`.
 - **4.1.2** — Home version moved to the lower-right of the panel.
 - **4.1.1** — Play/study uses the light hub chrome; Coptic cross hidden during a round; green hint/instruction popups centered; cream medallion. App version is shown on the Home page only.
@@ -22,7 +26,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Features
 
-- **Hub** to pick a mode: Games, Languages, Liturgies, Music
+- **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
 - Flip a card to see the answer; **hint** button shows a short cue

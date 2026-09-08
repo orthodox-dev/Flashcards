@@ -1,12 +1,12 @@
 # Flashcard App
 
-Static flashcard web app (v4.1.3), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs.
+Static flashcard web app (v4.1.7), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home and mode pack lists use square cover tiles (image + caption).
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `index.html` | Hub: pick visible modes (skips `"hidden": true`). |
+| `index.html` | Hub: pick visible modes as square cover tiles (skips `"hidden": true`). |
 | `mode.html` | Official + personal packs for one mode. |
 | `play.html` | Study/game UI (moved from the old single-page app). |
 | `library.html` | Personal packs stored in this browser. |
@@ -18,7 +18,9 @@ Static flashcard web app (v4.1.3), branded **Step by Step**. Official Bible cont
 | `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. |
 | `data/<mode>/<slug>/audio/` | Optional audio files referenced from that pack. |
 | `assets/images/CopticCross2.png` | Cross mark inside the light hub panel (`--coptic-cross`). Also used faintly on play-card fronts. |
-| `assets/images/CopticCross.png` | Present; not referenced. |
+| `assets/images/modes/` | Home mode cover images (`games.jpg`, `languages.jpg`). |
+| `assets/images/packs/` | Official pack covers (`shenouda-quizzes.jpg`). |
+| `assets/images/CopticCross.png` | Default cover tile when a pack or mode has no `image` (navy field, gold cross). |
 | `schema/pack.v1.json` | JSON Schema for `pack.json`. |
 | `schema/templates/` | CSV + XLSX templates and Google Sheet instructions. |
 | `README.md` | Human docs. |
@@ -61,9 +63,9 @@ A pack wraps sections:
 
 ## UI (what exists)
 
-**Hub** (`index.html`): choose Games / Languages. Liturgies and Music stay in `catalog.json` with `"hidden": true` and are skipped when drawing Home buttons. Dark page, off-white `.app-frame` panel, Coptic cross in a small navy medallion (not a full-page background). Nav links are high-contrast pills. Same chrome on mode / library / import / submit. Play stays dark.
+**Hub** (`index.html`): choose Games / Languages as square cover tiles (image + title + description). Liturgies and Music stay in `catalog.json` with `"hidden": true` and are skipped when drawing Home buttons. Dark page, off-white `.app-frame` panel, Coptic cross in a small navy medallion (not a full-page background). Nav links are high-contrast pills. Same chrome on mode / library / import / submit. Play stays dark.
 
-**Mode** (`mode.html?mode=bible`): official packs from `catalog.json`, personal packs for that mode, link to Import. Music lists nested categories (Hymns, Spiritual Songs) instead of packs.
+**Mode** (`mode.html?mode=bible`): official packs and personal packs as square cover tiles (phone-sized 2-col grid); headings **Official packs** and **On this device** stay. Catalog `image` is optional; missing art uses `assets/images/CopticCross.png`. Music lists nested categories (Hymns, Spiritual Songs) instead of packs.
 
 **Play** (`play.html?source=official&mode=bible&pack=shenouda-quizzes`)
 
@@ -102,7 +104,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.1.3** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`).
+- App version **4.1.7** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 

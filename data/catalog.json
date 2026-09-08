@@ -1,16 +1,18 @@
 {
-  "appVersion": "4.1.3",
+  "appVersion": "4.1.7",
   "modes": [
     {
       "id": "bible",
       "title": "Games",
       "description": "Quiz games and study packs",
+      "image": "assets/images/modes/games.jpg",
       "packs": [
         {
           "id": "shenouda-quizzes",
           "title": "Quizzes on the Holy Bible",
           "author": "Pope Shenouda III",
           "path": "data/bible/shenouda-quizzes/pack.json",
+          "image": "assets/images/packs/shenouda-quizzes.jpg",
           "cardCount": 366,
           "hasAudio": false
         }
@@ -20,6 +22,7 @@
       "id": "languages",
       "title": "Languages",
       "description": "Vocabulary and listening packs",
+      "image": "assets/images/modes/languages.jpg",
       "packs": []
     },
     {

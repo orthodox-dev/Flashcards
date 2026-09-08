@@ -17,16 +17,13 @@ function renderCategories(mode) {
     panel.hidden = false;
     list.innerHTML = '';
     categories.forEach(function (cat) {
-        const packCount = countOfficialPacks(cat);
-        const a = document.createElement('a');
-        a.className = 'pack-card';
-        a.href = 'mode.html?mode=' + encodeURIComponent(cat.id);
-        a.innerHTML =
-            '<div class="mode-card-title">' + cat.title + '</div>' +
-            '<div class="mode-card-desc">' + (cat.description || '') + '</div>' +
-            '<div class="section-card-count mt-2">' + packCount + ' official ' +
-            (packCount === 1 ? 'pack' : 'packs') + '</div>';
-        list.appendChild(a);
+        appendCoverTile(
+            list,
+            'mode.html?mode=' + encodeURIComponent(cat.id),
+            cat.image,
+            cat.title,
+            cat.description || ''
+        );
     });
 }
 
@@ -43,20 +40,19 @@ function renderOfficialPacks(mode) {
             return;
         }
         if (panel) panel.hidden = false;
-        list.innerHTML = '<p class="text-slate-400">No official packs in this mode yet. Import your own or submit one for the public list.</p>';
+        list.innerHTML = '<p class="cover-empty">No official packs in this mode yet. Import your own or submit one for the public list.</p>';
         return;
     }
     if (panel) panel.hidden = false;
     list.innerHTML = '';
     packs.forEach(function (pack) {
-        const a = document.createElement('a');
-        a.className = 'pack-card mb-3';
-        a.href = playHref('official', mode.id, pack.id);
-        a.innerHTML =
-            '<div class="mode-card-title">' + pack.title + '</div>' +
-            '<div class="mode-card-desc">' + (pack.author || '') +
-            (pack.cardCount ? ' · ' + pack.cardCount + ' cards' : '') + '</div>';
-        list.appendChild(a);
+        appendCoverTile(
+            list,
+            playHref('official', mode.id, pack.id),
+            pack.image,
+            pack.title,
+            pack.author || ''
+        );
     });
 }
 
@@ -64,18 +60,18 @@ function renderPersonalPacks(modeId, packs) {
     const list = document.getElementById('personal-list');
     if (!list) return;
     if (!packs.length) {
-        list.innerHTML = '<p class="text-slate-400">None saved on this device for this mode.</p>';
+        list.innerHTML = '<p class="cover-empty">None saved on this device for this mode.</p>';
         return;
     }
     list.innerHTML = '';
     packs.forEach(function (pack) {
-        const a = document.createElement('a');
-        a.className = 'pack-card mb-3';
-        a.href = playHref('personal', modeId, pack.id);
-        a.innerHTML =
-            '<div class="mode-card-title">' + pack.title + '</div>' +
-            '<div class="mode-card-desc">' + countPackCards(pack) + ' cards</div>';
-        list.appendChild(a);
+        appendCoverTile(
+            list,
+            playHref('personal', modeId, pack.id),
+            pack.image,
+            pack.title,
+            countPackCards(pack) + ' cards'
+        );
     });
 }
 
