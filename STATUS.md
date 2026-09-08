@@ -2,17 +2,19 @@
 
 ## Last session
 
-- Bumped **4.1.1 → 4.1.2** (PATCH: Home version sits in the lower-right of the panel). Visible version is Home only.
+- Bumped **4.1.2 → 4.1.3** (PATCH: Home skips catalog modes with `"hidden": true`).
+- Liturgies (`trivia`) and Music stay in `data/catalog.json` with `"hidden": true`. Games and Languages are unchanged and still draw on Home.
+- `js/hub.js` returns early when `mode.hidden` is true. Modes are not deleted from the JSON.
 - Standing rule: always bump app version on shipped changes (MAJOR/MINOR/PATCH). Do not show `v…` on subpages.
 - Play/study uses the light hub chrome; Coptic cross hidden during a round; green toasts centered; cream medallion.
 - Hub chrome: dark page + off-white `.app-frame` on Home / mode / library / import / submit. Nav is high-contrast pills; current page is marked. Coptic cross sits in a small navy medallion inside the panel, not on the full-page background. Play stays dark (cards still use the cross).
 - Hub cards: Bible → **Games**, Trivia → **Liturgies**. Mode ids unchanged (`bible`, `trivia`).
-- **Music** mode with nested **Hymns** and **Spiritual Songs**.
+- **Music** mode with nested **Hymns** and **Spiritual Songs** (catalog only while hidden).
 - Hub branding: **Step by Step**. Bible pack file was not rewritten.
 
 ## What works
 
-- Static v4.1.2 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with modes Games, Languages, Liturgies, Music. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right.
+- Static v4.1.3 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with Home buttons for Games and Languages. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
@@ -39,6 +41,7 @@
 
 Wait for the user’s task. Optional follow-ups (do not start unless asked):
 
+- Unhide Liturgies / Music (or add official packs) when they want those buttons back.
 - Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.
 - Host a copy-template Google Sheet URL in `schema/templates/GOOGLE-SHEET.md`.
 - Optional Formspree (or similar) endpoint on Submit.

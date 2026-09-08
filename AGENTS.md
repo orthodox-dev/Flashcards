@@ -1,12 +1,12 @@
 # Flashcard App
 
-Static flashcard web app (v4.1.2), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub modes: Games (`bible`), Languages, Liturgies (`trivia`), Music. Music has nested categories Hymns and Spiritual Songs.
+Static flashcard web app (v4.1.3), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs.
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `index.html` | Hub: pick Games / Languages / Liturgies / Music. |
+| `index.html` | Hub: pick visible modes (skips `"hidden": true`). |
 | `mode.html` | Official + personal packs for one mode. |
 | `play.html` | Study/game UI (moved from the old single-page app). |
 | `library.html` | Personal packs stored in this browser. |
@@ -61,7 +61,7 @@ A pack wraps sections:
 
 ## UI (what exists)
 
-**Hub** (`index.html`): choose Games / Languages / Liturgies / Music. Dark page, off-white `.app-frame` panel, Coptic cross in a small navy medallion (not a full-page background). Nav links are high-contrast pills. Same chrome on mode / library / import / submit. Play stays dark.
+**Hub** (`index.html`): choose Games / Languages. Liturgies and Music stay in `catalog.json` with `"hidden": true` and are skipped when drawing Home buttons. Dark page, off-white `.app-frame` panel, Coptic cross in a small navy medallion (not a full-page background). Nav links are high-contrast pills. Same chrome on mode / library / import / submit. Play stays dark.
 
 **Mode** (`mode.html?mode=bible`): official packs from `catalog.json`, personal packs for that mode, link to Import. Music lists nested categories (Hymns, Spiritual Songs) instead of packs.
 
@@ -102,7 +102,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.1.2** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`).
+- App version **4.1.3** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 

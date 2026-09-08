@@ -1,5 +1,5 @@
 {
-  "appVersion": "4.1.2",
+  "appVersion": "4.1.3",
   "modes": [
     {
       "id": "bible",
@@ -26,12 +26,14 @@
       "id": "trivia",
       "title": "Liturgies",
       "description": "Liturgy quizzes and study packs",
+      "hidden": true,
       "packs": []
     },
     {
       "id": "music",
       "title": "Music",
       "description": "Hymns and spiritual songs",
+      "hidden": true,
       "packs": [],
       "categories": [
         {

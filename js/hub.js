@@ -3,6 +3,7 @@ function renderHub(catalog) {
     if (!list) return;
     list.innerHTML = '';
     (catalog.modes || []).forEach(function (mode) {
+        if (mode.hidden) return;
         const categories = mode.categories || [];
         const count = categories.length ? categories.length : countOfficialPacks(mode);
         const countLabel = categories.length
