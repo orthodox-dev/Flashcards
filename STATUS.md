@@ -2,6 +2,7 @@
 
 ## Last session
 
+- Bumped **4.3.6 → 4.3.7** (PATCH: Shenouda pack tile is a 1024×1024 JPEG crop of the printed *Quizzes on the Holy Bible* cover, framed so the title and the cross on the cathedral’s left dome stay in the square).
 - Bumped **4.3.5 → 4.3.6** (PATCH: all Arabic language-card questions use the large alphabet type; longer beginner words wrap instead of staying `text-xl`).
 - Bumped **4.3.4 → 4.3.5** (PATCH: no-voice note follows the device UI language; 1s pause before auto-play on flip-to-answer).
 - Bumped **4.3.3 → 4.3.4** (PATCH: prefer installed natural Arabic voices; speak with `lang: ar-EG` so OneCore Hoda can play; no-voice note only after Arabic speech fails; less padding above the note).
@@ -19,8 +20,8 @@
 
 ## What works
 
-- Static v4.3.6 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
-- Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square book-cover tile.
+- Static v4.3.7 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
+- Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square crop of the printed book cover (`assets/images/packs/shenouda-quizzes.jpg`).
 - Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Arabic questions (letters and beginner words) use the large alphabet type. Chart tap + flip auto-play + under-card replay use native files when present, else Web Speech API.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
@@ -41,7 +42,7 @@
 - Google Sheet import is published-CSV or downloaded file only (no Google API).
 - Liturgies, Hymns, and Spiritual Songs have no official packs yet.
 - Mode / play / library / import / submit document titles still say Flashcards.
-- Cover images are generated originals, not the printed Shenouda book jacket.
+- Mode cover images (Games, Languages) and the Egyptian Arabic pack tile are still generated originals. The Shenouda pack tile is a crop of the printed book cover.
 - Browser Arabic TTS is device-dependent and usually MSA, not Cairene (e.g. `ج` / `ق`). This machine’s SAPI voices are English-only (David, Zira), so the app currently falls back to English names. Native speaker files override TTS when added as `audio.q` / `audio.a`. Install an Arabic voice in Windows Speech settings for native TTS.
 - No Coptic browser voice; a future Coptic pack needs recordings for playback.
 
@@ -50,7 +51,6 @@
 Wait for the user’s task. Optional follow-ups (do not start unless asked):
 
 - Drop native-speaker mp3s into `data/languages/egyptian-arabic-alphabet/audio/` and set `audio.q` on cards.
-- Swap in a rights-cleared photo of the printed Quizzes on the Holy Bible cover.
 - Unhide Liturgies / Music (or add official packs) when they want those buttons back.
 - Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.
 - Host a copy-template Google Sheet URL in `schema/templates/GOOGLE-SHEET.md`.

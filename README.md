@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.3.6
+**Version:** 4.3.7
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.3.7** — Shenouda pack tile uses a square crop of the printed *Quizzes on the Holy Bible* cover (title and cathedral dome cross in frame).
 - **4.3.6** — Language-card questions use the large alphabet type for every Arabic prompt, not only 1–3 characters.
 - **4.3.5** — No-voice note uses the device UI language (English or Arabic). Flipping to an answer waits 1 second before pronunciation plays.
 - **4.3.4** — Language TTS prefers installed natural Arabic voices (then `lang: ar-EG` so Windows OneCore voices like Hoda can play). The no-voice note only appears if Arabic speech actually fails. Tighter padding above that note.
