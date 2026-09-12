@@ -1189,12 +1189,30 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             playPronunciationAfterFlip(card, 'a', currentPack);
         }
 
+        function isArabicLetterCard(card) {
+            const q = String(card && card.q || '').trim();
+            return q.length === 1 && /[\u0600-\u06FF]/.test(q);
+        }
+
         function showHint() {
             const card = getCurrentCard();
             if (!card) return;
-            const match = card.a.match(/\(([^)]+)\)/);
-            const hint = match ? `Hint: See ${match[1]}` : "Hint: Think about the biblical story.";
-            showMessage(hint);
+            const a = String(card.a || '');
+            const stored = card.hint && String(card.hint).trim();
+            const dash = a.indexOf('—');
+            const afterDash = dash >= 0 ? a.slice(dash + 1).trim() : '';
+            let text = '';
+            if (isArabicLetterCard(card) && afterDash) {
+                text = afterDash;
+            } else if (stored) {
+                text = stored;
+            } else if (afterDash) {
+                text = afterDash;
+            } else {
+                const match = a.match(/\(([^)]+)\)/);
+                if (match) text = 'See ' + match[1];
+            }
+            showMessage(text ? 'Hint: ' + text : 'Hint: Think about what you already know.');
         }
 
         function isGameRoundComplete() {

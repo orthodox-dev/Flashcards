@@ -2,6 +2,9 @@
 
 ## Last session
 
+- Bumped **4.3.9 → 4.3.10** (PATCH: 💡 no longer says “Think about the biblical story” on language cards. Letters toast the sound cue after `—` in `a`; words and Bible cards use stored `card.hint`.)
+- Bumped **4.3.8 → 4.3.9** (PATCH: alphabet taps speak Arabic letter names with tashkeel / Egyptian teaching forms (`أَلِف`, `بيه`, …) via `ar-EG`. Chart still shows English phonetics. Isolated glyphs are never sent to TTS. English `hint` is only the no-Arabic-voice fallback.)
+- Bumped **4.3.7 → 4.3.8** (PATCH: alphabet letters speak the pack `hint` name in English — alef, be, geem — instead of isolated glyphs / MSA names that TTS read as “alpha”/“alif”). Short names that English TTS would read as English words (`he`, `sad`, `dad`) are respelled for speech only (`heh`, `sahd`, `dahd`); chart labels stay the same.
 - Bumped **4.3.6 → 4.3.7** (PATCH: Shenouda pack tile is a 1024×1024 JPEG crop of the printed *Quizzes on the Holy Bible* cover, framed so the title and the cross on the cathedral’s left dome stay in the square).
 - Bumped **4.3.5 → 4.3.6** (PATCH: all Arabic language-card questions use the large alphabet type; longer beginner words wrap instead of staying `text-xl`).
 - Bumped **4.3.4 → 4.3.5** (PATCH: no-voice note follows the device UI language; 1s pause before auto-play on flip-to-answer).
@@ -12,17 +15,17 @@
 - TTS prefers listed natural/local Arabic voices, then `utterance.lang = ar-EG` (so Windows OneCore Hoda can play even when late to `getVoices()`). English names and the help note appear only if Arabic speech errors. Chromium cancel-then-speak is delayed 60ms so the utterance is not dropped.
 - Bumped **4.2.1 → 4.3.0** (MINOR: language-pack pronunciation).
 - Egyptian Arabic pack **1.1.0 → 1.2.0** (added `speech` metadata only; cards unchanged).
-- Alphabet chart letters are buttons: tap to hear. Native recording first, else browser TTS (`ar-EG` with `ar-SA` / `ar` fallbacks).
-- Flipping a language card to the answer auto-plays the target-language text (`q`), not the English gloss.
+- Alphabet chart letters are buttons: tap to hear. Isolated letters expand to Arabic names (`أَلِف`, `بيه`, …) and speak with `ar-EG`. The chart still shows English `hint` labels. Native recording first, else words use browser TTS (`ar-EG` with `ar-SA` / `ar` fallbacks). English `hint` plays only if Arabic speech fails.
+- Flipping a language **word** card to the answer auto-plays the target-language text (`q`), not the English gloss. Alphabet cards speak the Arabic letter name.
 - Replay is a speaker button **under** the card (not inside `#flip-card`), so it cannot flip the card. Hidden on the question face.
 - Bible / Games: still file-only Play question / Play answer; no TTS, no auto-play, no replay icon.
 - Standing rule: always bump app version on shipped changes (MAJOR/MINOR/PATCH). Do not show `v…` on subpages.
 
 ## What works
 
-- Static v4.3.7 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
+- Static v4.3.10 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square crop of the printed book cover (`assets/images/packs/shenouda-quizzes.jpg`).
-- Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Arabic questions (letters and beginner words) use the large alphabet type. Chart tap + flip auto-play + under-card replay use native files when present, else Web Speech API.
+- Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Arabic questions (letters and beginner words) use the large alphabet type. Chart taps speak Arabic letter names while showing English phonetics; word cards auto-play Arabic `q`. Native files win when present.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
 - `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips start unselected. Alphabet chart starts collapsed.
@@ -34,7 +37,7 @@
 
 ## Known bugs / rough edges (from the files)
 
-- `hint` on each card is unused. 💡 parses the first `(...)` in `a` instead.
+- 💡 uses letter pronunciation (after `—`) or `card.hint`. Alphabet `hint` remains the on-screen English phonetic and the no-Arabic-voice TTS fallback.
 - `fetch` needs HTTP; opening files as `file://` often shows no packs.
 - No shuffle control. Randomization is only at session start (and Random 5 for categories).
 - One data mismatch: MISCELLANEOUS asks for a woman St. Paul raised; the answer is St. Peter / Tabitha.

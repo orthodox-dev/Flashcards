@@ -8,14 +8,21 @@ let lastArabicSpeakFailed = false;
 const FLIP_ANSWER_PAUSE_MS = 1000;
 
 const ARABIC_LETTER_NAMES = {
-    'ا': 'ألف', 'أ': 'ألف', 'إ': 'ألف', 'آ': 'ألف',
-    'ب': 'باء', 'ت': 'تاء', 'ث': 'ثاء', 'ج': 'جيم',
-    'ح': 'حاء', 'خ': 'خاء', 'د': 'دال', 'ذ': 'ذال',
-    'ر': 'راء', 'ز': 'زاي', 'س': 'سين', 'ش': 'شين',
-    'ص': 'صاد', 'ض': 'ضاد', 'ط': 'طاء', 'ظ': 'ظاء',
-    'ع': 'عين', 'غ': 'غين', 'ف': 'فاء', 'ق': 'قاف',
-    'ك': 'كاف', 'ل': 'لام', 'م': 'ميم', 'ن': 'نون',
-    'ه': 'هاء', 'ة': 'تاء', 'و': 'واو', 'ي': 'ياء', 'ى': 'ياء'
+    'ا': 'أَلِف', 'أ': 'أَلِف', 'إ': 'أَلِف', 'آ': 'أَلِف',
+    'ب': 'بِيه', 'ت': 'تِيه', 'ث': 'سِيه', 'ج': 'جِيم',
+    'ح': 'حَا', 'خ': 'خَا', 'د': 'دَال', 'ذ': 'زَال',
+    'ر': 'رِيه', 'ز': 'زِين', 'س': 'سِين', 'ش': 'شِين',
+    'ص': 'صَاد', 'ض': 'ضَاد', 'ط': 'طَا', 'ظ': 'ظَا',
+    'ع': 'عِين', 'غ': 'غِين', 'ف': 'فِيه', 'ق': 'قَاف',
+    'ك': 'كَاف', 'ل': 'لَام', 'م': 'مِيم', 'ن': 'نُون',
+    'ه': 'هِيه', 'ة': 'تِيه', 'و': 'وَاو', 'ي': 'يِيه', 'ى': 'يِيه'
+};
+
+// English TTS respellings so short letter names are not read as English words.
+const LETTER_HINT_SPEAK = {
+    he: 'heh',
+    sad: 'sahd',
+    dad: 'dahd'
 };
 
 function cancelDelayedPronunciation() {
@@ -206,6 +213,13 @@ function prepareArabicSpeakText(text) {
     return trimmed;
 }
 
+function letterHintSpeakText(hint) {
+    const trimmed = String(hint || '').trim();
+    if (!trimmed) return '';
+    const respell = LETTER_HINT_SPEAK[trimmed.toLowerCase()];
+    return respell || trimmed;
+}
+
 function deviceUiLang() {
     const raw = (typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || 'en';
     return String(raw || 'en').toLowerCase().replace(/_/g, '-');
@@ -331,7 +345,7 @@ function attachUtteranceHandlers(utterance, pack, hintText, triedArabic) {
 }
 
 function speakEnglishHint(hintText, pack) {
-    const utterance = new SpeechSynthesisUtterance(hintText);
+    const utterance = new SpeechSynthesisUtterance(letterHintSpeakText(hintText));
     utterance.lang = 'en-US';
     attachUtteranceHandlers(utterance, pack, '', false);
     queueUtterance(utterance);
@@ -356,7 +370,7 @@ function speakText(text, pack, card) {
             if (voice) utterance.voice = voice;
             attachUtteranceHandlers(utterance, pack, hintText, true);
         } else {
-            utterance.text = hintText;
+            utterance.text = letterHintSpeakText(hintText);
             utterance.lang = 'en-US';
             attachUtteranceHandlers(utterance, pack, '', false);
         }

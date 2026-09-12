@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.3.7
+**Version:** 4.3.10
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,9 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.3.10** — Play 💡 uses each card’s own cue: letter sound after the em dash, word `hint` (romanization), or the stored Bible `hint`. No more generic “biblical story” toast on language cards.
+- **4.3.9** — Alphabet-chart taps speak Arabic letter names (`أَلِف`, `بيه`, …) while the chart still shows English phonetics (alef, be, geem). Isolated glyphs are never sent to TTS.
+- **4.3.8** — Alphabet-chart taps speak the pack’s letter names (alef, be, geem) instead of isolated Arabic glyphs, which TTS was reading as MSA names like “alif”.
 - **4.3.7** — Shenouda pack tile uses a square crop of the printed *Quizzes on the Holy Bible* cover (title and cathedral dome cross in frame).
 - **4.3.6** — Language-card questions use the large alphabet type for every Arabic prompt, not only 1–3 characters.
 - **4.3.5** — No-voice note uses the device UI language (English or Arabic). Flipping to an answer waits 1 second before pronunciation plays.
