@@ -1,6 +1,6 @@
 # Flashcard App
 
-Static flashcard web app (v4.3.10), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home and mode pack lists use square cover tiles (image + caption).
+Static flashcard web app (v4.3.11), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home and mode pack lists use square cover tiles (image + caption).
 
 ## Files
 
@@ -72,7 +72,7 @@ Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `t
 **Play** (`play.html?source=official&mode=bible&pack=shenouda-quizzes`)
 
 - Collapsible category picker: none selected by default; search, Select All, Clear All, Random 5. Start is disabled until at least one category is picked.
-- Language packs: alphabet chart starts collapsed. Isolated alphabet letters speak Arabic names (`أَلِف`, `بيه`, …) with `lang: ar-EG`; the chart still shows English phonetics (`hint`: alef, be, geem). Beginner words use Arabic `q`. TTS prefers installed natural Arabic voices, then speaks with `lang: ar-EG` so OneCore voices (e.g. Hoda) can play even if they are late to `getVoices()`. The no-voice note (device UI language: English or Arabic) sits above the chart only if Arabic speech fails. Flipping to the answer waits 1 second before auto-play.
+- Language packs: alphabet chart starts collapsed. Isolated alphabet letters speak fuller Arabic citation names (`أَلِف`, `بَاء`, `يَاء`) with `lang: ar-EG`; the chart still shows English phonetics (`hint`: alef, be, geem). Beginner words use Arabic `q`. On iPhone/iPad, `speak()` runs in the tap (Chromium desktop still waits 60ms after cancel). Flip waits 1 second; iOS queues a silent utterance on the flip tap so the delayed speak is allowed. TTS prefers installed natural Arabic voices, then speaks with `lang: ar-EG` so OneCore voices (e.g. Hoda) can play even if they are late to `getVoices()`. The no-voice note (device UI language: English or Arabic) sits above the chart only if Arabic speech fails.
 - Session type: Study or Game.
 - Round size: 10 / 20 / 30 / all (Study and free-for-all). Rotation uses 5 / 7 / 10 cards per team.
 - Game only: free-for-all vs take-turns rotation; 2–4 named teams; optional random first turn in rotation.
@@ -107,7 +107,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.3.10** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`).
+- App version **4.3.11** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 

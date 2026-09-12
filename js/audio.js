@@ -5,17 +5,49 @@ let speakTimer = null;
 let flipSpeakTimer = null;
 let warnedNoArabicVoice = false;
 let lastArabicSpeakFailed = false;
+let speechUnlocked = false;
 const FLIP_ANSWER_PAUSE_MS = 1000;
+const CHROMIUM_SPEAK_DELAY_MS = 60;
+
+function isIOSDevice() {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+}
+
+function needsChromiumSpeakDelay() {
+    if (isIOSDevice() || typeof navigator === 'undefined') return false;
+    return /Chrome|Chromium|Edg/.test(navigator.userAgent || '');
+}
+
+function unlockSpeech() {
+    if (typeof speechSynthesis === 'undefined') return;
+    prefetchSpeechVoices();
+    try {
+        if (speechSynthesis.paused) speechSynthesis.resume();
+    } catch (e) {}
+    if (speechUnlocked) return;
+    speechUnlocked = true;
+    try {
+        const warm = new SpeechSynthesisUtterance(' ');
+        warm.volume = 0;
+        warm.rate = 1;
+        speechSynthesis.speak(warm);
+    } catch (e) {
+        speechUnlocked = false;
+    }
+}
 
 const ARABIC_LETTER_NAMES = {
     'ا': 'أَلِف', 'أ': 'أَلِف', 'إ': 'أَلِف', 'آ': 'أَلِف',
-    'ب': 'بِيه', 'ت': 'تِيه', 'ث': 'سِيه', 'ج': 'جِيم',
-    'ح': 'حَا', 'خ': 'خَا', 'د': 'دَال', 'ذ': 'زَال',
-    'ر': 'رِيه', 'ز': 'زِين', 'س': 'سِين', 'ش': 'شِين',
-    'ص': 'صَاد', 'ض': 'ضَاد', 'ط': 'طَا', 'ظ': 'ظَا',
-    'ع': 'عِين', 'غ': 'غِين', 'ف': 'فِيه', 'ق': 'قَاف',
+    'ب': 'بَاء', 'ت': 'تَاء', 'ث': 'سَاء', 'ج': 'جِيم',
+    'ح': 'حَاء', 'خ': 'خَاء', 'د': 'دَال', 'ذ': 'زَال',
+    'ر': 'رَاء', 'ز': 'زَاي', 'س': 'سِين', 'ش': 'شِين',
+    'ص': 'صَاد', 'ض': 'ضَاد', 'ط': 'طَاء', 'ظ': 'ظَاء',
+    'ع': 'عَين', 'غ': 'غَين', 'ف': 'فَاء', 'ق': 'قَاف',
     'ك': 'كَاف', 'ل': 'لَام', 'م': 'مِيم', 'ن': 'نُون',
-    'ه': 'هِيه', 'ة': 'تِيه', 'و': 'وَاو', 'ي': 'يِيه', 'ى': 'يِيه'
+    'ه': 'هَاء', 'ة': 'تَاء', 'و': 'وَاو', 'ي': 'يَاء', 'ى': 'يَاء'
 };
 
 // English TTS respellings so short letter names are not read as English words.
@@ -295,7 +327,7 @@ function updateSpeechVoiceHint(pack) {
 function queueUtterance(utterance) {
     currentUtterance = utterance;
     setPlayingState(true);
-    speakTimer = setTimeout(function () {
+    function go() {
         speakTimer = null;
         if (currentUtterance !== utterance) return;
         try {
@@ -307,11 +339,16 @@ function queueUtterance(utterance) {
                 setPlayingState(false);
             }
         }
-    }, 60);
+    }
+    if (!needsChromiumSpeakDelay()) {
+        go();
+        return;
+    }
+    speakTimer = setTimeout(go, CHROMIUM_SPEAK_DELAY_MS);
 }
 
 function attachUtteranceHandlers(utterance, pack, hintText, triedArabic) {
-    utterance.rate = 0.9;
+    utterance.rate = isIOSDevice() ? 1 : 0.9;
     utterance.volume = 1;
     utterance.onstart = function () {
         if (triedArabic) {
@@ -361,7 +398,7 @@ function speakText(text, pack, card) {
     stopCardAudio({ quiet: true });
     prefetchSpeechVoices();
 
-    whenVoicesReady(function () {
+    function start() {
         const voice = pickVoice(speech);
         const utterance = new SpeechSynthesisUtterance();
         if (arabicText) {
@@ -379,7 +416,12 @@ function speakText(text, pack, card) {
             return;
         }
         queueUtterance(utterance);
-    });
+    }
+    if (isIOSDevice()) {
+        start();
+    } else {
+        whenVoicesReady(start);
+    }
     return true;
 }
 
@@ -423,6 +465,7 @@ async function playCardAudio(card, side) {
 
 function playPronunciationAfterFlip(card, side, pack) {
     cancelDelayedPronunciation();
+    unlockSpeech();
     pack = pack || (typeof currentPack !== 'undefined' ? currentPack : null);
     flipSpeakTimer = setTimeout(function () {
         flipSpeakTimer = null;

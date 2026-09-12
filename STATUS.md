@@ -2,6 +2,7 @@
 
 ## Last session
 
+- Bumped **4.3.10 → 4.3.11** (PATCH: iOS language TTS speaks in the tap instead of after 60ms, which was routing audio to the earpiece at whisper volume. Letter TTS uses fuller citation names so alef/ye are closer in loudness. Flip still pauses 1s; a silent unlock speak runs on the flip tap.)
 - Bumped **4.3.9 → 4.3.10** (PATCH: 💡 no longer says “Think about the biblical story” on language cards. Letters toast the sound cue after `—` in `a`; words and Bible cards use stored `card.hint`.)
 - Bumped **4.3.8 → 4.3.9** (PATCH: alphabet taps speak Arabic letter names with tashkeel / Egyptian teaching forms (`أَلِف`, `بيه`, …) via `ar-EG`. Chart still shows English phonetics. Isolated glyphs are never sent to TTS. English `hint` is only the no-Arabic-voice fallback.)
 - Bumped **4.3.7 → 4.3.8** (PATCH: alphabet letters speak the pack `hint` name in English — alef, be, geem — instead of isolated glyphs / MSA names that TTS read as “alpha”/“alif”). Short names that English TTS would read as English words (`he`, `sad`, `dad`) are respelled for speech only (`heh`, `sahd`, `dahd`); chart labels stay the same.
@@ -15,7 +16,7 @@
 - TTS prefers listed natural/local Arabic voices, then `utterance.lang = ar-EG` (so Windows OneCore Hoda can play even when late to `getVoices()`). English names and the help note appear only if Arabic speech errors. Chromium cancel-then-speak is delayed 60ms so the utterance is not dropped.
 - Bumped **4.2.1 → 4.3.0** (MINOR: language-pack pronunciation).
 - Egyptian Arabic pack **1.1.0 → 1.2.0** (added `speech` metadata only; cards unchanged).
-- Alphabet chart letters are buttons: tap to hear. Isolated letters expand to Arabic names (`أَلِف`, `بيه`, …) and speak with `ar-EG`. The chart still shows English `hint` labels. Native recording first, else words use browser TTS (`ar-EG` with `ar-SA` / `ar` fallbacks). English `hint` plays only if Arabic speech fails.
+- Alphabet chart letters are buttons: tap to hear. Isolated letters expand to fuller Arabic citation names (`أَلِف`, `بَاء`, `يَاء`) and speak with `ar-EG`. The chart still shows English `hint` labels. iPhone speaks in the tap (no 60ms delay). Native recording first, else words use browser TTS (`ar-EG` with `ar-SA` / `ar` fallbacks). English `hint` plays only if Arabic speech fails.
 - Flipping a language **word** card to the answer auto-plays the target-language text (`q`), not the English gloss. Alphabet cards speak the Arabic letter name.
 - Replay is a speaker button **under** the card (not inside `#flip-card`), so it cannot flip the card. Hidden on the question face.
 - Bible / Games: still file-only Play question / Play answer; no TTS, no auto-play, no replay icon.
@@ -23,7 +24,7 @@
 
 ## What works
 
-- Static v4.3.10 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
+- Static v4.3.11 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square crop of the printed book cover (`assets/images/packs/shenouda-quizzes.jpg`).
 - Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Arabic questions (letters and beginner words) use the large alphabet type. Chart taps speak Arabic letter names while showing English phonetics; word cards auto-play Arabic `q`. Native files win when present.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
@@ -46,7 +47,7 @@
 - Liturgies, Hymns, and Spiritual Songs have no official packs yet.
 - Mode / play / library / import / submit document titles still say Flashcards.
 - Mode cover images (Games, Languages) and the Egyptian Arabic pack tile are still generated originals. The Shenouda pack tile is a crop of the printed book cover.
-- Browser Arabic TTS is device-dependent and usually MSA, not Cairene (e.g. `ج` / `ق`). This machine’s SAPI voices are English-only (David, Zira), so the app currently falls back to English names. Native speaker files override TTS when added as `audio.q` / `audio.a`. Install an Arabic voice in Windows Speech settings for native TTS.
+- Browser Arabic TTS is device-dependent and usually MSA, not Cairene (e.g. `ج` / `ق`). This machine’s SAPI voices are English-only (David, Zira), so the app currently falls back to English names. Native speaker files override TTS when added as `audio.q` / `audio.a`. Install an Arabic voice in Windows Speech settings for native TTS. Safari on iPhone follows the Ring/Silent switch, not the media volume slider.
 - No Coptic browser voice; a future Coptic pack needs recordings for playback.
 
 ## Next
