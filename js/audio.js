@@ -54,7 +54,23 @@ const ARABIC_LETTER_NAMES = {
 const LETTER_HINT_SPEAK = {
     he: 'heh',
     sad: 'sahd',
-    dad: 'dahd'
+    dad: 'dahd',
+    ei: 'ay ee',
+    mei: 'may',
+    nei: 'nay',
+    o: 'oh',
+    oo: 'oh',
+    pee: 'pea',
+    ro: 'row',
+    fei: 'fay',
+    kai: 'kye',
+    shai: 'shy',
+    fai: 'fie',
+    khai: 'k high',
+    ghamma: 'gamma',
+    theeta: 'theta',
+    tee: 'tea',
+    se: 'seh'
 };
 
 function cancelDelayedPronunciation() {
@@ -109,8 +125,25 @@ function packHasSpeech(pack) {
 function cardSpeakText(card, pack) {
     const speech = packSpeechConfig(pack);
     const field = (speech && speech.text) || 'q';
-    const raw = card && card[field] != null ? card[field] : (card && card.q);
-    return String(raw || '').trim();
+    let raw = card && card[field] != null ? String(card[field]).trim() : '';
+    if (!raw && field !== 'q') {
+        raw = card && card.q != null ? String(card.q).trim() : '';
+    }
+    return raw;
+}
+
+function isArabicSpeech(speech) {
+    const lang = normalizeLangTag(speech && speech.lang);
+    return lang === 'ar' || lang.indexOf('ar-') === 0;
+}
+
+function isEnglishSpeech(speech) {
+    const lang = normalizeLangTag(speech && speech.lang);
+    return lang === 'en' || lang.indexOf('en-') === 0;
+}
+
+function looksLikeNonLatin(text) {
+    return /[^\u0000-\u024F\u0300-\u036F\s.,;:'"()\-?!/]/.test(String(text || ''));
 }
 
 function cardHasAudio(card, side) {
@@ -201,17 +234,25 @@ function isArabicVoice(voice) {
 }
 
 function scoreVoice(voice, langs) {
-    if (!isArabicVoice(voice)) return 0;
-    let score = 50;
     const name = String(voice.name || '').toLowerCase();
     const lang = normalizeLangTag(voice.lang);
+    let langScore = 0;
     for (let i = 0; i < langs.length; i++) {
         if (voiceLangMatches(voice.lang, langs[i])) {
-            score += 100 - i * 10;
-            if (lang === normalizeLangTag(langs[i])) score += 25;
+            langScore = 100 - i * 10;
+            if (lang === normalizeLangTag(langs[i])) langScore += 25;
             break;
         }
     }
+    const wantsArabic = langs.some(function (tag) {
+        const t = normalizeLangTag(tag);
+        return t === 'ar' || t.indexOf('ar-') === 0;
+    });
+    if (!langScore) {
+        if (wantsArabic && isArabicVoice(voice)) langScore = 50;
+        else return 0;
+    }
+    let score = langScore;
     if (voice.localService && /natural|neural/.test(name)) score += 60;
     else if (voice.localService) score += 50;
     else if (/natural|neural/.test(name)) score += 20;
@@ -309,12 +350,13 @@ function fillSpeechVoiceHint(el) {
 function updateSpeechVoiceHint(pack) {
     const el = document.getElementById('speech-voice-hint');
     if (!el) return;
-    if (!packHasSpeech(pack)) {
+    const speech = packSpeechConfig(pack);
+    if (!speech || !isArabicSpeech(speech)) {
         el.hidden = true;
         return;
     }
     whenVoicesReady(function () {
-        const hasListedArabic = !!pickVoice(packSpeechConfig(pack));
+        const hasListedArabic = !!pickVoice(speech);
         if (hasListedArabic || !lastArabicSpeakFailed) {
             el.hidden = true;
             return;
@@ -388,12 +430,25 @@ function speakEnglishHint(hintText, pack) {
     queueUtterance(utterance);
 }
 
+function resolveSpeakText(text, pack, card) {
+    const speech = packSpeechConfig(pack);
+    const hintText = card && card.hint ? String(card.hint).trim() : '';
+    if (isArabicSpeech(speech)) {
+        return prepareArabicSpeakText(text);
+    }
+    const trimmed = String(text || '').trim();
+    if (trimmed && !(isEnglishSpeech(speech) && looksLikeNonLatin(trimmed))) {
+        return trimmed;
+    }
+    return letterHintSpeakText(hintText);
+}
+
 function speakText(text, pack, card) {
     const speech = packSpeechConfig(pack);
     if (!speech || typeof speechSynthesis === 'undefined') return false;
-    const arabicText = prepareArabicSpeakText(text);
+    const primaryText = resolveSpeakText(text, pack, card);
     const hintText = card && card.hint ? String(card.hint).trim() : '';
-    if (!arabicText && !hintText) return false;
+    if (!primaryText && !hintText) return false;
 
     stopCardAudio({ quiet: true });
     prefetchSpeechVoices();
@@ -401,11 +456,12 @@ function speakText(text, pack, card) {
     function start() {
         const voice = pickVoice(speech);
         const utterance = new SpeechSynthesisUtterance();
-        if (arabicText) {
-            utterance.text = arabicText;
+        const usePrimary = !!primaryText;
+        if (usePrimary) {
+            utterance.text = primaryText;
             utterance.lang = (voice && voice.lang) || speech.lang;
             if (voice) utterance.voice = voice;
-            attachUtteranceHandlers(utterance, pack, hintText, true);
+            attachUtteranceHandlers(utterance, pack, hintText, isArabicSpeech(speech));
         } else {
             utterance.text = letterHintSpeakText(hintText);
             utterance.lang = 'en-US';

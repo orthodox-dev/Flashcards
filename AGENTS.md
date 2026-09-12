@@ -1,6 +1,6 @@
 # Flashcard App
 
-Static flashcard web app (v4.3.11), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home and mode pack lists use square cover tiles (image + caption).
+Static flashcard web app (v4.4.1), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone or play a scored team game. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home and mode pack lists use square cover tiles (image + caption).
 
 ## Files
 
@@ -15,11 +15,11 @@ Static flashcard web app (v4.3.11), branded **Step by Step**. Official Bible con
 | `css/app.css` | Shared styles. Tailwind still via CDN. |
 | `js/` | Vanilla JS. Shared: `catalog.js`, `pack.js`, `play.js`, `storage.js`, `spreadsheet.js`, `convert.js`, `import.js`, `audio.js`, `submit.js`. Page scripts: `hub.js`, `mode.js`, `library.js`. |
 | `data/catalog.json` | Official modes and packs (the public list). |
-| `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. Languages: `data/languages/egyptian-arabic-alphabet/pack.json`. |
+| `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. Languages: `data/languages/egyptian-arabic-alphabet/pack.json`, `data/languages/coptic-bohairic/pack.json`. |
 | `data/<mode>/<slug>/audio/` | Optional audio files referenced from that pack. |
 | `assets/images/CopticCross2.png` | Cross mark inside the light hub panel (`--coptic-cross`). Also used faintly on play-card fronts. |
 | `assets/images/modes/` | Home mode cover images (`games.jpg`, `languages.jpg`). |
-| `assets/images/packs/` | Official pack covers (`shenouda-quizzes.jpg`). |
+| `assets/images/packs/` | Official pack covers (`shenouda-quizzes.jpg`, `egyptian-arabic-alphabet.jpg`, `coptic-bohairic.jpg`). |
 | `assets/images/CopticCross.png` | Default cover tile when a pack or mode has no `image` (navy field, gold cross). |
 | `schema/pack.v1.json` | JSON Schema for `pack.json`. |
 | `schema/templates/` | CSV + XLSX templates and Google Sheet instructions. |
@@ -61,7 +61,7 @@ A pack wraps sections:
 }
 ```
 
-Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `text` default `q`, `autoPlayOnFlip`). Native `audio.q` / `audio.a` files still win when present.
+Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `text` default `q`, `autoPlayOnFlip`). Optional card `speak` is English phonetic text for TTS when `speech.text` is `"speak"` (Coptic: no browser Coptic voice, so English respellings). Native `audio.q` / `audio.a` files still win when present.
 
 ## UI (what exists)
 
@@ -72,7 +72,7 @@ Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `t
 **Play** (`play.html?source=official&mode=bible&pack=shenouda-quizzes`)
 
 - Collapsible category picker: none selected by default; search, Select All, Clear All, Random 5. Start is disabled until at least one category is picked.
-- Language packs: alphabet chart starts collapsed. Isolated alphabet letters speak fuller Arabic citation names (`أَلِف`, `بَاء`, `يَاء`) with `lang: ar-EG`; the chart still shows English phonetics (`hint`: alef, be, geem). Beginner words use Arabic `q`. On iPhone/iPad, `speak()` runs in the tap (Chromium desktop still waits 60ms after cancel). Flip waits 1 second; iOS queues a silent utterance on the flip tap so the delayed speak is allowed. TTS prefers installed natural Arabic voices, then speaks with `lang: ar-EG` so OneCore voices (e.g. Hoda) can play even if they are late to `getVoices()`. The no-voice note (device UI language: English or Arabic) sits above the chart only if Arabic speech fails.
+- Language packs: alphabet chart starts collapsed. Isolated Arabic letters speak fuller citation names (`أَلِف`, `بَاء`, `يَاء`) with `lang: ar-EG`; the chart still shows English phonetics (`hint`: alef, be, geem). Beginner words use Arabic `q`. Coptic letters and words never send glyphs to TTS; they play the card `speak` field with an English voice (dictionary words or spaced lowercase syllables, not hyphenated ALL-CAPS). Chart `lang`/`dir` follow the script (Arabic RTL, Coptic LTR). On iPhone/iPad, `speak()` runs in the tap (Chromium desktop still waits 60ms after cancel). Flip waits 1 second; iOS queues a silent utterance on the flip tap so the delayed speak is allowed. TTS prefers installed natural Arabic voices for Arabic packs, then speaks with `lang: ar-EG` so OneCore voices (e.g. Hoda) can play even if they are late to `getVoices()`. The no-voice note (device UI language: English or Arabic) sits above the chart only if Arabic speech fails. Coptic does not show that note.
 - Session type: Study or Game.
 - Round size: 10 / 20 / 30 / all (Study and free-for-all). Rotation uses 5 / 7 / 10 cards per team.
 - Game only: free-for-all vs take-turns rotation; 2–4 named teams; optional random first turn in rotation.
@@ -81,7 +81,7 @@ Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `t
 - **← / →:** previous / next. In study, → on the latest card is “keep in rotation” (−). In game, → advances the scoring card.
 - **No shuffle button.** Cards are picked at random when a session starts (unseen first when any remain).
 - **💡:** toast hint. Alphabet letters use the pronunciation after `—` in `a` (e.g. “a as in father”). Other cards use `card.hint` (word romanization; Bible verse cues). If neither exists, the first `(...)` in `a`, else a pack-neutral line.
-- **Audio:** Play question / Play answer buttons show only when that card has `audio.q` / `audio.a` (file packs). Language packs with `speech` tap alphabet-chart letters to hear the Arabic letter name (not the isolated glyph); flipping a word card to the answer auto-plays the target-language text (`speech.text`, default `q`). A speaker button under the card (not on it) replays. Native files win; otherwise Web Speech API with `speech.lang`. If the device has no Arabic voice, English `hint` names play instead of staying silent.
+- **Audio:** Play question / Play answer buttons show only when that card has `audio.q` / `audio.a` (file packs). Language packs with `speech` tap alphabet-chart letters to hear the letter name (Arabic citation form, or Coptic English respelling); flipping a word card to the answer auto-plays `speech.text` (Arabic `q`, Coptic `speak`). A speaker button under the card (not on it) replays. Native files win; otherwise Web Speech API with `speech.lang`. If an Arabic pack has no Arabic voice, English `hint` names play instead of staying silent.
 - **Score (Game):** each team has + / −. Free-for-all: every team can score the same card. Rotation: only the active team scores/skips; card front is themed to that team. Skip replaces the card without advancing the round count.
 - **Score (Study):** − keep in rotation, + mark learned. Progress = learned / round size.
 - **End Round:** study ends immediately; game asks to confirm if scoring cards remain. Then a results modal and back to the pack’s selection screen.
@@ -107,7 +107,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.3.11** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`).
+- App version **4.4.1** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`; Coptic is `1.0.1`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 
@@ -156,4 +156,4 @@ Keep `index.html`, `play.html`, `data/`, `js/`, `css/`, and `assets/` together.
 - Cloud sync of personal packs
 - Logged-in admin review dashboard
 - Language-model help via API
-- Coptic (or other) language packs: same `speech` block; no browser Coptic voice, so recordings are required until one exists
+- Other language packs: same `speech` block. Coptic already ships with English phonetic `speak` text; native recordings still win if added later. Languages with no browser voice should not send isolated glyphs to TTS.

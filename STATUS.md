@@ -2,6 +2,8 @@
 
 ## Last session
 
+- Bumped **4.4.0 → 4.4.1** (PATCH: Coptic `speak` strings dropped ALL-CAPS hyphens that English TTS spelled letter-by-letter. Ⲅ / ghamma now says **gamma**. Chart labels unchanged. Pack **1.0.0 → 1.0.1**.)
+- Bumped **4.3.11 → 4.4.0** (MINOR: official Coptic pack — 32 Greco-Bohairic letters + 50 beginner words. No Coptic browser voice, so TTS plays English phonetic `speak` text with `en-US`, never Coptic glyphs. Chart/cards use large LTR Coptic type. Cover tile at `assets/images/packs/coptic-bohairic.jpg`.)
 - Bumped **4.3.10 → 4.3.11** (PATCH: iOS language TTS speaks in the tap instead of after 60ms, which was routing audio to the earpiece at whisper volume. Letter TTS uses fuller citation names so alef/ye are closer in loudness. Flip still pauses 1s; a silent unlock speak runs on the flip tap.)
 - Bumped **4.3.9 → 4.3.10** (PATCH: 💡 no longer says “Think about the biblical story” on language cards. Letters toast the sound cue after `—` in `a`; words and Bible cards use stored `card.hint`.)
 - Bumped **4.3.8 → 4.3.9** (PATCH: alphabet taps speak Arabic letter names with tashkeel / Egyptian teaching forms (`أَلِف`, `بيه`, …) via `ar-EG`. Chart still shows English phonetics. Isolated glyphs are never sent to TTS. English `hint` is only the no-Arabic-voice fallback.)
@@ -24,9 +26,10 @@
 
 ## What works
 
-- Static v4.3.11 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
+- Static v4.4.1 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation.
 - Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square crop of the printed book cover (`assets/images/packs/shenouda-quizzes.jpg`).
 - Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Arabic questions (letters and beginner words) use the large alphabet type. Chart taps speak Arabic letter names while showing English phonetics; word cards auto-play Arabic `q`. Native files win when present.
+- Official Languages pack **Coptic** at `data/languages/coptic-bohairic/pack.json` (Alphabet 32 + Beginner words 50, pack version 1.0.1). Greco-Bohairic church pronunciation. Chart/cards are LTR Coptic uncial. Taps play English `speak` respellings as dictionary words or spaced lowercase syllables (`gamma`, `nough free`) because Web Speech API has no Coptic voice and does not honor SSML phonemes. Hyphenated ALL-CAPS is avoided (it was spelled letter-by-letter). Chart still shows English letter names (`hint`). Native files would still win if added later.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
 - `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips start unselected. Alphabet chart starts collapsed.
@@ -46,15 +49,15 @@
 - Google Sheet import is published-CSV or downloaded file only (no Google API).
 - Liturgies, Hymns, and Spiritual Songs have no official packs yet.
 - Mode / play / library / import / submit document titles still say Flashcards.
-- Mode cover images (Games, Languages) and the Egyptian Arabic pack tile are still generated originals. The Shenouda pack tile is a crop of the printed book cover.
+- Mode cover images (Games, Languages) and the Egyptian Arabic and Coptic pack tiles are still generated originals. The Shenouda pack tile is a crop of the printed book cover.
 - Browser Arabic TTS is device-dependent and usually MSA, not Cairene (e.g. `ج` / `ق`). This machine’s SAPI voices are English-only (David, Zira), so the app currently falls back to English names. Native speaker files override TTS when added as `audio.q` / `audio.a`. Install an Arabic voice in Windows Speech settings for native TTS. Safari on iPhone follows the Ring/Silent switch, not the media volume slider.
-- No Coptic browser voice; a future Coptic pack needs recordings for playback.
+- No Coptic browser voice. Coptic TTS is English phonetic respelling of Greco-Bohairic, not a native speaker. Sounds English TTS cannot make (`kh`/`gh`) stay approximate. Native speaker files would override `speak` when added as `audio.q` / `audio.a`.
 
 ## Next
 
 Wait for the user’s task. Optional follow-ups (do not start unless asked):
 
-- Drop native-speaker mp3s into `data/languages/egyptian-arabic-alphabet/audio/` and set `audio.q` on cards.
+- Drop native-speaker mp3s into `data/languages/egyptian-arabic-alphabet/audio/` or `data/languages/coptic-bohairic/audio/` and set `audio.q` on cards.
 - Unhide Liturgies / Music (or add official packs) when they want those buttons back.
 - Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.
 - Host a copy-template Google Sheet URL in `schema/templates/GOOGLE-SHEET.md`.

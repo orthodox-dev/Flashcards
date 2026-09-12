@@ -229,6 +229,14 @@
             overflow-wrap: anywhere;
             text-align: center;
         }
+        #question-text.card-glyph-coptic {
+            font-size: 4.5rem;
+            line-height: 1.2;
+            font-weight: 600;
+            font-family: "Segoe UI Historic", "Noto Sans Coptic", "Segoe UI Symbol", "Segoe UI", "Arial Unicode MS", sans-serif;
+            overflow-wrap: anywhere;
+            text-align: center;
+        }
 
         .card-category-label {
             flex-shrink: 0;
@@ -561,6 +569,9 @@
             font-weight: 600;
             color: var(--ivory);
             font-family: "Segoe UI", "Noto Naskh Arabic", "Arial Unicode MS", sans-serif;
+        }
+        .alphabet-chart-letter.is-coptic {
+            font-family: "Segoe UI Historic", "Noto Sans Coptic", "Segoe UI Symbol", "Segoe UI", "Arial Unicode MS", sans-serif;
         }
         .alphabet-chart-name {
             margin-top: 0.3rem;

@@ -1,0 +1,513 @@
+{
+  "id": "coptic-bohairic",
+  "title": "Coptic",
+  "mode": "languages",
+  "version": "1.0.1",
+  "author": "Step by Step",
+  "source": "Greco-Bohairic (Coptic Orthodox liturgical pronunciation)",
+  "description": "Alphabet chart plus beginner words. Front is Coptic; back is English. Pronunciation follows church Greco-Bohairic. Browsers have no Coptic voice, so taps play English phonetic respellings.",
+  "speech": {
+    "lang": "en-US",
+    "fallbackLangs": ["en-GB", "en"],
+    "text": "speak",
+    "autoPlayOnFlip": true
+  },
+  "sections": {
+    "Alphabet": [
+      {
+        "q": "Ⲁ",
+        "a": "alpha — a as in father",
+        "hint": "alpha",
+        "speak": "alpha"
+      },
+      {
+        "q": "Ⲃ",
+        "a": "veeta — b at the start of a word, v in the middle or end",
+        "hint": "veeta",
+        "speak": "veeta"
+      },
+      {
+        "q": "Ⲅ",
+        "a": "ghamma — g as in go before e/i; gh otherwise; ng before another Ⲅ",
+        "hint": "ghamma",
+        "speak": "gamma"
+      },
+      {
+        "q": "Ⲇ",
+        "a": "delta — th as in then; d in names",
+        "hint": "delta",
+        "speak": "delta"
+      },
+      {
+        "q": "Ⲉ",
+        "a": "ei — e as in pen, or ay as in rain",
+        "hint": "ei",
+        "speak": "ay ee"
+      },
+      {
+        "q": "Ⲋ",
+        "a": "soo — only used as the numeral 6",
+        "hint": "soo",
+        "speak": "sue"
+      },
+      {
+        "q": "Ⲍ",
+        "a": "zeeta — z as in zebra",
+        "hint": "zeeta",
+        "speak": "zeeta"
+      },
+      {
+        "q": "Ⲏ",
+        "a": "eeta — ee as in meet",
+        "hint": "eeta",
+        "speak": "eeta"
+      },
+      {
+        "q": "Ⲑ",
+        "a": "theeta — th as in think; t after ⲥ, ϣ, or ⲧ",
+        "hint": "theeta",
+        "speak": "theta"
+      },
+      {
+        "q": "Ⲓ",
+        "a": "iota — i as in machine, or y as in yet",
+        "hint": "iota",
+        "speak": "iota"
+      },
+      {
+        "q": "Ⲕ",
+        "a": "kappa — k as in cook",
+        "hint": "kappa",
+        "speak": "kappa"
+      },
+      {
+        "q": "Ⲗ",
+        "a": "lamda — l as in look",
+        "hint": "lamda",
+        "speak": "lamda"
+      },
+      {
+        "q": "Ⲙ",
+        "a": "mei — m as in mother",
+        "hint": "mei",
+        "speak": "may"
+      },
+      {
+        "q": "Ⲛ",
+        "a": "nei — n as in Nancy",
+        "hint": "nei",
+        "speak": "nay"
+      },
+      {
+        "q": "Ⲝ",
+        "a": "eksee — x as in box (ks)",
+        "hint": "eksee",
+        "speak": "ex see"
+      },
+      {
+        "q": "Ⲟ",
+        "a": "o — short o as in top",
+        "hint": "o",
+        "speak": "oh"
+      },
+      {
+        "q": "Ⲡ",
+        "a": "pee — p as in pen",
+        "hint": "pee",
+        "speak": "pea"
+      },
+      {
+        "q": "Ⲣ",
+        "a": "ro — r as in room",
+        "hint": "ro",
+        "speak": "row"
+      },
+      {
+        "q": "Ⲥ",
+        "a": "seema — s as in sun",
+        "hint": "seema",
+        "speak": "seema"
+      },
+      {
+        "q": "Ⲧ",
+        "a": "tav — t as in take; d after Ⲛ",
+        "hint": "tav",
+        "speak": "tahv"
+      },
+      {
+        "q": "Ⲩ",
+        "a": "epsilon — v after Ⲁ or Ⲉ; oo after Ⲟ (ⲟⲩ); y otherwise",
+        "hint": "epsilon",
+        "speak": "epsilon"
+      },
+      {
+        "q": "Ⲫ",
+        "a": "fei — f as in fan",
+        "hint": "fei",
+        "speak": "fay"
+      },
+      {
+        "q": "Ⲭ",
+        "a": "kai — k in Coptic words; sh before e/i in Greek words; kh otherwise",
+        "hint": "kai",
+        "speak": "kye"
+      },
+      {
+        "q": "Ⲯ",
+        "a": "epsee — ps, both sounds (as in psalm)",
+        "hint": "epsee",
+        "speak": "epp see"
+      },
+      {
+        "q": "Ⲱ",
+        "a": "oo — long o as in throw",
+        "hint": "oo",
+        "speak": "oh"
+      },
+      {
+        "q": "Ϣ",
+        "a": "shai — sh as in shake",
+        "hint": "shai",
+        "speak": "shy"
+      },
+      {
+        "q": "Ϥ",
+        "a": "fai — f as in fan",
+        "hint": "fai",
+        "speak": "fie"
+      },
+      {
+        "q": "Ϧ",
+        "a": "khai — kh as in Scottish loch (Arabic خ)",
+        "hint": "khai",
+        "speak": "k high"
+      },
+      {
+        "q": "Ϩ",
+        "a": "horee — h as in house",
+        "hint": "horee",
+        "speak": "horee"
+      },
+      {
+        "q": "Ϫ",
+        "a": "janja — g as in go before a/o; j as in joy before e/i",
+        "hint": "janja",
+        "speak": "janja"
+      },
+      {
+        "q": "Ϭ",
+        "a": "cheema — ch as in church",
+        "hint": "cheema",
+        "speak": "cheema"
+      },
+      {
+        "q": "Ϯ",
+        "a": "tee — tee as in teepee",
+        "hint": "tee",
+        "speak": "tea"
+      }
+    ],
+    "Beginner words": [
+      {
+        "q": "ⲛⲟϥⲣⲓ",
+        "a": "hello (nofri)",
+        "hint": "nofri",
+        "speak": "nough free"
+      },
+      {
+        "q": "ⲟⲩϫⲁⲓ",
+        "a": "goodbye / be well (oujai)",
+        "hint": "oujai",
+        "speak": "oo jai"
+      },
+      {
+        "q": "ⲭⲉⲣⲉ",
+        "a": "hail / hello (shere; as in Shere Maria)",
+        "hint": "shere",
+        "speak": "shereh"
+      },
+      {
+        "q": "ⲛⲁⲛⲉ ⲧⲟⲟⲩⲓ",
+        "a": "good morning (nane tooui)",
+        "hint": "nane tooui",
+        "speak": "nah neh toh oo ee"
+      },
+      {
+        "q": "ⲛⲁⲛⲉ ⲣⲟⲩϩⲓ",
+        "a": "good evening (nane rouhi)",
+        "hint": "nane rouhi",
+        "speak": "nah neh roo hee"
+      },
+      {
+        "q": "ⲛⲟϥⲣⲓ ⲉ̀ϩⲟⲟⲩ",
+        "a": "good day (nofri ehoou)",
+        "hint": "nofri ehoou",
+        "speak": "nough free eh ho ooh"
+      },
+      {
+        "q": "ⲛⲟϥⲣⲓ ⲉ̀ϫⲱⲣϩ",
+        "a": "good night (nofri ejorh)",
+        "hint": "nofri ejorh",
+        "speak": "nough free eh gore"
+      },
+      {
+        "q": "ϣⲉⲡϩ̀ⲙⲟⲧ",
+        "a": "thanks (shepehmot)",
+        "hint": "shepehmot",
+        "speak": "shep ehmot"
+      },
+      {
+        "q": "ⲙ̀ⲙⲟⲛ ϩ̀ⲗⲓ",
+        "a": "you're welcome (emmon ehli)",
+        "hint": "emmon ehli",
+        "speak": "emmon eh lee"
+      },
+      {
+        "q": "ⲥⲉ",
+        "a": "yes (se)",
+        "hint": "se",
+        "speak": "seh"
+      },
+      {
+        "q": "ⲉⲙⲙⲟⲛ",
+        "a": "no (emmon)",
+        "hint": "emmon",
+        "speak": "emmon"
+      },
+      {
+        "q": "ⲁϣ ⲡⲉ ⲡⲉⲕⲣⲁⲛ",
+        "a": "what is your name? — to a man (ash pe pekran)",
+        "hint": "ash pe pekran",
+        "speak": "ash peh peck rahn"
+      },
+      {
+        "q": "ⲁ̀ⲛⲟⲕ",
+        "a": "I (anok)",
+        "hint": "anok",
+        "speak": "ah nock"
+      },
+      {
+        "q": "ⲛ̀ⲑⲟⲕ",
+        "a": "you — man (enthok)",
+        "hint": "enthok",
+        "speak": "en thock"
+      },
+      {
+        "q": "ⲛ̀ⲑⲟ",
+        "a": "you — woman (entho)",
+        "hint": "entho",
+        "speak": "en thoh"
+      },
+      {
+        "q": "ⲁ̀ⲛⲟⲛ",
+        "a": "we (anon)",
+        "hint": "anon",
+        "speak": "ah non"
+      },
+      {
+        "q": "ⲓⲱⲧ",
+        "a": "father (yot)",
+        "hint": "yot",
+        "speak": "yot"
+      },
+      {
+        "q": "ⲙⲁⲩ",
+        "a": "mother (mav)",
+        "hint": "mav",
+        "speak": "mahv"
+      },
+      {
+        "q": "ⲣⲱⲙⲓ",
+        "a": "man (romi)",
+        "hint": "romi",
+        "speak": "roh mee"
+      },
+      {
+        "q": "ⲥ̀ϩⲓⲙⲓ",
+        "a": "woman (eshimi)",
+        "hint": "eshimi",
+        "speak": "ess hee mee"
+      },
+      {
+        "q": "ⲁ̀ⲗⲟⲩ",
+        "a": "child (alou)",
+        "hint": "alou",
+        "speak": "ah loo"
+      },
+      {
+        "q": "ⲥⲟⲛ",
+        "a": "brother (son)",
+        "hint": "son",
+        "speak": "son"
+      },
+      {
+        "q": "ⲥⲱⲛⲓ",
+        "a": "sister (soni)",
+        "hint": "soni",
+        "speak": "soh nee"
+      },
+      {
+        "q": "ⲣⲁⲛ",
+        "a": "name (ran)",
+        "hint": "ran",
+        "speak": "rahn"
+      },
+      {
+        "q": "ⲏⲓ",
+        "a": "house (eei)",
+        "hint": "eei",
+        "speak": "eey"
+      },
+      {
+        "q": "ⲙⲱⲟⲩ",
+        "a": "water (moou)",
+        "hint": "moou",
+        "speak": "moh oo"
+      },
+      {
+        "q": "ⲱⲓⲕ",
+        "a": "bread (oik)",
+        "hint": "oik",
+        "speak": "oyk"
+      },
+      {
+        "q": "ⲏⲣⲡ",
+        "a": "wine (erp)",
+        "hint": "erp",
+        "speak": "urp"
+      },
+      {
+        "q": "ⲉ̀ϩⲟⲟⲩ",
+        "a": "day (ehoou)",
+        "hint": "ehoou",
+        "speak": "eh ho ooh"
+      },
+      {
+        "q": "ⲉ̀ϫⲱⲣϩ",
+        "a": "night (ejorh)",
+        "hint": "ejorh",
+        "speak": "eh gore"
+      },
+      {
+        "q": "ⲫⲉ",
+        "a": "heaven / sky (fe)",
+        "hint": "fe",
+        "speak": "feh"
+      },
+      {
+        "q": "ⲕⲁϩⲓ",
+        "a": "earth / land (kahi)",
+        "hint": "kahi",
+        "speak": "kah hee"
+      },
+      {
+        "q": "ⲫ̀ⲛⲟⲩϯ",
+        "a": "God (efnouti)",
+        "hint": "efnouti",
+        "speak": "ef noo tee"
+      },
+      {
+        "q": "ⲡ̀ϭⲟⲓⲥ",
+        "a": "the Lord (epchois)",
+        "hint": "epchois",
+        "speak": "epp choys"
+      },
+      {
+        "q": "ⲓⲏⲥⲟⲩⲥ",
+        "a": "Jesus (iisous)",
+        "hint": "iisous",
+        "speak": "ee soos"
+      },
+      {
+        "q": "ⲡⲓⲭ̀ⲣⲓⲥⲧⲟⲥ",
+        "a": "Christ (piekhristos)",
+        "hint": "piekhristos",
+        "speak": "pee eck rees toss"
+      },
+      {
+        "q": "ϯⲉⲕⲕⲗⲏⲥⲓⲁ",
+        "a": "the church (tiekklisia)",
+        "hint": "tiekklisia",
+        "speak": "tee eck lee see ah"
+      },
+      {
+        "q": "ⲡⲓⲥ̀ⲧⲁⲩⲣⲟⲥ",
+        "a": "the cross (piestavros)",
+        "hint": "piestavros",
+        "speak": "pee ess tahv ross"
+      },
+      {
+        "q": "ϯⲑⲉⲟⲧⲟⲕⲟⲥ",
+        "a": "the Theotokos (titheotokos)",
+        "hint": "titheotokos",
+        "speak": "tee theh oh toh koss"
+      },
+      {
+        "q": "ⲁ̀ⲅⲓⲟⲥ",
+        "a": "holy (agios)",
+        "hint": "agios",
+        "speak": "ah ghee oss"
+      },
+      {
+        "q": "ⲇⲟⲝⲁ",
+        "a": "glory (thoxa)",
+        "hint": "thoxa",
+        "speak": "theh ox ah"
+      },
+      {
+        "q": "ⲁ̀ⲙⲏⲛ",
+        "a": "amen (ameen)",
+        "hint": "ameen",
+        "speak": "ah meen"
+      },
+      {
+        "q": "ⲁ̀ⲅⲁⲡⲏ",
+        "a": "love (aghape)",
+        "hint": "aghape",
+        "speak": "ah gah pee"
+      },
+      {
+        "q": "ⲡⲓⲁⲅⲅⲉⲗⲟⲥ",
+        "a": "the angel (piangelos)",
+        "hint": "piangelos",
+        "speak": "pee ahn geh loss"
+      },
+      {
+        "q": "ⲟⲩⲱⲓⲛⲓ",
+        "a": "light (ouoini)",
+        "hint": "ouoini",
+        "speak": "oo oy nee"
+      },
+      {
+        "q": "ϣⲟⲩⲣⲏ",
+        "a": "censer (shouri)",
+        "hint": "shouri",
+        "speak": "shoo ree"
+      },
+      {
+        "q": "ϫⲱⲙ",
+        "a": "book (gom)",
+        "hint": "gom",
+        "speak": "gohm"
+      },
+      {
+        "q": "ⲭⲏⲙⲓ",
+        "a": "Egypt (kimi)",
+        "hint": "kimi",
+        "speak": "kee mee"
+      },
+      {
+        "q": "ⲕⲩⲣⲓⲉ ⲉ̀ⲗⲉⲏ̀ⲥⲟⲛ",
+        "a": "Lord have mercy (kyrie eleison)",
+        "hint": "kyrie eleison",
+        "speak": "kee ree eh eh leh ee son"
+      },
+      {
+        "q": "Ⲡⲭⲥ Ⲁϥⲧⲟⲛϥ",
+        "a": "Christ is risen (Pikhristos aftonf)",
+        "hint": "Pikhristos aftonf",
+        "speak": "pee eck rees toss af tonf"
+      }
+    ]
+  }
+}

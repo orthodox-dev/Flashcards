@@ -38,6 +38,7 @@
             "q": { "type": "string", "minLength": 1 },
             "a": { "type": "string", "minLength": 1 },
             "hint": { "type": "string" },
+            "speak": { "type": "string" },
             "audio": {
               "type": "object",
               "properties": {

@@ -275,8 +275,14 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 cell.setAttribute('aria-label', 'Play ' + (letterName || card.q));
                 const letter = document.createElement('div');
                 letter.className = 'alphabet-chart-letter';
-                letter.lang = 'ar';
-                letter.dir = 'rtl';
+                if (isCopticScript(card.q)) {
+                    letter.classList.add('is-coptic');
+                    letter.lang = 'cop';
+                    letter.dir = 'ltr';
+                } else {
+                    letter.lang = 'ar';
+                    letter.dir = 'rtl';
+                }
                 letter.textContent = card.q;
                 const name = document.createElement('div');
                 name.className = 'alphabet-chart-name';
@@ -1119,10 +1125,12 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             const aEl = document.getElementById('answer-text');
             qEl.innerText = card.q;
             aEl.innerText = card.a;
-            const isGlyph = !!(card.q && /[\u0600-\u06FF]/.test(card.q));
-            qEl.classList.toggle('card-glyph', isGlyph);
-            qEl.lang = isGlyph ? 'ar' : '';
-            qEl.dir = isGlyph ? 'rtl' : 'auto';
+            const arabic = isArabicScript(card.q);
+            const coptic = isCopticScript(card.q);
+            qEl.classList.toggle('card-glyph', arabic);
+            qEl.classList.toggle('card-glyph-coptic', coptic);
+            qEl.lang = arabic ? 'ar' : (coptic ? 'cop' : '');
+            qEl.dir = arabic ? 'rtl' : 'auto';
             updateCardCategoryLabels(getCardSection(card));
             document.getElementById('flip-card').classList.remove('flipped');
 
@@ -1189,9 +1197,17 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             playPronunciationAfterFlip(card, 'a', currentPack);
         }
 
-        function isArabicLetterCard(card) {
-            const q = String(card && card.q || '').trim();
-            return q.length === 1 && /[\u0600-\u06FF]/.test(q);
+        function isArabicScript(text) {
+            return /[\u0600-\u06FF]/.test(String(text || ''));
+        }
+
+        function isCopticScript(text) {
+            return /[\u2C80-\u2CFF\u03E2-\u03EF]/.test(String(text || ''));
+        }
+
+        function isAlphabetLetterCard(card) {
+            const q = String(card && card.q || '').trim().replace(/[\u0300-\u036F]/g, '');
+            return q.length === 1 && (isArabicScript(q) || isCopticScript(q));
         }
 
         function showHint() {
@@ -1202,7 +1218,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             const dash = a.indexOf('—');
             const afterDash = dash >= 0 ? a.slice(dash + 1).trim() : '';
             let text = '';
-            if (isArabicLetterCard(card) && afterDash) {
+            if (isAlphabetLetterCard(card) && afterDash) {
                 text = afterDash;
             } else if (stored) {
                 text = stored;

@@ -1,5 +1,5 @@
 {
-  "appVersion": "4.3.11",
+  "appVersion": "4.4.1",
   "modes": [
     {
       "id": "bible",
@@ -31,6 +31,15 @@
           "path": "data/languages/egyptian-arabic-alphabet/pack.json",
           "image": "assets/images/packs/egyptian-arabic-alphabet.jpg",
           "cardCount": 78,
+          "hasAudio": false
+        },
+        {
+          "id": "coptic-bohairic",
+          "title": "Coptic",
+          "author": "Step by Step",
+          "path": "data/languages/coptic-bohairic/pack.json",
+          "image": "assets/images/packs/coptic-bohairic.jpg",
+          "cardCount": 82,
           "hasAudio": false
         }
       ]
