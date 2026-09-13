@@ -27,6 +27,13 @@ function getCatalogMode(catalog, modeId) {
     return row ? row.mode : null;
 }
 
+function getGameKind(mode, gameId) {
+    if (!mode || !gameId || !mode.games) return null;
+    return (mode.games || []).find(function (game) {
+        return game.id === gameId;
+    }) || null;
+}
+
 function getOfficialPackEntry(catalog, modeId, packId) {
     const mode = getCatalogMode(catalog, modeId);
     if (!mode) return null;
@@ -39,11 +46,17 @@ function countOfficialPacks(mode) {
     return (mode && mode.packs ? mode.packs.length : 0);
 }
 
-function appendCoverTile(list, href, image, title, subtitle) {
+function appendCoverTile(list, href, image, title, subtitle, options) {
     if (!list) return;
-    const a = document.createElement('a');
-    a.className = 'cover-tile';
-    a.href = href;
+    options = options || {};
+    const comingSoon = !!options.comingSoon;
+    const a = document.createElement(comingSoon ? 'div' : 'a');
+    a.className = 'cover-tile' + (comingSoon ? ' cover-tile-soon' : '');
+    if (!comingSoon) {
+        a.href = href;
+    } else {
+        a.setAttribute('aria-disabled', 'true');
+    }
     const img = document.createElement('img');
     img.className = 'cover-tile-image' + (image ? '' : ' cover-tile-fallback');
     img.src = image || 'assets/images/CopticCross.png';

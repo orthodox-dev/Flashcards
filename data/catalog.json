@@ -1,11 +1,34 @@
 {
-  "appVersion": "4.5.1",
+  "appVersion": "4.6.0",
   "modes": [
     {
       "id": "bible",
       "title": "Games",
       "description": "Quiz games and study packs",
       "image": "assets/images/modes/games.jpg",
+      "games": [
+        {
+          "id": "flashcards",
+          "title": "Flashcards",
+          "description": "Flip cards to study or score with teams",
+          "image": "assets/images/games/flashcards.jpg",
+          "playPage": "play.html"
+        },
+        {
+          "id": "jeopardy",
+          "title": "Jeopardy",
+          "description": "Category board, teams, and points",
+          "image": "assets/images/games/jeopardy.jpg",
+          "playPage": "jeopardy.html"
+        },
+        {
+          "id": "drawing",
+          "title": "Drawing",
+          "description": "Coming soon",
+          "image": "assets/images/games/drawing.jpg",
+          "comingSoon": true
+        }
+      ],
       "packs": [
         {
           "id": "shenouda-quizzes",

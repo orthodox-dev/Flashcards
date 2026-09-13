@@ -2,6 +2,7 @@
 
 ## Last session
 
+- Bumped **4.5.1 → 4.6.0** (MINOR: Games landing picks Flashcards / Jeopardy / Drawing. Jeopardy is `jeopardy.html` + `js/jeopardy.js`: 6×5 board from pack sections, 2–4 teams, host ± scoring. Drawing is a coming-soon tile. Flashcards and Languages unchanged. Pack files unchanged.)
 - Bumped **4.5.0 → 4.5.1** (PATCH: play setup — opening Alphabet chart or Categories scrolls that bar to the top. Removed “Tap a topic to include or exclude it”; tighter gap above Select All / Random 5 / Clear All. All packs share play.html.)
 - Bumped **4.4.1 → 4.5.0** (MINOR: alphabet charts and letter-card fronts show uppercase left / lowercase right when Unicode has a case pair. Coptic `Ⲁ ⲁ` etc. Arabic unchanged. Pack files unchanged.)
 - Bumped **4.4.0 → 4.4.1** (PATCH: Coptic `speak` strings dropped ALL-CAPS hyphens that English TTS spelled letter-by-letter. Ⲅ / ghamma now says **gamma**. Chart labels unchanged. Pack **1.0.0 → 1.0.1**.)
@@ -28,13 +29,14 @@
 
 ## What works
 
-- Static v4.5.1 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation. Coptic chart cells and letter-card fronts show capital left and small right; Arabic stays a single glyph.
-- Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed on Games as a square crop of the printed book cover (`assets/images/packs/shenouda-quizzes.jpg`).
+- Static v4.6.0 hub (`index.html`) titled **Step by Step**, subtitle “games and learning tools to grow in the orthodox faith”, with phone-sized square cover buttons for Games and Languages and a wider gap between columns. Games opens engine tiles (Flashcards, Jeopardy, Drawing coming soon) from catalog `games`; packs stay on mode id `bible`. Liturgies and Music remain in the catalog, hidden. Off-white content panel on a dark page; cream Coptic-cross medallion. Version line on Home only, lower-right. Packs without `image` use `assets/images/CopticCross.png` on a navy/gold tile. Library / Import / Submit / play dark panels are navy with gold edges, not slate gray. Alphabet chart is 3 columns on phone with larger English names; letters are tappable for pronunciation. Coptic chart cells and letter-card fronts show capital left and small right; Arabic stays a single glyph.
+- Official Bible pack at `data/bible/shenouda-quizzes/pack.json`, listed under Games → Flashcards and Games → Jeopardy as a square crop of the printed book cover (`assets/images/packs/shenouda-quizzes.jpg`).
 - Official Languages pack **Egyptian Arabic** at `data/languages/egyptian-arabic-alphabet/pack.json` (Alphabet 28 + Beginner words 50, pack version 1.2.0). Play setup shows an ordered alphabet chart above categories. Arabic questions (letters and beginner words) use the large alphabet type. Chart taps speak Arabic letter names while showing English phonetics; word cards auto-play Arabic `q`. Native files win when present.
 - Official Languages pack **Coptic** at `data/languages/coptic-bohairic/pack.json` (Alphabet 32 + Beginner words 50, pack version 1.0.1). Greco-Bohairic church pronunciation. Chart/cards are LTR Coptic uncial. Alphabet tiles and letter-card fronts show uppercase left and lowercase right (derived with `toLowerCase()`; `q` stays the capital). Taps play English `speak` respellings as dictionary words or spaced lowercase syllables (`gamma`, `nough free`) because Web Speech API has no Coptic voice and does not honor SSML phonemes. Hyphenated ALL-CAPS is avoided (it was spelled letter-by-letter). Chart still shows English letter names (`hint`). Native files would still win if added later.
 - `mode.html` lists official packs from `data/catalog.json` plus personal packs for that mode. Music lists nested categories Hymns and Spiritual Songs.
 - Hub mode ids stay `bible` (Games) and `trivia` (Liturgies); Shenouda pack path unchanged.
 - `play.html` is the existing study/game engine, loaded from a pack (`source` / `mode` / `pack` query params). Category chips start unselected. Alphabet chart starts collapsed. Opening Alphabet chart or Categories scrolls that bar to the top of the screen.
+- `jeopardy.html` is a separate team board game. Setup reuses the pack’s sections (exactly 6, each with ≥5 cards). The board is full-screen; the host reveals the answer and awards or subtracts 200–1000. No buzzers, Daily Double, or seen-history.
 - Import: CSV, XLSX (SheetJS CDN), published Google Sheet CSV URL, or `pack.json`. Use once or save to IndexedDB.
 - Submit: convert to `pack.json`, download, email or open a GitHub issue. Approval is git (`catalog.json` + pack folder).
 - Optional card audio buttons when `audio.q` / `audio.a` are present (non-speech packs).
@@ -54,18 +56,20 @@
 - Mode cover images (Games, Languages) and the Egyptian Arabic and Coptic pack tiles are still generated originals. The Shenouda pack tile is a crop of the printed book cover.
 - Browser Arabic TTS is device-dependent and usually MSA, not Cairene (e.g. `ج` / `ق`). This machine’s SAPI voices are English-only (David, Zira), so the app currently falls back to English names. Native speaker files override TTS when added as `audio.q` / `audio.a`. Install an Arabic voice in Windows Speech settings for native TTS. Safari on iPhone follows the Ring/Silent switch, not the media volume slider.
 - No Coptic browser voice. Coptic TTS is English phonetic respelling of Greco-Bohairic, not a native speaker. Sounds English TTS cannot make (`kh`/`gh`) stay approximate. Native speaker files would override `speak` when added as `audio.q` / `audio.a`.
+- Jeopardy’s 6-column board is tight in portrait; a “turn sideways” note shows on phones. Long category names clamp. Drawing is a coming-soon tile, not a game yet.
 
 ## Next
 
 Wait for the user’s task. Optional follow-ups (do not start unless asked):
 
 - Drop native-speaker mp3s into `data/languages/egyptian-arabic-alphabet/audio/` or `data/languages/coptic-bohairic/audio/` and set `audio.q` on cards.
+- Build the Drawing game (tile already on the Games landing).
+- Jeopardy Daily Double, Final Jeopardy, or buzzers.
 - Unhide Liturgies / Music (or add official packs) when they want those buttons back.
 - Rename remaining page titles (mode/play/library/import/submit) from Flashcards to Step by Step if they want a full rebrand.
 - Host a copy-template Google Sheet URL in `schema/templates/GOOGLE-SHEET.md`.
 - Optional Formspree (or similar) endpoint on Submit.
 - First official Liturgies, Hymns, or Spiritual Songs pack.
-- Games Jeopardy board (team only; own page).
 - Push this commit to `origin/main` (Hostinger) when they ask after review.
 
 ## Do not

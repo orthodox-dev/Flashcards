@@ -244,7 +244,10 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             }
             const modeLink = document.getElementById('back-to-mode');
             if (modeLink && currentPack.mode) {
-                modeLink.href = 'mode.html?mode=' + encodeURIComponent(currentPack.mode);
+                let href = 'mode.html?mode=' + encodeURIComponent(currentPack.mode);
+                const game = new URLSearchParams(window.location.search).get('game');
+                if (game) href += '&game=' + encodeURIComponent(game);
+                modeLink.href = href;
             }
         }
 

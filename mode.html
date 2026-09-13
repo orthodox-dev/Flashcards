@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.5.1">
+    <link rel="stylesheet" href="css/app.css?v=4.6.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div id="selection-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -15,11 +15,17 @@
         </div>
 
         <nav class="app-nav flex flex-wrap justify-center mb-8" aria-label="Main">
+            <a id="back-to-games" hidden href="mode.html?mode=bible">← Games</a>
             <a href="index.html">Home</a>
             <a href="library.html">My Library</a>
             <a href="import.html">Import</a>
             <a href="submit.html">Submit a pack</a>
         </nav>
+
+        <div id="game-panel" hidden class="cover-section">
+            <h2>Choose a game</h2>
+            <div id="game-list" class="cover-grid"></div>
+        </div>
 
         <div id="category-panel" hidden class="cover-section">
             <h2>Categories</h2>
@@ -31,7 +37,7 @@
             <div id="official-list" class="cover-grid"></div>
         </div>
 
-        <div class="cover-section">
+        <div id="personal-panel" class="cover-section">
             <h2>On this device</h2>
             <div id="personal-list" class="cover-grid"><p class="cover-empty">None saved on this device for this mode.</p></div>
             <a id="import-link" href="import.html" class="theme-button inline-block mt-4 px-4 py-2 rounded-xl text-sm">Import a pack</a>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeopardy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/app.css?v=4.6.0">
+</head>
+<body class="py-4 sm:py-8 px-4 sm:px-6">
+    <div id="setup-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
+        <div class="text-center mb-6">
+            <h1 id="pack-title" class="text-3xl sm:text-4xl font-bold">Jeopardy</h1>
+            <p id="pack-subtitle" class="hub-lede text-base sm:text-lg mt-2"></p>
+        </div>
+
+        <nav class="app-nav flex flex-wrap justify-center mb-6" aria-label="Main">
+            <a id="back-to-packs" href="mode.html?mode=bible&amp;game=jeopardy">← Packs</a>
+            <a href="index.html">Home</a>
+        </nav>
+
+        <div id="setup-error" class="hub-error mb-4" hidden></div>
+
+        <div class="panel rounded-2xl shadow px-4 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-6 mb-6 sm:mb-8">
+            <div id="category-picker">
+                <button type="button" id="category-toggle" onclick="toggleCategoryPicker()"
+                        class="theme-button w-full px-4 py-3 rounded-xl font-medium text-left flex justify-between items-center gap-3 min-h-[52px] touch-manipulation">
+                    <div class="min-w-0">
+                        <div class="font-semibold text-white">Categories</div>
+                        <div id="category-toggle-summary" class="text-sm text-slate-400 truncate mt-0.5">Select 6 categories</div>
+                    </div>
+                    <span id="category-chevron" class="text-slate-400 shrink-0">&#9660;</span>
+                </button>
+
+                <div id="category-picker-body" class="collapsed">
+                    <div class="category-picker-header mt-2">
+                        <div class="grid grid-cols-2 gap-2 w-full sm:flex sm:gap-2 sm:justify-end mb-3">
+                            <button type="button" onclick="selectRandomSections()" class="theme-button px-2 sm:px-4 py-2.5 sm:py-1.5 text-sm rounded-lg font-medium min-h-[44px] sm:min-h-0">Random 6</button>
+                            <button type="button" onclick="clearAllSections()" class="theme-button px-2 sm:px-4 py-2.5 sm:py-1.5 text-sm rounded-lg font-medium min-h-[44px] sm:min-h-0">Clear</button>
+                        </div>
+
+                        <input type="search" id="section-search" placeholder="Search categories..."
+                               oninput="filterSections()"
+                               enterkeyhint="search"
+                               autocomplete="off"
+                               class="w-full p-3 text-base border border-slate-600 rounded-xl bg-slate-800 text-white placeholder-slate-500">
+
+                        <p id="selection-summary" class="text-sm text-slate-400 mt-3"></p>
+                    </div>
+
+                    <div id="section-cards" class="section-cards-scroll"></div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-700">
+                <div class="flex items-center justify-between gap-3 mb-2">
+                    <label class="text-sm font-medium text-slate-300 shrink-0" for="num-teams">Number of teams</label>
+                </div>
+                <select id="num-teams" class="w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white" onchange="updateTeamNameInputs(); updateSelectionSummary();">
+                    <option value="2" selected>2 Teams</option>
+                    <option value="3">3 Teams</option>
+                    <option value="4">4 Teams</option>
+                </select>
+                <div id="team-names" class="mt-4 grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <button type="button" id="start-game-btn" onclick="startGame()" disabled
+                    class="start-study-btn hidden sm:block w-full mt-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation">
+                Start Game
+            </button>
+        </div>
+    </div>
+
+    <div id="mobile-start-bar" class="fixed bottom-0 left-0 right-0 z-40 sm:hidden px-4">
+        <p id="mobile-selection-summary" class="text-xs text-slate-400 text-center mb-2 truncate"></p>
+        <button type="button" id="start-game-btn-mobile" onclick="startGame()" disabled
+                class="start-study-btn w-full py-3.5 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation shadow-lg">
+            Start Game
+        </button>
+    </div>
+
+    <div id="board-screen" class="jp-board-page">
+        <div class="jp-topbar">
+            <p class="jp-rotate-hint">Turn the device sideways for a wider board</p>
+            <div class="jp-topbar-row">
+                <div id="jp-scores" class="jp-scores"></div>
+                <button type="button" id="jp-end-btn" class="jp-end-btn" onclick="requestEndGame()">End game</button>
+            </div>
+        </div>
+        <div id="jp-grid" class="jp-grid"></div>
+    </div>
+
+    <div id="jp-overlay" class="jp-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="jp-overlay-meta">
+        <div class="jp-overlay-inner">
+            <p id="jp-overlay-meta" class="jp-overlay-meta"></p>
+            <p id="jp-overlay-clue" class="jp-overlay-clue"></p>
+            <p id="jp-overlay-answer" class="jp-overlay-answer hidden"></p>
+            <button type="button" id="jp-show-answer" class="jp-show-answer" onclick="revealAnswer()">Show answer</button>
+            <div id="jp-award" class="jp-award hidden">
+                <div id="jp-award-teams" class="jp-award-teams"></div>
+                <button type="button" class="jp-nobody" onclick="closeClue()">Nobody</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="end-round-confirm-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-3 text-white">End game early?</h2>
+            <p id="end-confirm-text" class="text-slate-300 mb-8 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="cancelEndGame()"
+                        class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Keep playing
+                </button>
+                <button type="button" onclick="confirmEndGame()"
+                        class="py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    End game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="end-round-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[60]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-4 text-white">Game over</h2>
+            <div id="final-scores" class="text-xl mb-8 text-slate-200 space-y-2"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" onclick="playAgain()"
+                        class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg">
+                    Play again
+                </button>
+                <a id="results-back" href="mode.html?mode=bible&amp;game=jeopardy"
+                   class="w-full py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-lg inline-flex items-center justify-center">
+                    Back to packs
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/catalog.js"></script>
+    <script src="js/pack.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/jeopardy.js?v=4.6.0"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.5.1
+**Version:** 4.6.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.6.0** — Games opens Flashcards, Jeopardy, or Drawing (coming soon). Jeopardy is a full-screen 6×5 board on its own page: pick 6 categories, name 2–4 teams, host awards or subtracts point values. Flashcards play is unchanged. Pack files unchanged.
 - **4.5.1** — Opening Alphabet chart or Categories on the play setup screen scrolls that bar to the top. Categories no longer shows “Tap a topic to include or exclude it”; the action buttons sit closer under the bar.
 - **4.5.0** — Alphabet charts and letter-card fronts show uppercase on the left and lowercase on the right when the letter has a Unicode case pair (Coptic `Ⲁ ⲁ`). Arabic stays a single glyph. Pack files unchanged.
 - **4.4.1** — Coptic English TTS no longer spells unknown hyphenated names. Letter Ⲅ says **gamma** (not “G H A mma”); other `speak` strings use dictionary words or spaced lowercase syllables. Pack version 1.0.1.
@@ -45,6 +46,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 ## Features
 
 - **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
+- **Games** then picks an engine: Flashcards, Jeopardy, or Drawing (coming soon)
+- **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
 - Flip a card to see the answer; **hint** button shows a short cue
@@ -71,10 +74,10 @@ Progress is stored only on this device (localStorage + IndexedDB). Nothing is se
 
 ## How to use
 
-1. Choose a mode (Games, Languages, Liturgies, or Music).
+1. Choose a mode (Games or Languages). Games then asks Flashcards or Jeopardy.
 2. Open an official pack, a pack from **My Library**, or **Import**.
-3. Pick **Study** or **Game**, set questions per round, and start.
-4. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
+3. Flashcards: pick **Study** or **Game**, set questions per round, and start. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
+4. Jeopardy: pick 6 categories and 2–4 team names, then play the board. Show the answer and award or subtract that cell’s value.
 
 ## Import your own cards
 
