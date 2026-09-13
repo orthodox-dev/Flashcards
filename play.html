@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.5.0">
+    <link rel="stylesheet" href="css/app.css?v=4.5.1">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -40,7 +40,7 @@
                 </div>
 
                 <!-- Categories (collapsible) -->
-                <div>
+                <div id="category-picker">
                     <button type="button" id="category-toggle" onclick="toggleCategoryPicker()"
                             class="theme-button w-full px-4 py-3 rounded-xl font-medium text-left flex justify-between items-center gap-3 min-h-[52px] touch-manipulation">
                         <div class="min-w-0">
@@ -51,8 +51,7 @@
                     </button>
 
                     <div id="category-picker-body" class="collapsed">
-                        <div class="category-picker-header mt-4">
-                            <p class="text-slate-400 text-sm mb-3">Tap a topic to include or exclude it</p>
+                        <div class="category-picker-header mt-2">
                             <div class="grid grid-cols-3 gap-2 w-full sm:flex sm:gap-2 sm:justify-end mb-3">
                                 <button onclick="selectAllSections()" class="theme-button px-2 sm:px-4 py-2.5 sm:py-1.5 text-sm rounded-lg font-medium min-h-[44px] sm:min-h-0">Select All</button>
                                 <button onclick="selectRandomSections()" class="theme-button px-2 sm:px-4 py-2.5 sm:py-1.5 text-sm rounded-lg font-medium min-h-[44px] sm:min-h-0">Random 5</button>
@@ -257,7 +256,7 @@
     <script src="js/catalog.js"></script>
     <script src="js/pack.js"></script>
     <script src="js/storage.js"></script>
-    <script src="js/audio.js?v=4.5.0"></script>
-    <script src="js/play.js?v=4.5.0"></script>
+    <script src="js/audio.js?v=4.5.1"></script>
+    <script src="js/play.js?v=4.5.1"></script>
 </body>
 </html>

@@ -508,6 +508,10 @@
         #selection-screen.play-select {
             padding-bottom: 6.5rem;
         }
+        #alphabet-chart,
+        #category-picker {
+            scroll-margin-top: 0.5rem;
+        }
         @media (min-width: 640px) {
             #selection-screen.play-select {
                 padding-bottom: 0;

@@ -341,6 +341,41 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             }
         }
 
+        function isAlphabetChartOpen() {
+            const body = document.getElementById('alphabet-chart-body');
+            return !!(body && body.classList.contains('expanded'));
+        }
+
+        function ensureSetupScrollSpacer() {
+            let spacer = document.getElementById('setup-scroll-spacer');
+            if (spacer) return spacer;
+            spacer = document.createElement('div');
+            spacer.id = 'setup-scroll-spacer';
+            spacer.setAttribute('aria-hidden', 'true');
+            const screen = document.getElementById('selection-screen');
+            if (screen) screen.appendChild(spacer);
+            return spacer;
+        }
+
+        function clearSetupScrollSpacerIfIdle() {
+            if (isAlphabetChartOpen() || categoryPickerExpanded) return;
+            const spacer = document.getElementById('setup-scroll-spacer');
+            if (spacer) spacer.style.height = '0px';
+        }
+
+        function scrollSetupSectionIntoView(el) {
+            if (!el) return;
+            const spacer = ensureSetupScrollSpacer();
+            const doc = document.scrollingElement || document.documentElement;
+            const viewport = window.innerHeight || doc.clientHeight;
+            const needed = Math.max(0, viewport - el.offsetHeight);
+            const spacerHeight = spacer ? spacer.offsetHeight : 0;
+            const elBottom = el.getBoundingClientRect().bottom + (window.pageYOffset || doc.scrollTop);
+            const below = doc.scrollHeight - elBottom - spacerHeight;
+            if (spacer) spacer.style.height = Math.max(0, needed - below) + 'px';
+            el.scrollIntoView({ block: 'start', behavior: 'auto' });
+        }
+
         function toggleAlphabetChart() {
             const body = document.getElementById('alphabet-chart-body');
             const chevron = document.getElementById('alphabet-chart-chevron');
@@ -351,6 +386,8 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             body.classList.toggle('collapsed', !open);
             if (chevron) chevron.innerHTML = open ? '&#9650;' : '&#9660;';
             if (toggle) toggle.setAttribute('aria-expanded', open);
+            if (open) scrollSetupSectionIntoView(document.getElementById('alphabet-chart') || toggle);
+            else clearSetupScrollSpacerIfIdle();
         }
 
         function showLoadError(err) {
@@ -661,6 +698,8 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             chevron.innerHTML = expanded ? '&#9650;' : '&#9660;';
             toggle.setAttribute('aria-expanded', expanded);
             updateSelectionSummary();
+            if (expanded) scrollSetupSectionIntoView(document.getElementById('category-picker') || toggle);
+            else clearSetupScrollSpacerIfIdle();
         }
 
         function toggleCategoryPicker() {

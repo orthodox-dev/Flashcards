@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.5.0
+**Version:** 4.5.1
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.5.1** — Opening Alphabet chart or Categories on the play setup screen scrolls that bar to the top. Categories no longer shows “Tap a topic to include or exclude it”; the action buttons sit closer under the bar.
 - **4.5.0** — Alphabet charts and letter-card fronts show uppercase on the left and lowercase on the right when the letter has a Unicode case pair (Coptic `Ⲁ ⲁ`). Arabic stays a single glyph. Pack files unchanged.
 - **4.4.1** — Coptic English TTS no longer spells unknown hyphenated names. Letter Ⲅ says **gamma** (not “G H A mma”); other `speak` strings use dictionary words or spaced lowercase syllables. Pack version 1.0.1.
 - **4.4.0** — Second Languages pack: **Coptic** (32-letter Greco-Bohairic alphabet + 50 beginner words). Browsers have no Coptic voice, so taps play English phonetic respellings (`speak`) instead of Coptic glyphs. Chart and cards use large Coptic type.
