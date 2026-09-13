@@ -256,6 +256,27 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             return key ? { name: key, cards: sections[key] || [] } : null;
         }
 
+        function glyphCasePair(text) {
+            const q = String(text || '').trim().replace(/[\u0300-\u036F]/g, '');
+            if (q.length !== 1) return null;
+            const lower = q.toLowerCase();
+            const upper = q.toUpperCase();
+            if (lower === upper) return null;
+            return { upper: upper, lower: lower };
+        }
+
+        function fillGlyphPair(el, pair) {
+            el.textContent = '';
+            const upper = document.createElement('span');
+            upper.className = 'glyph-upper';
+            upper.textContent = pair.upper;
+            const lower = document.createElement('span');
+            lower.className = 'glyph-lower';
+            lower.textContent = pair.lower;
+            el.appendChild(upper);
+            el.appendChild(lower);
+        }
+
         function renderAlphabetChart() {
             const wrap = document.getElementById('alphabet-chart');
             const grid = document.getElementById('alphabet-chart-grid');
@@ -283,7 +304,13 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                     letter.lang = 'ar';
                     letter.dir = 'rtl';
                 }
-                letter.textContent = card.q;
+                const pair = glyphCasePair(card.q);
+                if (pair) {
+                    letter.classList.add('has-case-pair');
+                    fillGlyphPair(letter, pair);
+                } else {
+                    letter.textContent = card.q;
+                }
                 const name = document.createElement('div');
                 name.className = 'alphabet-chart-name';
                 name.textContent = letterName;
@@ -1123,12 +1150,18 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
             const qEl = document.getElementById('question-text');
             const aEl = document.getElementById('answer-text');
-            qEl.innerText = card.q;
+            const pair = glyphCasePair(card.q);
+            if (pair) {
+                fillGlyphPair(qEl, pair);
+            } else {
+                qEl.innerText = card.q;
+            }
             aEl.innerText = card.a;
             const arabic = isArabicScript(card.q);
             const coptic = isCopticScript(card.q);
             qEl.classList.toggle('card-glyph', arabic);
             qEl.classList.toggle('card-glyph-coptic', coptic);
+            qEl.classList.toggle('card-glyph-pair', !!pair);
             qEl.lang = arabic ? 'ar' : (coptic ? 'cop' : '');
             qEl.dir = arabic ? 'rtl' : 'auto';
             updateCardCategoryLabels(getCardSection(card));
