@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.7.1
+**Version:** 4.8.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.8.0** — Pictionary: Coptic & Family word pack (30 prompts, separate from Bible cards), optional typed timer, same-screen play on the Free Draw canvas. Hide the word if guessers can see the device. No teams or extra-device viewers yet.
 - **4.7.1** — Drawing thickness, eraser size, and color popovers sit beside the button that opened them and close after a choice (they were clipped inside the tool rail, so Firefox showed nothing).
 - **4.7.0** — Drawing is playable: Games opens a Free Draw canvas (pen, thickness, color palette, eraser, clear, fullscreen) with a Pictionary tile still coming soon. Pack files unchanged.
 - **4.6.0** — Games opens Flashcards, Jeopardy, or Drawing (coming soon). Jeopardy is a full-screen 6×5 board on its own page: pick 6 categories, name 2–4 teams, host awards or subtracts point values. Flashcards play is unchanged. Pack files unchanged.
@@ -49,7 +50,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 - **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
 - **Games** then picks an engine: Flashcards, Jeopardy, or Drawing
-- **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary is listed as coming soon
+- **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack and an optional timer on the same canvas
 - **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
@@ -81,7 +82,7 @@ Progress is stored only on this device (localStorage + IndexedDB). Nothing is se
 2. Open an official pack, a pack from **My Library**, or **Import**.
 3. Flashcards: pick **Study** or **Game**, set questions per round, and start. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
 4. Jeopardy: pick 6 categories and 2–4 team names, then play the board. Show the answer and award or subtract that cell’s value.
-5. Drawing: pick **Free Draw**. Use the left tools for pen, thickness, color, eraser, clear, and fullscreen. Pictionary is not built yet.
+5. Drawing: pick **Free Draw** or **Pictionary**. Free Draw is a blank canvas. Pictionary picks a word pack and an optional timer, then uses the same drawing tools. Hide the word if guessers can see the screen.
 
 ## Import your own cards
 

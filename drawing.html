@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Drawing · Step by Step</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.7.1">
+    <link rel="stylesheet" href="css/app.css?v=4.8.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div id="picker-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -32,14 +32,50 @@
                         <div class="cover-tile-sub">Blank canvas, your tools</div>
                     </div>
                 </button>
-                <div class="cover-tile cover-tile-soon" aria-disabled="true">
+                <button type="button" class="cover-tile" id="start-pictionary">
                     <img class="cover-tile-image" src="assets/images/games/drawing.jpg" alt="">
                     <div class="cover-tile-caption">
                         <div class="cover-tile-title">Pictionary</div>
-                        <div class="cover-tile-sub">Coming soon</div>
+                        <div class="cover-tile-sub">Draw a word for others to guess</div>
                     </div>
-                </div>
+                </button>
             </div>
+        </div>
+    </div>
+
+    <div id="pict-setup-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl" hidden>
+        <div class="text-center mb-6">
+            <h1 class="text-3xl sm:text-4xl font-bold">Pictionary</h1>
+            <p class="hub-lede text-base sm:text-lg mt-2">Draw a word. Everyone watching this screen can see it.</p>
+        </div>
+
+        <nav class="app-nav flex flex-wrap justify-center mb-6" aria-label="Main">
+            <a href="drawing.html" id="pict-back-drawing">← Drawing</a>
+            <a href="index.html">Home</a>
+        </nav>
+
+        <div id="pict-setup-error" class="hub-error mb-4" hidden></div>
+
+        <div class="cover-section">
+            <h2>Word pack</h2>
+            <div id="pict-pack-list" class="cover-grid"></div>
+        </div>
+
+        <div class="panel rounded-2xl shadow px-4 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-6 mb-6">
+            <label class="pict-timer-toggle">
+                <input type="checkbox" id="pict-timer-on">
+                <span>Use a timer</span>
+            </label>
+            <div id="pict-timer-fields" class="pict-timer-fields" hidden>
+                <label class="block text-sm font-medium mb-2 text-slate-300" for="pict-timer-minutes">Minutes</label>
+                <input type="number" id="pict-timer-minutes" min="1" max="30" value="2" inputmode="numeric"
+                       class="w-full p-3 text-base border border-slate-600 rounded-xl bg-slate-800 text-white">
+            </div>
+            <p class="text-sm text-slate-400 mt-3">No teams yet. Hide the word on the board if guessers can see this screen. Playing on other devices comes later.</p>
+            <button type="button" id="pict-start-btn" disabled
+                    class="start-study-btn w-full mt-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation">
+                Start
+            </button>
         </div>
     </div>
 
@@ -71,8 +107,19 @@
                 <svg id="draw-fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm0-4h2V7h3V5H5v5h2zm10 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
             </button>
         </div>
-        <div class="draw-stage">
-            <canvas id="draw-canvas"></canvas>
+        <div class="draw-main">
+            <div id="pict-bar" class="pict-bar" hidden>
+                <div class="pict-word-wrap">
+                    <p id="pict-word" class="pict-word"></p>
+                    <p id="pict-progress" class="pict-progress"></p>
+                </div>
+                <p id="pict-timer" class="pict-timer" hidden></p>
+                <button type="button" id="pict-hide" class="pict-bar-btn">Hide word</button>
+                <button type="button" id="pict-next" class="pict-bar-btn">Next word</button>
+            </div>
+            <div class="draw-stage">
+                <canvas id="draw-canvas"></canvas>
+            </div>
         </div>
         <div id="draw-width-pop" class="draw-pop" hidden role="menu" aria-label="Line thickness">
             <p class="draw-pop-label">Thickness</p>
@@ -103,8 +150,8 @@
 
     <div id="draw-leave-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
         <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
-            <h2 class="text-2xl font-bold mb-3 text-white">Leave this drawing?</h2>
-            <p class="text-slate-300 mb-8 leading-relaxed">Your sketch is not saved.</p>
+            <h2 id="draw-leave-title" class="text-2xl font-bold mb-3 text-white">Leave this drawing?</h2>
+            <p id="draw-leave-text" class="text-slate-300 mb-8 leading-relaxed">Your sketch is not saved.</p>
             <div class="grid grid-cols-2 gap-3">
                 <button type="button" id="draw-leave-cancel"
                         class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation">
@@ -118,6 +165,24 @@
         </div>
     </div>
 
-    <script src="js/drawing.js?v=4.7.1"></script>
+    <div id="pict-timeup-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-3 text-white">Time’s up</h2>
+            <p id="pict-timeup-word" class="text-slate-300 mb-8 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="pict-timeup-keep"
+                        class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Keep drawing
+                </button>
+                <button type="button" id="pict-timeup-next"
+                        class="py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Next word
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/catalog.js?v=4.8.0"></script>
+    <script src="js/drawing.js?v=4.8.0"></script>
 </body>
 </html>

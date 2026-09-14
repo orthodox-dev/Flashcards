@@ -29,6 +29,18 @@ let lastX = 0;
 let lastY = 0;
 let activePointer = null;
 let resizeObserver = null;
+let playKind = 'free';
+let pictPacks = [];
+let pictSelectedId = '';
+let pictWords = [];
+let pictQueue = [];
+let pictCurrent = '';
+let pictShown = 0;
+let pictWordHidden = false;
+let pictTimerOn = false;
+let pictMinutes = 2;
+let pictDeadline = 0;
+let pictTimerId = null;
 
 function $(id) {
     return document.getElementById(id);
@@ -269,10 +281,15 @@ function clearCanvas() {
 }
 
 function openDraw() {
+    playKind = 'free';
+    stopPictTimer();
     closePops();
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
+    hideModal('pict-timeup-modal');
     $('picker-screen').hidden = true;
+    if ($('pict-setup-screen')) $('pict-setup-screen').hidden = true;
+    if ($('pict-bar')) $('pict-bar').hidden = true;
     $('draw-screen').classList.add('is-open');
     document.body.classList.add('draw-playing');
     dirty = false;
@@ -286,22 +303,44 @@ function openDraw() {
 }
 
 function leaveDraw() {
+    const wasPict = playKind === 'pictionary';
+    stopPictTimer();
     closePops();
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
+    hideModal('pict-timeup-modal');
     if (document.fullscreenElement) {
         document.exitFullscreen().catch(function () {});
     }
     drawing = false;
     activePointer = null;
     dirty = false;
+    playKind = 'free';
+    if ($('pict-bar')) $('pict-bar').hidden = true;
     $('draw-screen').classList.remove('is-open');
     document.body.classList.remove('draw-playing');
-    $('picker-screen').hidden = false;
+    if (wasPict && $('pict-setup-screen')) {
+        $('pict-setup-screen').hidden = false;
+        $('picker-screen').hidden = true;
+        updatePictStartEnabled();
+    } else {
+        if ($('pict-setup-screen')) $('pict-setup-screen').hidden = true;
+        $('picker-screen').hidden = false;
+    }
 }
 
 function requestLeave() {
     closePops();
+    const title = $('draw-leave-title');
+    const text = $('draw-leave-text');
+    if (playKind === 'pictionary') {
+        if (title) title.textContent = 'End this round?';
+        if (text) text.textContent = 'You can start again from setup.';
+        showModal('draw-leave-modal');
+        return;
+    }
+    if (title) title.textContent = 'Leave this drawing?';
+    if (text) text.textContent = 'Your sketch is not saved.';
     if (dirty) {
         showModal('draw-leave-modal');
     } else {
@@ -317,6 +356,235 @@ function showModal(id) {
 function hideModal(id) {
     const el = $(id);
     if (el) el.classList.add('hidden');
+}
+
+function shuffle(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+    }
+    return arr;
+}
+
+function normalizeWords(list) {
+    return (list || []).map(function (item) {
+        if (typeof item === 'string') return item;
+        return (item && (item.word || item.q)) || '';
+    }).filter(Boolean);
+}
+
+function clampMinutes(value) {
+    const n = parseInt(value, 10);
+    if (!n || n < 1) return 1;
+    if (n > 30) return 30;
+    return n;
+}
+
+function showPictSetup() {
+    stopPictTimer();
+    $('picker-screen').hidden = true;
+    $('pict-setup-screen').hidden = false;
+    updatePictStartEnabled();
+}
+
+function showPicker() {
+    stopPictTimer();
+    if ($('pict-setup-screen')) $('pict-setup-screen').hidden = true;
+    $('picker-screen').hidden = false;
+}
+
+function updatePictStartEnabled() {
+    const btn = $('pict-start-btn');
+    if (btn) btn.disabled = !pictSelectedId;
+}
+
+function selectPictPack(packId) {
+    pictSelectedId = packId;
+    document.querySelectorAll('#pict-pack-list .cover-tile').forEach(function (tile) {
+        tile.classList.toggle('is-selected', tile.dataset.packId === packId);
+    });
+    updatePictStartEnabled();
+}
+
+function renderPictPacks() {
+    const list = $('pict-pack-list');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!pictPacks.length) {
+        list.innerHTML = '<p class="cover-empty">No word packs yet.</p>';
+        return;
+    }
+    pictPacks.forEach(function (pack) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cover-tile' + (pack.id === pictSelectedId ? ' is-selected' : '');
+        btn.dataset.packId = pack.id;
+        const img = document.createElement('img');
+        img.className = 'cover-tile-image' + (pack.image ? '' : ' cover-tile-fallback');
+        img.src = pack.image || 'assets/images/CopticCross.png';
+        img.alt = '';
+        const caption = document.createElement('div');
+        caption.className = 'cover-tile-caption';
+        const title = document.createElement('div');
+        title.className = 'cover-tile-title';
+        title.textContent = pack.title || 'Word pack';
+        caption.appendChild(title);
+        const sub = document.createElement('div');
+        sub.className = 'cover-tile-sub';
+        sub.textContent = (pack.wordCount || 0) + ' words';
+        caption.appendChild(sub);
+        btn.appendChild(img);
+        btn.appendChild(caption);
+        btn.addEventListener('click', function () {
+            selectPictPack(pack.id);
+        });
+        list.appendChild(btn);
+    });
+}
+
+function updatePictBar() {
+    const wordEl = $('pict-word');
+    const progressEl = $('pict-progress');
+    const hideBtn = $('pict-hide');
+    const timerEl = $('pict-timer');
+    if (wordEl) {
+        wordEl.textContent = pictWordHidden ? 'Word hidden' : pictCurrent;
+        wordEl.classList.toggle('is-hidden', pictWordHidden);
+    }
+    if (progressEl) {
+        progressEl.textContent = 'Word ' + pictShown + ' of ' + pictWords.length;
+    }
+    if (hideBtn) hideBtn.textContent = pictWordHidden ? 'Show word' : 'Hide word';
+    if (timerEl) timerEl.hidden = !pictTimerOn;
+}
+
+function stopPictTimer() {
+    if (pictTimerId) {
+        clearInterval(pictTimerId);
+        pictTimerId = null;
+    }
+}
+
+function tickPictTimer() {
+    const timerEl = $('pict-timer');
+    const left = Math.max(0, pictDeadline - Date.now());
+    const sec = Math.ceil(left / 1000);
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    if (timerEl) {
+        timerEl.textContent = m + ':' + String(s).padStart(2, '0');
+        timerEl.classList.toggle('is-low', sec <= 10 && sec > 0);
+    }
+    if (left <= 0) {
+        stopPictTimer();
+        const wordLine = $('pict-timeup-word');
+        if (wordLine) wordLine.textContent = pictCurrent ? 'The word was “' + pictCurrent + '”.' : '';
+        showModal('pict-timeup-modal');
+    }
+}
+
+function startPictTimer() {
+    stopPictTimer();
+    pictDeadline = Date.now() + pictMinutes * 60 * 1000;
+    tickPictTimer();
+    pictTimerId = setInterval(tickPictTimer, 200);
+}
+
+function dealPictWord() {
+    hideModal('pict-timeup-modal');
+    if (!pictQueue.length) pictQueue = shuffle(pictWords);
+    pictCurrent = pictQueue.shift();
+    pictShown = pictWords.length - pictQueue.length;
+    pictWordHidden = false;
+    updatePictBar();
+    clearCanvas();
+    if (pictTimerOn) startPictTimer();
+    else stopPictTimer();
+}
+
+function togglePictWordHidden() {
+    pictWordHidden = !pictWordHidden;
+    updatePictBar();
+}
+
+function nextPictWord() {
+    dealPictWord();
+}
+
+async function startPictionary() {
+    const err = $('pict-setup-error');
+    if (err) {
+        err.hidden = true;
+        err.textContent = '';
+    }
+    const entry = pictPacks.find(function (pack) {
+        return pack.id === pictSelectedId;
+    });
+    if (!entry || !entry.path) {
+        if (err) {
+            err.hidden = false;
+            err.textContent = 'Pick a word pack.';
+        }
+        return;
+    }
+    pictTimerOn = !!($('pict-timer-on') && $('pict-timer-on').checked);
+    pictMinutes = clampMinutes($('pict-timer-minutes') && $('pict-timer-minutes').value);
+    const startBtn = $('pict-start-btn');
+    if (startBtn) startBtn.disabled = true;
+    try {
+        const res = await fetch(entry.path);
+        if (!res.ok) throw new Error('Could not load the word pack.');
+        const pack = await res.json();
+        pictWords = normalizeWords(pack.words);
+        if (pictWords.length < 1) throw new Error('This pack has no words.');
+    } catch (e) {
+        if (err) {
+            err.hidden = false;
+            err.textContent = e.message || 'Could not load the word pack.';
+        }
+        updatePictStartEnabled();
+        return;
+    }
+    pictQueue = shuffle(pictWords);
+    pictShown = 0;
+    pictCurrent = '';
+    playKind = 'pictionary';
+    closePops();
+    hideModal('draw-clear-modal');
+    hideModal('draw-leave-modal');
+    hideModal('pict-timeup-modal');
+    $('picker-screen').hidden = true;
+    $('pict-setup-screen').hidden = true;
+    $('pict-bar').hidden = false;
+    $('draw-screen').classList.add('is-open');
+    document.body.classList.add('draw-playing');
+    dirty = false;
+    drawing = false;
+    activePointer = null;
+    setTool('pen');
+    requestAnimationFrame(function () {
+        resizeCanvas();
+        dealPictWord();
+    });
+}
+
+async function loadPictPacks() {
+    const err = $('pict-setup-error');
+    try {
+        const catalog = await loadCatalog();
+        pictPacks = getPictionaryPacks(catalog);
+        if (!pictSelectedId && pictPacks[0]) pictSelectedId = pictPacks[0].id;
+        renderPictPacks();
+        updatePictStartEnabled();
+    } catch (e) {
+        if (err) {
+            err.hidden = false;
+            err.textContent = e.message || 'Could not load word packs.';
+        }
+    }
 }
 
 function isFullscreen() {
@@ -422,6 +690,41 @@ window.addEventListener('DOMContentLoaded', function () {
     bindCanvas();
 
     $('start-free-draw').addEventListener('click', openDraw);
+    if ($('start-pictionary')) {
+        $('start-pictionary').addEventListener('click', showPictSetup);
+    }
+    if ($('pict-back-drawing')) {
+        $('pict-back-drawing').addEventListener('click', function (e) {
+            e.preventDefault();
+            showPicker();
+        });
+    }
+    if ($('pict-timer-on')) {
+        $('pict-timer-on').addEventListener('change', function () {
+            const fields = $('pict-timer-fields');
+            if (fields) fields.hidden = !$('pict-timer-on').checked;
+        });
+    }
+    if ($('pict-start-btn')) {
+        $('pict-start-btn').addEventListener('click', function () {
+            startPictionary();
+        });
+    }
+    if ($('pict-hide')) {
+        $('pict-hide').addEventListener('click', togglePictWordHidden);
+    }
+    if ($('pict-next')) {
+        $('pict-next').addEventListener('click', nextPictWord);
+    }
+    if ($('pict-timeup-keep')) {
+        $('pict-timeup-keep').addEventListener('click', function () {
+            hideModal('pict-timeup-modal');
+        });
+    }
+    if ($('pict-timeup-next')) {
+        $('pict-timeup-next').addEventListener('click', nextPictWord);
+    }
+    loadPictPacks();
     $('draw-back').addEventListener('click', requestLeave);
     $('draw-pen').addEventListener('click', function () {
         closePops();
@@ -479,6 +782,10 @@ window.addEventListener('DOMContentLoaded', function () {
         }
         if (!$('draw-leave-modal').classList.contains('hidden')) {
             hideModal('draw-leave-modal');
+            return;
+        }
+        if ($('pict-timeup-modal') && !$('pict-timeup-modal').classList.contains('hidden')) {
+            hideModal('pict-timeup-modal');
             return;
         }
         if (isDrawOpen() && !isFullscreen()) requestLeave();

@@ -1311,7 +1311,8 @@ body.jp-playing {
 #end-round-confirm-modal > div,
 #end-round-modal > div,
 #draw-clear-modal > div,
-#draw-leave-modal > div {
+#draw-leave-modal > div,
+#pict-timeup-modal > div {
     background-color: var(--navy-panel);
     border: 1px solid var(--gold-line);
     color: var(--ivory);
@@ -1504,4 +1505,100 @@ body.draw-playing {
 }
 .draw-stage canvas.is-eraser {
     cursor: cell;
+}
+.draw-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.pict-bar {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    padding: 0.4rem 0.55rem;
+    background: var(--navy-panel);
+    border: 1px solid var(--gold-line);
+    border-radius: 0.75rem;
+    color: var(--ivory);
+}
+.pict-bar[hidden] {
+    display: none !important;
+}
+.pict-word-wrap {
+    flex: 1;
+    min-width: 8rem;
+}
+.pict-word {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: var(--ivory);
+}
+.pict-word.is-hidden {
+    color: var(--muted-on-navy);
+    letter-spacing: 0.04em;
+}
+.pict-progress {
+    margin: 0.1rem 0 0;
+    font-size: 0.72rem;
+    color: var(--muted-on-navy);
+}
+.pict-timer {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--gold-soft);
+    min-width: 3.2rem;
+    text-align: center;
+}
+.pict-timer[hidden] {
+    display: none !important;
+}
+.pict-timer.is-low {
+    color: #f87171;
+}
+.pict-bar-btn {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--gold-line);
+    border-radius: 0.5rem;
+    background: var(--navy-raised);
+    color: var(--ivory);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.pict-bar-btn:hover {
+    background: var(--navy-hover);
+}
+.pict-timer-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ivory);
+    font-weight: 600;
+    cursor: pointer;
+}
+.pict-timer-toggle input {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+.pict-timer-fields {
+    margin-top: 0.85rem;
+}
+.pict-timer-fields[hidden] {
+    display: none !important;
+}
+.cover-tile.is-selected .cover-tile-image {
+    outline: 3px solid #c4a574;
+    outline-offset: 2px;
 }

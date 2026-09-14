@@ -34,6 +34,17 @@ function getGameKind(mode, gameId) {
     }) || null;
 }
 
+function getPictionaryPacks(catalog) {
+    const rows = flattenCatalogModes((catalog && catalog.modes) || []);
+    for (let i = 0; i < rows.length; i++) {
+        const game = getGameKind(rows[i].mode, 'drawing');
+        if (game && game.pictionaryPacks && game.pictionaryPacks.length) {
+            return game.pictionaryPacks;
+        }
+    }
+    return [];
+}
+
 function getOfficialPackEntry(catalog, modeId, packId) {
     const mode = getCatalogMode(catalog, modeId);
     if (!mode) return null;

@@ -1,5 +1,5 @@
 {
-  "appVersion": "4.7.1",
+  "appVersion": "4.8.0",
   "modes": [
     {
       "id": "bible",
@@ -27,7 +27,17 @@
           "description": "Free draw and Pictionary",
           "image": "assets/images/games/drawing.jpg",
           "playPage": "drawing.html",
-          "skipPacks": true
+          "skipPacks": true,
+          "pictionaryPacks": [
+            {
+              "id": "coptic-family",
+              "title": "Coptic & Family",
+              "author": "Step by Step",
+              "path": "data/pictionary/coptic-family/pack.json",
+              "image": "assets/images/games/drawing.jpg",
+              "wordCount": 30
+            }
+          ]
         }
       ],
       "packs": [
