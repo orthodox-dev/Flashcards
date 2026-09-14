@@ -198,8 +198,6 @@ function renderSectionCards() {
             card.classList.add('jp-section-disabled');
         }
 
-        const body = document.createElement('div');
-        body.className = 'section-card-body';
         const nameEl = document.createElement('div');
         nameEl.className = 'section-card-name';
         nameEl.textContent = section;
@@ -208,16 +206,19 @@ function renderSectionCards() {
         countEl.textContent = playable
             ? (count + (count === 1 ? ' card' : ' cards'))
             : (count + ' cards · need ' + MIN_CARDS);
-        body.appendChild(nameEl);
-        body.appendChild(countEl);
 
         const checkEl = document.createElement('span');
         checkEl.className = 'section-card-check';
         checkEl.setAttribute('aria-hidden', 'true');
         checkEl.textContent = '\u2713';
 
-        card.appendChild(body);
-        card.appendChild(checkEl);
+        const meta = document.createElement('div');
+        meta.className = 'section-card-meta';
+        meta.appendChild(countEl);
+        meta.appendChild(checkEl);
+
+        card.appendChild(nameEl);
+        card.appendChild(meta);
         if (playable) {
             card.addEventListener('click', function () { toggleSectionCard(card); });
         }
@@ -640,7 +641,7 @@ function sendJeopState(extra) {
 function sendJeopScores() {
     if (guestMode || !roomSession || roomSession.role !== 'host') return;
     const teams = teamNames.map(function (name, i) {
-        return { name: name, score: scores[i] || 0 };
+        return { name: name, score: Number.isFinite(scores[i]) ? scores[i] : 0 };
     });
     if (!teams.length) return;
     roomSession.send({ type: 'scores', teams: teams });

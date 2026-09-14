@@ -768,9 +768,6 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 card.dataset.section = section;
                 card.setAttribute('aria-pressed', 'false');
 
-                const body = document.createElement('div');
-                body.className = 'section-card-body';
-
                 const nameEl = document.createElement('div');
                 nameEl.className = 'section-card-name';
                 nameEl.textContent = section;
@@ -784,10 +781,13 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 checkEl.setAttribute('aria-hidden', 'true');
                 checkEl.textContent = '\u2713';
 
-                body.appendChild(nameEl);
-                body.appendChild(countEl);
-                card.appendChild(body);
-                card.appendChild(checkEl);
+                const meta = document.createElement('div');
+                meta.className = 'section-card-meta';
+                meta.appendChild(countEl);
+                meta.appendChild(checkEl);
+
+                card.appendChild(nameEl);
+                card.appendChild(meta);
                 card.onclick = () => toggleSectionCard(card);
                 container.appendChild(card);
             });
@@ -1067,7 +1067,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         function sendFlashScores() {
             if (guestMode || !roomSession || roomSession.role !== 'host' || !isTeamMode()) return;
             const teams = teamNames.map(function (name, i) {
-                return { name: name, score: scores[i + 1] || 0 };
+                return { name: name, score: Number.isFinite(scores[i + 1]) ? scores[i + 1] : 0 };
             });
             if (!teams.length) return;
             roomSession.send({ type: 'scores', teams: teams });
@@ -1686,7 +1686,6 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 return;
             }
             scores[team] += change;
-            if (scores[team] < 0) scores[team] = 0;
             document.getElementById(`score-${team}`).innerText = scores[team];
 
             // Play sound

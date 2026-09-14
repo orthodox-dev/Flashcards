@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.13.0
+**Version:** 4.13.1
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.13.1** — Jeopardy (and Flashcards game) minus from 0 can go negative. Category picker names use the full button width and wrap; the card count sits on a second row with the check so long titles do not overflow on phones.
 - **4.13.0** — Flashcards game mode and Jeopardy can host a join room like Pictionary: others join with a 4-letter code, QR, or copied/shared link. Guests see the question and scores; the answer appears when the host flips the card or reveals the Jeopardy clue. Study mode stays this-device-only. Pictionary is unchanged.
 - **4.12.1** — Pictionary host refresh keeps the room: host token stays in sessionStorage on that device, the Worker waits 3 minutes to reconnect, and guests see “Host reconnecting…”. Ending from setup still closes the room.
 - **4.12.0** — Pictionary host ready screen: when others can join, the word and timer wait until the host taps Start round. Guests see a waiting screen, never the word.
