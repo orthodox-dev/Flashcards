@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Drawing · Step by Step</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.8.0">
+    <link rel="stylesheet" href="css/app.css?v=4.9.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div id="picker-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -17,10 +17,13 @@
         <nav class="app-nav flex flex-wrap justify-center mb-8" aria-label="Main">
             <a href="mode.html?mode=bible">← Games</a>
             <a href="index.html">Home</a>
+            <a href="join.html">Join</a>
             <a href="library.html">My Library</a>
             <a href="import.html">Import</a>
             <a href="submit.html">Submit a pack</a>
         </nav>
+
+        <div id="draw-picker-error" class="hub-error mb-4" hidden></div>
 
         <div class="cover-section">
             <h2>Choose a game</h2>
@@ -46,12 +49,13 @@
     <div id="pict-setup-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl" hidden>
         <div class="text-center mb-6">
             <h1 class="text-3xl sm:text-4xl font-bold">Pictionary</h1>
-            <p class="hub-lede text-base sm:text-lg mt-2">Draw a word. Everyone watching this screen can see it.</p>
+            <p class="hub-lede text-base sm:text-lg mt-2">Draw a word. Guests on other devices never see it.</p>
         </div>
 
         <nav class="app-nav flex flex-wrap justify-center mb-6" aria-label="Main">
             <a href="drawing.html" id="pict-back-drawing">← Drawing</a>
             <a href="index.html">Home</a>
+            <a href="join.html">Join</a>
         </nav>
 
         <div id="pict-setup-error" class="hub-error mb-4" hidden></div>
@@ -71,7 +75,18 @@
                 <input type="number" id="pict-timer-minutes" min="1" max="30" value="2" inputmode="numeric"
                        class="w-full p-3 text-base border border-slate-600 rounded-xl bg-slate-800 text-white">
             </div>
-            <p class="text-sm text-slate-400 mt-3">No teams yet. Hide the word on the board if guessers can see this screen. Playing on other devices comes later.</p>
+            <fieldset class="pict-audience">
+                <legend>Who can watch</legend>
+                <label class="pict-timer-toggle">
+                    <input type="radio" name="pict-audience" id="pict-this-device" value="local" checked>
+                    <span>This device only</span>
+                </label>
+                <label class="pict-timer-toggle">
+                    <input type="radio" name="pict-audience" id="pict-with-others" value="join">
+                    <span>Others can join with a code</span>
+                </label>
+            </fieldset>
+            <p class="text-sm text-slate-400 mt-3">No teams yet. If guessers can see this screen, hide the word. On their own phones they never see the word — they open Join and type the code.</p>
             <button type="button" id="pict-start-btn" disabled
                     class="start-study-btn w-full mt-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation">
                 Start
@@ -114,6 +129,7 @@
                     <p id="pict-progress" class="pict-progress"></p>
                 </div>
                 <p id="pict-timer" class="pict-timer" hidden></p>
+                <p id="pict-room" class="pict-room" hidden></p>
                 <button type="button" id="pict-hide" class="pict-bar-btn">Hide word</button>
                 <button type="button" id="pict-next" class="pict-bar-btn">Next word</button>
             </div>
@@ -182,7 +198,8 @@
         </div>
     </div>
 
-    <script src="js/catalog.js?v=4.8.0"></script>
-    <script src="js/drawing.js?v=4.8.0"></script>
+    <script src="js/catalog.js?v=4.9.0"></script>
+    <script src="js/session.js?v=4.9.0"></script>
+    <script src="js/drawing.js?v=4.9.0"></script>
 </body>
 </html>

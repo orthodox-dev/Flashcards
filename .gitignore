@@ -17,6 +17,17 @@ $RECYCLE.BIN/
 .env.*
 !.env.example
 
+# Cloudflare / Wrangler (login tokens, account cache, local DO state)
+.wrangler/
+**/.wrangler/
+.dev.vars
+.dev.vars.*
+.mf/
+.mf/**
+wrangler.toml.bak
+*.pem
+*.p12
+
 # Dependencies (if added later)
 node_modules/
 

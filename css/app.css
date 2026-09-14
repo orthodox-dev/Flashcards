@@ -1598,6 +1598,41 @@ body.draw-playing {
 .pict-timer-fields[hidden] {
     display: none !important;
 }
+.pict-audience {
+    border: 0;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+.pict-audience legend {
+    color: var(--ivory);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+}
+.pict-audience .pict-timer-toggle {
+    margin-bottom: 0.4rem;
+}
+.pict-room {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    font-size: 0.95rem;
+    color: var(--gold-soft);
+    text-transform: uppercase;
+}
+.pict-room[hidden] {
+    display: none !important;
+}
+.draw-page.is-guest .draw-rail .draw-tool:not(#draw-back):not(#draw-fs) {
+    display: none;
+}
+.draw-page.is-guest #pict-hide,
+.draw-page.is-guest #pict-next {
+    display: none;
+}
+.draw-page.is-guest canvas {
+    cursor: default;
+}
 .cover-tile.is-selected .cover-tile-image {
     outline: 3px solid #c4a574;
     outline-offset: 2px;

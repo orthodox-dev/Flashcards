@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.8.0
+**Version:** 4.9.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.9.0** — Pictionary join-by-code: host can let others watch from their own phones. Guests open Join, type a 4-letter code, and see the canvas and timer only — never the word. Live rooms run on a Cloudflare Worker (no account ids, emails, or tokens in the repo). Solo “this device only” is unchanged. No teams yet.
 - **4.8.0** — Pictionary: Coptic & Family word pack (30 prompts, separate from Bible cards), optional typed timer, same-screen play on the Free Draw canvas. Hide the word if guessers can see the device. No teams or extra-device viewers yet.
 - **4.7.1** — Drawing thickness, eraser size, and color popovers sit beside the button that opened them and close after a choice (they were clipped inside the tool rail, so Firefox showed nothing).
 - **4.7.0** — Drawing is playable: Games opens a Free Draw canvas (pen, thickness, color palette, eraser, clear, fullscreen) with a Pictionary tile still coming soon. Pack files unchanged.
@@ -50,7 +51,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 - **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
 - **Games** then picks an engine: Flashcards, Jeopardy, or Drawing
-- **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack and an optional timer on the same canvas
+- **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack and an optional timer on the same canvas. Guests can join with a 4-letter code and never see the word.
 - **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
@@ -74,7 +75,7 @@ python -m http.server 8080
 
 Then open [http://localhost:8080](http://localhost:8080).
 
-Progress is stored only on this device (localStorage + IndexedDB). Nothing is sent to a server unless you download a pack and email it or open a GitHub issue.
+Progress is stored only on this device (localStorage + IndexedDB). Pack files are not uploaded automatically. Optional Pictionary join rooms send drawing strokes (not the secret word) through a public Cloudflare Worker. Wrangler credentials never go in git.
 
 ## How to use
 

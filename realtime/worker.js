@@ -1,0 +1,353 @@
+import { DurableObject } from "cloudflare:workers";
+
+const CODE_ALPHABET = "ABCDEGHJKLMNPQRTUVWXYZ";
+const CODE_LEN = 4;
+const ROOM_TTL_MS = 4 * 60 * 60 * 1000;
+const MAX_STROKES = 10000;
+const CORS = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "content-type",
+    "access-control-allow-methods": "GET, POST, OPTIONS"
+};
+
+const GUEST_SAFE = {
+    stroke: ["type", "phase", "x", "y", "color", "width", "tool"],
+    clear: ["type"],
+    pict: ["type", "shown", "total", "timerOn", "remainingMs", "timeUp"],
+    snapshot: ["type", "strokes"],
+    ended: ["type"],
+    guests: ["type", "n"],
+    "need-snapshot": ["type"]
+};
+
+function json(data, status) {
+    return new Response(JSON.stringify(data), {
+        status: status || 200,
+        headers: Object.assign({ "content-type": "application/json; charset=utf-8" }, CORS)
+    });
+}
+
+function preflight(request) {
+    if (request.method === "OPTIONS") {
+        return new Response(null, { headers: CORS });
+    }
+    return null;
+}
+
+function randomCode() {
+    const bytes = new Uint8Array(CODE_LEN);
+    crypto.getRandomValues(bytes);
+    let out = "";
+    for (let i = 0; i < CODE_LEN; i++) {
+        out += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+    }
+    return out;
+}
+
+function randomToken() {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    let out = "";
+    for (let i = 0; i < bytes.length; i++) {
+        out += bytes[i].toString(16).padStart(2, "0");
+    }
+    return out;
+}
+
+function isCode(value) {
+    return typeof value === "string" && value.length === CODE_LEN &&
+        [...value].every(function (ch) { return CODE_ALPHABET.indexOf(ch) !== -1; });
+}
+
+function forGuest(msg) {
+    if (!msg || typeof msg !== "object" || Array.isArray(msg)) return null;
+    const allow = GUEST_SAFE[msg.type];
+    if (!allow) return null;
+    const out = {};
+    for (let i = 0; i < allow.length; i++) {
+        const key = allow[i];
+        if (Object.prototype.hasOwnProperty.call(msg, key)) out[key] = msg[key];
+    }
+    if (out.type === "snapshot") {
+        const strokes = Array.isArray(out.strokes) ? out.strokes : [];
+        out.strokes = strokes.map(forGuest).filter(Boolean);
+    }
+    return out;
+}
+
+function sanitizeStroke(msg) {
+    const ev = forGuest(msg);
+    if (!ev || ev.type !== "stroke") return null;
+    if (ev.phase !== "start" && ev.phase !== "move" && ev.phase !== "end") return null;
+    if (typeof ev.x !== "number" || typeof ev.y !== "number") return null;
+    ev.x = Math.max(0, Math.min(1, ev.x));
+    ev.y = Math.max(0, Math.min(1, ev.y));
+    if (ev.tool !== "eraser") ev.tool = "pen";
+    if (typeof ev.width !== "number" || ev.width < 1 || ev.width > 48) ev.width = 6;
+    if (typeof ev.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(ev.color)) ev.color = "#111827";
+    return ev;
+}
+
+export default {
+    async fetch(request, env) {
+        const pre = preflight(request);
+        if (pre) return pre;
+
+        const url = new URL(request.url);
+        if (request.method === "GET" && url.pathname === "/health") {
+            return json({ ok: true });
+        }
+
+        if (request.method === "POST" && url.pathname === "/room") {
+            for (let i = 0; i < 8; i++) {
+                const code = randomCode();
+                const token = randomToken();
+                const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+                const res = await stub.fetch(new Request("https://room/init", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ code, hostToken: token })
+                }));
+                if (res.ok) return json({ code, hostToken: token });
+            }
+            return json({ error: "Could not create a room." }, 503);
+        }
+
+        const wsMatch = url.pathname.match(/^\/room\/([A-Z]{4})\/ws$/);
+        if (wsMatch) {
+            const code = wsMatch[1];
+            if (!isCode(code)) return json({ error: "Unknown room." }, 404);
+            const upgrade = request.headers.get("Upgrade") || "";
+            if (upgrade.toLowerCase() !== "websocket") {
+                return new Response("Expected WebSocket", { status: 426, headers: CORS });
+            }
+            const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+            return stub.fetch(request);
+        }
+
+        return json({ error: "Not found." }, 404);
+    }
+};
+
+export class Room extends DurableObject {
+    constructor(ctx, env) {
+        super(ctx, env);
+        this._ready = false;
+        this.meta = null;
+        this.strokes = [];
+        this.pict = null;
+        this.dirtyStrokes = false;
+    }
+
+    async ready() {
+        if (this._ready) return;
+        this.meta = (await this.ctx.storage.get("meta")) || null;
+        this.strokes = (await this.ctx.storage.get("strokes")) || [];
+        this.pict = (await this.ctx.storage.get("pict")) || null;
+        this._ready = true;
+    }
+
+    async alarm() {
+        await this.wipe("expired");
+    }
+
+    async wipe() {
+        for (const ws of this.ctx.getWebSockets()) {
+            try {
+                ws.send(JSON.stringify({ type: "ended" }));
+            } catch (e) { /* ignore */ }
+            try { ws.close(1000, "ended"); } catch (e) { /* ignore */ }
+        }
+        this.meta = null;
+        this.strokes = [];
+        this.pict = null;
+        await this.ctx.storage.deleteAll();
+    }
+
+    guestCount() {
+        let n = 0;
+        for (const ws of this.ctx.getWebSockets()) {
+            const meta = ws.deserializeAttachment() || {};
+            if (meta.role === "guest") n += 1;
+        }
+        return n;
+    }
+
+    send(ws, payload) {
+        try {
+            ws.send(JSON.stringify(payload));
+        } catch (e) { /* ignore */ }
+    }
+
+    broadcast(payload, roles) {
+        const body = JSON.stringify(payload);
+        for (const ws of this.ctx.getWebSockets()) {
+            const meta = ws.deserializeAttachment() || {};
+            if (roles && roles.indexOf(meta.role) === -1) continue;
+            try { ws.send(body); } catch (e) { /* ignore */ }
+        }
+    }
+
+    sendGuests() {
+        this.broadcast({ type: "guests", n: this.guestCount() }, ["host", "guest"]);
+    }
+
+    async persistStrokes() {
+        if (!this.dirtyStrokes) return;
+        this.dirtyStrokes = false;
+        await this.ctx.storage.put("strokes", this.strokes);
+    }
+
+    async fetch(request) {
+        await this.ready();
+        const url = new URL(request.url);
+
+        if (url.pathname === "/init" && request.method === "POST") {
+            if (this.meta && this.meta.hostToken) {
+                return new Response("exists", { status: 409 });
+            }
+            let body;
+            try {
+                body = await request.json();
+            } catch (e) {
+                return new Response("bad", { status: 400 });
+            }
+            if (!isCode(body.code) || typeof body.hostToken !== "string" || body.hostToken.length < 16) {
+                return new Response("bad", { status: 400 });
+            }
+            this.meta = { code: body.code, hostToken: body.hostToken, created: Date.now() };
+            this.strokes = [];
+            this.pict = null;
+            await this.ctx.storage.put("meta", this.meta);
+            await this.ctx.storage.put("strokes", this.strokes);
+            await this.ctx.storage.delete("pict");
+            await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
+            return new Response("ok");
+        }
+
+        if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") {
+            return new Response("Expected WebSocket", { status: 426 });
+        }
+        if (!this.meta || !this.meta.hostToken) {
+            return new Response("Unknown room", { status: 404 });
+        }
+
+        const role = (url.searchParams.get("role") || "").toLowerCase() === "host" ? "host" : "guest";
+        const pair = new WebSocketPair();
+        const client = pair[0];
+        const server = pair[1];
+        this.ctx.acceptWebSocket(server);
+        server.serializeAttachment({ role: role, authed: role !== "host" });
+        if (role === "guest") {
+            this.sendGuests();
+            if (this.pict) this.send(server, this.pict);
+            if (this.strokes.length) this.send(server, { type: "snapshot", strokes: this.strokes });
+            else this.broadcast({ type: "need-snapshot" }, ["host"]);
+        }
+        return new Response(null, { status: 101, webSocket: client });
+    }
+
+    async webSocketMessage(ws, raw) {
+        await this.ready();
+        if (!this.meta) {
+            this.send(ws, { type: "ended" });
+            ws.close(1000, "ended");
+            return;
+        }
+
+        let msg;
+        try {
+            msg = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw));
+        } catch (e) {
+            return;
+        }
+        if (!msg || typeof msg !== "object") return;
+
+        const attach = ws.deserializeAttachment() || {};
+        if (attach.role === "host" && !attach.authed) {
+            if (msg.type === "host-auth" && typeof msg.token === "string" && msg.token === this.meta.hostToken) {
+                for (const other of this.ctx.getWebSockets()) {
+                    if (other === ws) continue;
+                    const meta = other.deserializeAttachment() || {};
+                    if (meta.role === "host") {
+                        try {
+                            other.serializeAttachment({ role: "host", authed: true, replaced: true });
+                            other.close(1000, "replaced");
+                        } catch (e) { /* ignore */ }
+                    }
+                }
+                ws.serializeAttachment({ role: "host", authed: true });
+                this.send(ws, { type: "guests", n: this.guestCount() });
+                return;
+            }
+            ws.close(1008, "auth");
+            return;
+        }
+
+        if (attach.role !== "host" || !attach.authed) return;
+        if (msg.type === "host-auth") return;
+
+        if (msg.type === "stroke") {
+            const ev = sanitizeStroke(msg);
+            if (!ev) return;
+            this.strokes.push(ev);
+            if (this.strokes.length > MAX_STROKES) this.strokes = this.strokes.slice(-8000);
+            this.dirtyStrokes = true;
+            this.broadcast(ev, ["guest"]);
+            if (this.strokes.length % 20 === 0) await this.persistStrokes();
+            return;
+        }
+
+        if (msg.type === "clear") {
+            this.strokes = [];
+            this.dirtyStrokes = true;
+            await this.persistStrokes();
+            this.broadcast({ type: "clear" }, ["guest"]);
+            return;
+        }
+
+        if (msg.type === "pict") {
+            const pict = forGuest(msg);
+            if (!pict) return;
+            this.pict = pict;
+            await this.ctx.storage.put("pict", pict);
+            this.broadcast(pict, ["guest"]);
+            return;
+        }
+
+        if (msg.type === "snapshot") {
+            const snap = forGuest(msg);
+            if (!snap) return;
+            this.strokes = snap.strokes || [];
+            this.dirtyStrokes = true;
+            await this.persistStrokes();
+            this.broadcast(snap, ["guest"]);
+            return;
+        }
+
+        if (msg.type === "ended") {
+            await this.wipe();
+        }
+    }
+
+    async webSocketClose(ws) {
+        await this.ready();
+        const attach = ws.deserializeAttachment() || {};
+        if (attach.role === "host" && attach.authed && !attach.replaced) {
+            let otherHost = false;
+            for (const other of this.ctx.getWebSockets()) {
+                if (other === ws) continue;
+                const meta = other.deserializeAttachment() || {};
+                if (meta.role === "host" && meta.authed && !meta.replaced) otherHost = true;
+            }
+            if (!otherHost) await this.wipe();
+            return;
+        }
+        this.sendGuests();
+        await this.persistStrokes();
+    }
+
+    async webSocketError(ws) {
+        await this.webSocketClose(ws);
+    }
+}
