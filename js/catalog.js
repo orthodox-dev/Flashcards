@@ -1,5 +1,22 @@
+function catalogUrl() {
+    let v = '';
+    try {
+        const scripts = document.getElementsByTagName('script');
+        for (let i = 0; i < scripts.length; i++) {
+            const src = scripts[i].getAttribute('src') || '';
+            const marker = 'catalog.js?v=';
+            const at = src.indexOf(marker);
+            if (at !== -1) {
+                v = src.slice(at + marker.length).split('&')[0];
+                break;
+            }
+        }
+    } catch (e) { /* ignore */ }
+    return v ? ('data/catalog.json?v=' + encodeURIComponent(v)) : 'data/catalog.json';
+}
+
 async function loadCatalog() {
-    const res = await fetch('data/catalog.json');
+    const res = await fetch(catalogUrl(), { cache: 'no-cache' });
     if (!res.ok) {
         throw new Error('Could not load the pack catalog.');
     }

@@ -14,6 +14,12 @@ const COLORS = [
     '#ec4899',
     '#1e3a5f'
 ];
+const TEAM_COLORS = [
+    { panelBg: '#2A2410', border: '#C9A227', accent: '#E8C547', text: '#FFF8E7', score: '#E8C547' },
+    { panelBg: '#2A1018', border: '#9B2335', accent: '#D64555', text: '#FFE8EC', score: '#F07178' },
+    { panelBg: '#0F1E32', border: '#2B5F8A', accent: '#5B9BD5', text: '#E8F2FC', score: '#7EB8E8' },
+    { panelBg: '#3D3A36', border: '#FFFBF5', accent: '#FFFFFF', text: '#FFFFFF', score: '#FFFFFF' }
+];
 const FS_ENTER = '<path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm0-4h2V7h3V5H5v5h2zm10 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>';
 const FS_EXIT = '<path fill="currentColor" d="M9 15H7v4H5v-6h6v2H9v0zm6-6h2V5h2v6h-6V9h2zm-8 0H5V5h6v2H7v2zm10 10h-4v-2h2v-2h2v4z"/>';
 
@@ -49,6 +55,11 @@ let guestCount = 0;
 let strokeLog = [];
 let applyingRemote = false;
 let lastPictSend = 0;
+let pictTeamsOn = false;
+let pictTeamNames = [];
+let pictScores = [];
+let hostCanvasW = 0;
+let hostCanvasH = 0;
 
 function $(id) {
     return document.getElementById(id);
@@ -192,14 +203,48 @@ function applyDrawStyle() {
     }
 }
 
+function canvasCssSize() {
+    if (canvas) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width >= 1 && rect.height >= 1) {
+            return { w: rect.width, h: rect.height };
+        }
+    }
+    if (stage) {
+        return { w: Math.max(1, stage.clientWidth), h: Math.max(1, stage.clientHeight) };
+    }
+    return { w: 1, h: 1 };
+}
+
+function fittedCanvasSize() {
+    const availW = Math.max(1, stage ? stage.clientWidth : 1);
+    const availH = Math.max(1, stage ? stage.clientHeight : 1);
+    if (!guestMode || !(hostCanvasW > 0 && hostCanvasH > 0)) {
+        return { cssW: availW, cssH: availH };
+    }
+    const aspect = hostCanvasW / hostCanvasH;
+    let cssW;
+    let cssH;
+    if (availW / availH > aspect) {
+        cssH = availH;
+        cssW = availH * aspect;
+    } else {
+        cssW = availW;
+        cssH = availW / aspect;
+    }
+    return { cssW: Math.max(1, Math.round(cssW)), cssH: Math.max(1, Math.round(cssH)) };
+}
+
 function resizeCanvas() {
     if (!canvas || !stage || !ctx) return;
     const dpr = window.devicePixelRatio || 1;
-    const cssW = Math.max(1, stage.clientWidth);
-    const cssH = Math.max(1, stage.clientHeight);
+    const fit = fittedCanvasSize();
+    const cssW = fit.cssW;
+    const cssH = fit.cssH;
     const nextW = Math.max(1, Math.round(cssW * dpr));
     const nextH = Math.max(1, Math.round(cssH * dpr));
-    if (canvas.width === nextW && canvas.height === nextH) {
+    if (canvas.width === nextW && canvas.height === nextH &&
+        canvas.style.width === cssW + 'px' && canvas.style.height === cssH + 'px') {
         applyDrawStyle();
         return;
     }
@@ -222,6 +267,7 @@ function resizeCanvas() {
         ctx.restore();
     }
     applyDrawStyle();
+    if (!guestMode && roomSession && roomSession.role === 'host') sendCanvas();
 }
 
 function pointFromEvent(e) {
@@ -257,8 +303,9 @@ function broadcast(event) {
 
 function hostStroke(phase, x, y) {
     if (guestMode || !roomSession || roomSession.role !== "host" || !stage) return;
-    const w = stage.clientWidth || 1;
-    const h = stage.clientHeight || 1;
+    const size = canvasCssSize();
+    const w = size.w || 1;
+    const h = size.h || 1;
     const ev = {
         type: "stroke",
         phase: phase,
@@ -286,24 +333,214 @@ function sendPictPublicState(extra) {
     });
 }
 
+function sendCanvas() {
+    if (guestMode || !stage) return;
+    const w = Math.max(1, Math.round(stage.clientWidth));
+    const h = Math.max(1, Math.round(stage.clientHeight));
+    broadcast({ type: "canvas", w: w, h: h });
+}
+
 function sendSnapshot() {
-    broadcast({ type: "snapshot", strokes: strokeLog.slice() });
+    sendCanvas();
+    const w = Math.max(1, Math.round((stage && stage.clientWidth) || 1));
+    const h = Math.max(1, Math.round((stage && stage.clientHeight) || 1));
+    broadcast({ type: "snapshot", strokes: strokeLog.slice(), w: w, h: h });
     sendPictPublicState();
+    sendScores();
+}
+
+function applyHostCanvas(w, h) {
+    w = Number(w);
+    h = Number(h);
+    if (!(w >= 1 && h >= 1)) return;
+    hostCanvasW = w;
+    hostCanvasH = h;
+    if (stage) stage.classList.add('is-letterboxed');
+    resizeCanvas();
+}
+
+function publicTeams() {
+    if (!pictTeamsOn) return null;
+    return pictTeamNames.map(function (name, i) {
+        return { name: name, score: pictScores[i] || 0 };
+    });
+}
+
+function sendScores() {
+    const teams = publicTeams();
+    if (!teams) return;
+    broadcast({ type: "scores", teams: teams });
+}
+
+function teamColor(index) {
+    return TEAM_COLORS[index % TEAM_COLORS.length];
+}
+
+function updatePictTeamInputs() {
+    const previous = [];
+    for (let i = 0; i < 4; i++) {
+        const input = $('pict-team-name-' + (i + 1));
+        previous[i] = input ? input.value : '';
+    }
+    const n = parseInt($('pict-num-teams') && $('pict-num-teams').value, 10) || 2;
+    const container = $('pict-team-names');
+    if (!container) return;
+    container.innerHTML = '';
+    const defaults = ['Team A', 'Team B', 'Team C', 'Team D'];
+    for (let i = 0; i < n; i++) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'pict-team-name-' + (i + 1);
+        input.value = previous[i] || defaults[i];
+        input.placeholder = defaults[i];
+        input.maxLength = 24;
+        input.className = 'w-full p-3 border border-slate-600 rounded-xl bg-slate-800 text-white';
+        container.appendChild(input);
+    }
+}
+
+function readPictTeamsFromSetup() {
+    pictTeamsOn = !!($('pict-teams-on') && $('pict-teams-on').checked);
+    pictTeamNames = [];
+    pictScores = [];
+    if (!pictTeamsOn) return;
+    const n = Math.min(4, Math.max(2, parseInt($('pict-num-teams') && $('pict-num-teams').value, 10) || 2));
+    const defaults = ['Team A', 'Team B', 'Team C', 'Team D'];
+    for (let i = 0; i < n; i++) {
+        const input = $('pict-team-name-' + (i + 1));
+        const name = ((input && input.value) || defaults[i]).trim().slice(0, 24) || defaults[i];
+        pictTeamNames.push(name);
+        pictScores.push(0);
+    }
+}
+
+function renderPictScores() {
+    const wrap = $('pict-scores');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    if (!pictTeamsOn || !pictTeamNames.length) {
+        wrap.hidden = true;
+        return;
+    }
+    wrap.hidden = false;
+    pictTeamNames.forEach(function (name, index) {
+        const c = teamColor(index);
+        const chip = document.createElement('div');
+        chip.className = 'pict-score-chip';
+        chip.style.backgroundColor = c.panelBg;
+        chip.style.borderColor = c.border;
+        chip.style.color = c.text;
+        const label = document.createElement('span');
+        label.className = 'pict-score-name';
+        label.style.color = c.accent;
+        label.textContent = name;
+        const value = document.createElement('span');
+        value.className = 'pict-score-value';
+        value.style.color = c.score;
+        value.textContent = String(pictScores[index] || 0);
+        chip.appendChild(label);
+        chip.appendChild(value);
+        if (!guestMode) {
+            const minus = document.createElement('button');
+            minus.type = 'button';
+            minus.className = 'pict-score-btn';
+            minus.setAttribute('aria-label', 'Minus one for ' + name);
+            minus.textContent = '−';
+            minus.addEventListener('click', function () {
+                adjustPictScore(index, -1);
+            });
+            const plus = document.createElement('button');
+            plus.type = 'button';
+            plus.className = 'pict-score-btn';
+            plus.setAttribute('aria-label', 'Plus one for ' + name);
+            plus.textContent = '+';
+            plus.addEventListener('click', function () {
+                adjustPictScore(index, 1);
+            });
+            chip.appendChild(minus);
+            chip.appendChild(plus);
+        }
+        wrap.appendChild(chip);
+    });
+}
+
+function adjustPictScore(index, delta) {
+    if (guestMode || !pictTeamsOn || index < 0 || index >= pictScores.length) return;
+    pictScores[index] = Math.max(-999, Math.min(999, (pictScores[index] || 0) + delta));
+    renderPictScores();
+    sendScores();
+}
+
+function applyGuestScores(msg) {
+    const teams = Array.isArray(msg.teams) ? msg.teams.slice(0, 4) : [];
+    if (!teams.length) {
+        pictTeamsOn = false;
+        pictTeamNames = [];
+        pictScores = [];
+        renderPictScores();
+        return;
+    }
+    pictTeamsOn = true;
+    pictTeamNames = teams.map(function (t, i) {
+        const name = t && typeof t.name === 'string' ? t.name.trim().slice(0, 24) : '';
+        return name || ('Team ' + (i + 1));
+    });
+    pictScores = teams.map(function (t) {
+        const n = t && typeof t.score === 'number' ? t.score : parseInt(t && t.score, 10);
+        return Math.max(-999, Math.min(999, n || 0));
+    });
+    renderPictScores();
+}
+
+function showPictResults() {
+    const list = $('pict-results-list');
+    if (list) {
+        list.innerHTML = '';
+        const ranked = pictTeamNames.map(function (name, i) {
+            return { name: name, score: pictScores[i] || 0, color: teamColor(i) };
+        }).sort(function (a, b) { return b.score - a.score; });
+        ranked.forEach(function (row) {
+            const el = document.createElement('div');
+            el.className = 'pict-results-row';
+            el.style.borderColor = row.color.border;
+            const n = document.createElement('span');
+            n.textContent = row.name;
+            n.style.color = row.color.accent;
+            const s = document.createElement('span');
+            s.textContent = String(row.score);
+            s.style.color = row.color.score;
+            el.appendChild(n);
+            el.appendChild(s);
+            list.appendChild(el);
+        });
+    }
+    showModal('pict-results-modal');
+}
+
+function confirmPictLeave() {
+    hideModal('draw-leave-modal');
+    if (!guestMode && playKind === 'pictionary' && pictTeamsOn && pictTeamNames.length) {
+        showPictResults();
+        return;
+    }
+    leaveDraw();
 }
 
 function applyRemoteStroke(ev) {
     if (!ctx || !stage) return;
-    const w = stage.clientWidth || 1;
-    const h = stage.clientHeight || 1;
+    const size = canvasCssSize();
+    const w = size.w || 1;
+    const h = size.h || 1;
     const x = (typeof ev.x === "number" ? ev.x : 0) * w;
     const y = (typeof ev.y === "number" ? ev.y : 0) * h;
+    const scale = (guestMode && hostCanvasW > 0) ? (w / hostCanvasW) : 1;
     const prevTool = tool;
     const prevColor = color;
     const prevWidth = lineWidth;
     applyingRemote = true;
     tool = ev.tool === "eraser" ? "eraser" : "pen";
     color = typeof ev.color === "string" ? ev.color : color;
-    lineWidth = typeof ev.width === "number" ? ev.width : lineWidth;
+    lineWidth = (typeof ev.width === "number" ? ev.width : lineWidth) * scale;
     if (ev.phase === "start") {
         lastX = x;
         lastY = y;
@@ -321,7 +558,9 @@ function applyRemoteStroke(ev) {
     applyDrawStyle();
 }
 
-function applySnapshot(strokes) {
+function applySnapshot(msg) {
+    const strokes = Array.isArray(msg) ? msg : (msg && msg.strokes);
+    if (msg && !Array.isArray(msg)) applyHostCanvas(msg.w, msg.h);
     applyingRemote = true;
     clearCanvas();
     applyingRemote = false;
@@ -412,9 +651,14 @@ function openDraw() {
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
+    hideModal('pict-results-modal');
     $('picker-screen').hidden = true;
     if ($('pict-setup-screen')) $('pict-setup-screen').hidden = true;
     if ($('pict-bar')) $('pict-bar').hidden = true;
+    if ($('pict-scores')) $('pict-scores').hidden = true;
+    hostCanvasW = 0;
+    hostCanvasH = 0;
+    if (stage) stage.classList.remove('is-letterboxed');
     $('draw-screen').classList.add('is-open');
     $('draw-screen').classList.remove('is-guest');
     document.body.classList.add('draw-playing');
@@ -438,6 +682,8 @@ function leaveDraw() {
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
+    hideModal('pict-results-modal');
+    if ($('pict-scores')) $('pict-scores').hidden = true;
     if (document.fullscreenElement) {
         document.exitFullscreen().catch(function () {});
     }
@@ -446,6 +692,9 @@ function leaveDraw() {
     dirty = false;
     playKind = 'free';
     if ($('pict-bar')) $('pict-bar').hidden = true;
+    hostCanvasW = 0;
+    hostCanvasH = 0;
+    if (stage) stage.classList.remove('is-letterboxed');
     $('draw-screen').classList.remove('is-open');
     $('draw-screen').classList.remove('is-guest');
     document.body.classList.remove('draw-playing');
@@ -693,6 +942,7 @@ async function startPictionary() {
     }
     pictTimerOn = !!($('pict-timer-on') && $('pict-timer-on').checked);
     pictMinutes = clampMinutes($('pict-timer-minutes') && $('pict-timer-minutes').value);
+    readPictTeamsFromSetup();
     const startBtn = $('pict-start-btn');
     if (startBtn) startBtn.disabled = true;
     try {
@@ -756,9 +1006,11 @@ async function startPictionary() {
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
+    hideModal('pict-results-modal');
     $('picker-screen').hidden = true;
     $('pict-setup-screen').hidden = true;
     $('pict-bar').hidden = false;
+    renderPictScores();
     $('draw-screen').classList.add('is-open');
     $('draw-screen').classList.remove('is-guest');
     document.body.classList.add('draw-playing');
@@ -828,12 +1080,20 @@ function onGuestRoomEvent(msg) {
         applyingRemote = false;
         return;
     }
+    if (msg.type === 'canvas') {
+        applyHostCanvas(msg.w, msg.h);
+        return;
+    }
     if (msg.type === 'snapshot') {
-        applySnapshot(msg.strokes);
+        applySnapshot(msg);
         return;
     }
     if (msg.type === 'pict') {
         applyGuestPict(msg);
+        return;
+    }
+    if (msg.type === 'scores') {
+        applyGuestScores(msg);
         return;
     }
     if (msg.type === 'ended') {
@@ -866,10 +1126,14 @@ function joinAsGuest(code) {
     pictShown = 0;
     pictGuestTotal = 0;
     pictWords = [];
+    pictTeamsOn = false;
+    pictTeamNames = [];
+    pictScores = [];
     closePops();
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
+    hideModal('pict-results-modal');
     if ($('picker-screen')) $('picker-screen').hidden = true;
     if ($('pict-setup-screen')) $('pict-setup-screen').hidden = true;
     if ($('pict-bar')) $('pict-bar').hidden = false;
@@ -1060,6 +1324,17 @@ window.addEventListener('DOMContentLoaded', function () {
             if (fields) fields.hidden = !$('pict-timer-on').checked;
         });
     }
+    if ($('pict-teams-on')) {
+        $('pict-teams-on').addEventListener('change', function () {
+            const fields = $('pict-teams-fields');
+            if (fields) fields.hidden = !$('pict-teams-on').checked;
+            if ($('pict-teams-on').checked) updatePictTeamInputs();
+        });
+    }
+    if ($('pict-num-teams')) {
+        $('pict-num-teams').addEventListener('change', updatePictTeamInputs);
+    }
+    updatePictTeamInputs();
     if ($('pict-start-btn')) {
         $('pict-start-btn').addEventListener('click', function () {
             startPictionary();
@@ -1117,8 +1392,14 @@ window.addEventListener('DOMContentLoaded', function () {
         hideModal('draw-leave-modal');
     });
     $('draw-leave-confirm').addEventListener('click', function () {
-        leaveDraw();
+        confirmPictLeave();
     });
+    if ($('pict-results-done')) {
+        $('pict-results-done').addEventListener('click', function () {
+            hideModal('pict-results-modal');
+            leaveDraw();
+        });
+    }
 
     document.addEventListener('pointerdown', function (e) {
         if (e.target.closest('.draw-pop')) return;
@@ -1137,6 +1418,11 @@ window.addEventListener('DOMContentLoaded', function () {
         }
         if (!$('draw-leave-modal').classList.contains('hidden')) {
             hideModal('draw-leave-modal');
+            return;
+        }
+        if ($('pict-results-modal') && !$('pict-results-modal').classList.contains('hidden')) {
+            hideModal('pict-results-modal');
+            leaveDraw();
             return;
         }
         if ($('pict-timeup-modal') && !$('pict-timeup-modal').classList.contains('hidden')) {

@@ -1,6 +1,6 @@
 # Flashcard App
 
-Static flashcard web app (v4.9.0), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone, play a scored team flashcard game, play a Jeopardy-style board, free-draw, or play Pictionary. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Games opens an engine picker (`mode.games`): Flashcards, Jeopardy, Drawing. Drawing skips Bible packs (`skipPacks`) and opens `drawing.html` (Free Draw and Pictionary). Pictionary uses its own word packs (`pictionaryPacks` on the drawing game), not flashcard `q`/`a` cards. Guests can join Pictionary with a 4-letter code (`join.html`); they never receive the word. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home, Games engines, and pack lists use square cover tiles (image + caption).
+Static flashcard web app (v4.10.2), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone, play a scored team flashcard game, play a Jeopardy-style board, free-draw, or play Pictionary. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Games opens an engine picker (`mode.games`): Flashcards, Jeopardy, Drawing. Drawing skips Bible packs (`skipPacks`) and opens `drawing.html` (Free Draw and Pictionary). Pictionary uses its own word packs (`pictionaryPacks` on the drawing game), not flashcard `q`/`a` cards. Guests can join Pictionary with a 4-letter code (`join.html`); they never receive the word. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home, Games engines, and pack lists use square cover tiles (image + caption).
 
 ## Files
 
@@ -76,7 +76,7 @@ Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `t
 
 **Drawing** (`drawing.html`): landing tiles Free Draw and Pictionary. Free Draw is a full-viewport canvas with a left tool rail: pen, line thickness popover, color swatch popover, eraser (opens size popover), clear (confirm), fullscreen, back. Thickness and color menus are `position: fixed` beside the clicked button and close after a choice. Pointer events cover mouse, finger, and stylus. iOS has no element Fullscreen API; the canvas already fills the viewport.
 
-**Pictionary** (same page): setup picks a word pack and an optional timer (typed minutes). Who can watch: this device only, or others join with a code. No teams yet. Play reuses the Free Draw canvas. A top bar shows the current word (hide/show), progress, timer if on, Next word, and the join code when hosting. Same-screen guessers still see the word unless it is hidden. Guests open `join.html`, type the code, and see only the canvas, progress, and timer — never the word. Time’s up offers Next word or Keep drawing on the host; guests wait. Flashcards / Jeopardy join is not built.
+**Pictionary** (same page): setup picks a word pack and an optional timer (typed minutes). Who can watch: this device only, or others join with a code. Optional 2–4 named teams; the host awards +/− points (Jeopardy-style). Play reuses the Free Draw canvas. A top bar shows the current word (hide/show), progress, timer if on, Next word, join code when hosting, and team scores. Same-screen guessers still see the word unless it is hidden. Guests open `join.html`, type the code, and see the canvas (letterboxed to the host aspect ratio), progress, timer, and scores — never the word. They do not pick a team yet. Time’s up offers Next word or Keep drawing on the host; guests wait. Ending a team round shows ranked scores. Flashcards / Jeopardy join is not built.
 
 **Play** (`play.html?source=official&mode=bible&pack=shenouda-quizzes`)
 
@@ -111,14 +111,14 @@ Personal packs and audio blobs live in IndexedDB (`flashcards-app`). Nothing is 
 
 ## How a pack is loaded
 
-`play.html` reads `source`, `mode`, and `pack` query params. Official packs: `fetch('data/catalog.json')` then `fetch(entry.path)`. Personal: IndexedDB. One-shot: `sessionStorage`.
+`play.html` reads `source`, `mode`, and `pack` query params. Official packs: `fetch('data/catalog.json?v=' + the catalog.js query)` with `cache: 'no-cache'` (so iPhone Safari does not keep a pre-Games catalog), then `fetch(entry.path)`. Personal: IndexedDB. One-shot: `sessionStorage`.
 
 Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.9.0** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`; Coptic is `1.0.1`; Pictionary Coptic & Family is `1.0.0`).
+- App version **4.10.2** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`; Coptic is `1.0.1`; Pictionary Coptic & Family is `1.0.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 - Pictionary join rooms run on a Cloudflare Worker (`realtime/`, deployed with Wrangler). The Worker URL in `js/session.js` is public. Room codes are the access control. Wrangler login and account id stay on the machine (`.wrangler/` is gitignored). Do not put account ids, emails, tokens, or host tokens in the repo.
@@ -163,8 +163,8 @@ Keep `index.html`, `play.html`, `data/`, `js/`, `css/`, and `assets/` together.
 
 - Hosted Google Sheet “Make a copy” template URL
 - Formspree (or similar) submit inbox
-- Pictionary teams
-- Pictionary QR codes; Flashcards / Jeopardy join-by-code viewers
+- Pictionary QR codes; guests picking a team from their phone
+- Flashcards / Jeopardy join-by-code viewers
 - Jeopardy Daily Double, Final Jeopardy, or buzzers
 - First official Liturgies, Hymns, or Spiritual Songs pack
 - Cloud sync of personal packs

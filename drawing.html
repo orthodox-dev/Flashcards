@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Drawing · Step by Step</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.9.0">
+    <link rel="stylesheet" href="css/app.css?v=4.10.2">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div id="picker-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -86,7 +86,21 @@
                     <span>Others can join with a code</span>
                 </label>
             </fieldset>
-            <p class="text-sm text-slate-400 mt-3">No teams yet. If guessers can see this screen, hide the word. On their own phones they never see the word — they open Join and type the code.</p>
+            <label class="pict-timer-toggle pict-teams-toggle">
+                <input type="checkbox" id="pict-teams-on">
+                <span>Keep score with teams</span>
+            </label>
+            <div id="pict-teams-fields" class="pict-timer-fields" hidden>
+                <label class="block text-sm font-medium mb-2 text-slate-300" for="pict-num-teams">Number of teams</label>
+                <select id="pict-num-teams"
+                        class="w-full p-3 text-base border border-slate-600 rounded-xl bg-slate-800 text-white">
+                    <option value="2" selected>2 Teams</option>
+                    <option value="3">3 Teams</option>
+                    <option value="4">4 Teams</option>
+                </select>
+                <div id="pict-team-names" class="pict-team-names"></div>
+            </div>
+            <p class="text-sm text-slate-400 mt-3">If guessers can see this screen, hide the word. On their own phones they never see the word — they open Join and type the code. You award points on this device; guests can see the scores.</p>
             <button type="button" id="pict-start-btn" disabled
                     class="start-study-btn w-full mt-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation">
                 Start
@@ -133,6 +147,7 @@
                 <button type="button" id="pict-hide" class="pict-bar-btn">Hide word</button>
                 <button type="button" id="pict-next" class="pict-bar-btn">Next word</button>
             </div>
+            <div id="pict-scores" class="pict-scores" hidden></div>
             <div class="draw-stage">
                 <canvas id="draw-canvas"></canvas>
             </div>
@@ -181,6 +196,17 @@
         </div>
     </div>
 
+    <div id="pict-results-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-3 text-white">Round results</h2>
+            <div id="pict-results-list" class="pict-results-list"></div>
+            <button type="button" id="pict-results-done"
+                    class="w-full mt-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                Back to setup
+            </button>
+        </div>
+    </div>
+
     <div id="pict-timeup-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
         <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
             <h2 class="text-2xl font-bold mb-3 text-white">Time’s up</h2>
@@ -198,8 +224,8 @@
         </div>
     </div>
 
-    <script src="js/catalog.js?v=4.9.0"></script>
-    <script src="js/session.js?v=4.9.0"></script>
-    <script src="js/drawing.js?v=4.9.0"></script>
+    <script src="js/catalog.js?v=4.10.2"></script>
+    <script src="js/session.js?v=4.10.2"></script>
+    <script src="js/drawing.js?v=4.10.2"></script>
 </body>
 </html>

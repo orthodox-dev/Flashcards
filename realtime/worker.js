@@ -14,9 +14,11 @@ const GUEST_SAFE = {
     stroke: ["type", "phase", "x", "y", "color", "width", "tool"],
     clear: ["type"],
     pict: ["type", "shown", "total", "timerOn", "remainingMs", "timeUp"],
-    snapshot: ["type", "strokes"],
+    snapshot: ["type", "strokes", "w", "h"],
     ended: ["type"],
     guests: ["type", "n"],
+    scores: ["type", "teams"],
+    canvas: ["type", "w", "h"],
     "need-snapshot": ["type"]
 };
 
@@ -73,6 +75,29 @@ function forGuest(msg) {
         out.strokes = strokes.map(forGuest).filter(Boolean);
     }
     return out;
+}
+
+function sanitizeCanvas(msg) {
+    if (!msg) return null;
+    const w = Number(msg.w);
+    const h = Number(msg.h);
+    if (!(w >= 1 && h >= 1 && w <= 8192 && h <= 8192)) return null;
+    return { type: "canvas", w: Math.round(w), h: Math.round(h) };
+}
+
+function sanitizeScores(msg) {
+    if (!msg || msg.type !== "scores" || !Array.isArray(msg.teams)) return null;
+    const teams = msg.teams.slice(0, 4).map(function (t, i) {
+        if (!t || typeof t !== "object") return null;
+        const name = typeof t.name === "string" ? t.name.trim().slice(0, 24) : "";
+        const n = typeof t.score === "number" ? t.score : parseInt(t.score, 10);
+        return {
+            name: name || ("Team " + (i + 1)),
+            score: Math.max(-999, Math.min(999, n || 0))
+        };
+    }).filter(Boolean);
+    if (!teams.length) return null;
+    return { type: "scores", teams: teams };
 }
 
 function sanitizeStroke(msg) {
@@ -136,6 +161,8 @@ export class Room extends DurableObject {
         this.meta = null;
         this.strokes = [];
         this.pict = null;
+        this.scores = null;
+        this.canvasSize = null;
         this.dirtyStrokes = false;
     }
 
@@ -144,6 +171,8 @@ export class Room extends DurableObject {
         this.meta = (await this.ctx.storage.get("meta")) || null;
         this.strokes = (await this.ctx.storage.get("strokes")) || [];
         this.pict = (await this.ctx.storage.get("pict")) || null;
+        this.scores = (await this.ctx.storage.get("scores")) || null;
+        this.canvasSize = (await this.ctx.storage.get("canvas")) || null;
         this._ready = true;
     }
 
@@ -161,6 +190,8 @@ export class Room extends DurableObject {
         this.meta = null;
         this.strokes = [];
         this.pict = null;
+        this.scores = null;
+        this.canvasSize = null;
         await this.ctx.storage.deleteAll();
     }
 
@@ -218,9 +249,13 @@ export class Room extends DurableObject {
             this.meta = { code: body.code, hostToken: body.hostToken, created: Date.now() };
             this.strokes = [];
             this.pict = null;
+            this.scores = null;
+            this.canvasSize = null;
             await this.ctx.storage.put("meta", this.meta);
             await this.ctx.storage.put("strokes", this.strokes);
             await this.ctx.storage.delete("pict");
+            await this.ctx.storage.delete("scores");
+            await this.ctx.storage.delete("canvas");
             await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
             return new Response("ok");
         }
@@ -241,7 +276,16 @@ export class Room extends DurableObject {
         if (role === "guest") {
             this.sendGuests();
             if (this.pict) this.send(server, this.pict);
-            if (this.strokes.length) this.send(server, { type: "snapshot", strokes: this.strokes });
+            if (this.scores) this.send(server, this.scores);
+            if (this.canvasSize) this.send(server, this.canvasSize);
+            if (this.strokes.length) {
+                const snap = { type: "snapshot", strokes: this.strokes };
+                if (this.canvasSize) {
+                    snap.w = this.canvasSize.w;
+                    snap.h = this.canvasSize.h;
+                }
+                this.send(server, snap);
+            }
             else this.broadcast({ type: "need-snapshot" }, ["host"]);
         }
         return new Response(null, { status: 101, webSocket: client });
@@ -315,9 +359,37 @@ export class Room extends DurableObject {
             return;
         }
 
+        if (msg.type === "scores") {
+            const scores = sanitizeScores(msg);
+            if (!scores) return;
+            this.scores = scores;
+            await this.ctx.storage.put("scores", scores);
+            this.broadcast(scores, ["guest"]);
+            return;
+        }
+
+        if (msg.type === "canvas") {
+            const canvas = sanitizeCanvas(msg);
+            if (!canvas) return;
+            this.canvasSize = canvas;
+            await this.ctx.storage.put("canvas", canvas);
+            this.broadcast(canvas, ["guest"]);
+            return;
+        }
+
         if (msg.type === "snapshot") {
             const snap = forGuest(msg);
             if (!snap) return;
+            const canvas = sanitizeCanvas(snap);
+            if (canvas) {
+                snap.w = canvas.w;
+                snap.h = canvas.h;
+                this.canvasSize = canvas;
+                await this.ctx.storage.put("canvas", canvas);
+            } else {
+                delete snap.w;
+                delete snap.h;
+            }
             this.strokes = snap.strokes || [];
             this.dirtyStrokes = true;
             await this.persistStrokes();

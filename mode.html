@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.9.0">
+    <link rel="stylesheet" href="css/app.css?v=4.10.2">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div id="selection-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -32,20 +32,20 @@
             <div id="category-list" class="cover-grid"></div>
         </div>
 
-        <div id="official-panel" class="cover-section">
+        <div id="official-panel" hidden class="cover-section">
             <h2>Official packs</h2>
             <div id="official-list" class="cover-grid"></div>
         </div>
 
-        <div id="personal-panel" class="cover-section">
+        <div id="personal-panel" hidden class="cover-section">
             <h2>On this device</h2>
             <div id="personal-list" class="cover-grid"><p class="cover-empty">None saved on this device for this mode.</p></div>
             <a id="import-link" href="import.html" class="theme-button inline-block mt-4 px-4 py-2 rounded-xl text-sm">Import a pack</a>
         </div>
     </div>
-    <script src="js/catalog.js"></script>
-    <script src="js/pack.js"></script>
-    <script src="js/storage.js"></script>
-    <script src="js/mode.js"></script>
+    <script src="js/catalog.js?v=4.10.2"></script>
+    <script src="js/pack.js?v=4.10.2"></script>
+    <script src="js/storage.js?v=4.10.2"></script>
+    <script src="js/mode.js?v=4.10.2"></script>
 </body>
 </html>
