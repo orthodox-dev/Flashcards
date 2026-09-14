@@ -34,3 +34,6 @@ node_modules/
 # Logs and CLI session dumps
 *.log
 terminals/
+
+# Local-only pack editor (not shipped)
+local-tools/
