@@ -27,8 +27,10 @@ function renderGameKinds(mode) {
     panel.hidden = false;
     list.innerHTML = '';
     games.forEach(function (game) {
-        const href = 'mode.html?mode=' + encodeURIComponent(mode.id) +
-            '&game=' + encodeURIComponent(game.id);
+        const href = (game.skipPacks && game.playPage)
+            ? game.playPage
+            : 'mode.html?mode=' + encodeURIComponent(mode.id) +
+                '&game=' + encodeURIComponent(game.id);
         appendCoverTile(
             list,
             href,
@@ -144,6 +146,11 @@ window.addEventListener('DOMContentLoaded', async function () {
             } else {
                 backLink.hidden = true;
             }
+        }
+
+        if (game && game.skipPacks && game.playPage) {
+            window.location.replace(game.playPage);
+            return;
         }
 
         const hasGames = mode.games && mode.games.length;

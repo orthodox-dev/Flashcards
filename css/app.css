@@ -1009,6 +1009,16 @@
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
 }
+button.cover-tile {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
 .cover-tile-image {
     display: block;
     width: 100%;
@@ -1299,8 +1309,199 @@ body.jp-playing {
     cursor: not-allowed;
 }
 #end-round-confirm-modal > div,
-#end-round-modal > div {
+#end-round-modal > div,
+#draw-clear-modal > div,
+#draw-leave-modal > div {
     background-color: var(--navy-panel);
     border: 1px solid var(--gold-line);
     color: var(--ivory);
+}
+body.draw-playing {
+    padding: 0 !important;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+.draw-page {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: #071018;
+    flex-direction: row;
+    padding: 0.4rem;
+    gap: 0.4rem;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.draw-page.is-open {
+    display: flex;
+}
+.draw-page:fullscreen,
+.draw-page:-webkit-full-screen {
+    width: 100%;
+    height: 100%;
+    padding: 0.4rem;
+    box-sizing: border-box;
+}
+.draw-rail {
+    flex-shrink: 0;
+    width: 3.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.2rem;
+    background: var(--navy-panel);
+    border: 1px solid var(--gold-line);
+    border-radius: 0.75rem;
+    overflow: visible;
+}
+.draw-tool-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.draw-tool {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    background: var(--navy-raised);
+    color: var(--ivory);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.draw-tool:hover {
+    background: var(--navy-hover);
+}
+.draw-tool.is-active {
+    border-color: var(--gold);
+    background: var(--navy-hover);
+    color: var(--gold-soft);
+}
+.draw-tool svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    display: block;
+}
+.draw-back-label {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.draw-tool-end {
+    margin-top: auto;
+}
+.draw-width-dot {
+    display: block;
+    border-radius: 50%;
+    background: var(--ivory);
+}
+.draw-color-chip {
+    display: block;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.draw-color-chip.is-light {
+    border-color: var(--gold);
+}
+.draw-pop {
+    display: block;
+    position: fixed;
+    z-index: 50;
+    min-width: 8.5rem;
+    padding: 0.65rem 0.7rem 0.75rem;
+    background: var(--navy-panel);
+    border: 1px solid var(--gold-line);
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+.draw-pop[hidden] {
+    display: none !important;
+}
+.draw-pop-label {
+    margin: 0 0 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-on-navy);
+}
+.draw-width-options {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.draw-width-choice {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background: var(--navy-raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.draw-width-choice.is-selected {
+    border-color: var(--gold);
+    background: var(--navy-hover);
+}
+.draw-width-choice-dot {
+    display: block;
+    border-radius: 50%;
+    background: var(--ivory);
+}
+.draw-color-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1.7rem);
+    gap: 0.4rem;
+}
+.draw-swatch {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+}
+.draw-swatch.is-light {
+    box-shadow: inset 0 0 0 1px rgba(15, 26, 46, 0.35);
+}
+.draw-swatch.is-selected {
+    border-color: var(--gold-soft);
+    box-shadow: 0 0 0 2px var(--navy-deep);
+}
+.draw-stage {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: #f7f4ee;
+    border: 1px solid var(--gold-line);
+    touch-action: none;
+}
+.draw-stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+}
+.draw-stage canvas.is-eraser {
+    cursor: cell;
 }

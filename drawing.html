@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Drawing · Step by Step</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/app.css?v=4.7.1">
+</head>
+<body class="py-4 sm:py-8 px-4 sm:px-6">
+    <div id="picker-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl sm:text-4xl font-bold">Drawing</h1>
+            <p class="hub-lede text-base sm:text-lg mt-2">Sketch freely, or play Pictionary</p>
+        </div>
+
+        <nav class="app-nav flex flex-wrap justify-center mb-8" aria-label="Main">
+            <a href="mode.html?mode=bible">← Games</a>
+            <a href="index.html">Home</a>
+            <a href="library.html">My Library</a>
+            <a href="import.html">Import</a>
+            <a href="submit.html">Submit a pack</a>
+        </nav>
+
+        <div class="cover-section">
+            <h2>Choose a game</h2>
+            <div class="cover-grid">
+                <button type="button" class="cover-tile" id="start-free-draw">
+                    <img class="cover-tile-image" src="assets/images/games/drawing.jpg" alt="">
+                    <div class="cover-tile-caption">
+                        <div class="cover-tile-title">Free Draw</div>
+                        <div class="cover-tile-sub">Blank canvas, your tools</div>
+                    </div>
+                </button>
+                <div class="cover-tile cover-tile-soon" aria-disabled="true">
+                    <img class="cover-tile-image" src="assets/images/games/drawing.jpg" alt="">
+                    <div class="cover-tile-caption">
+                        <div class="cover-tile-title">Pictionary</div>
+                        <div class="cover-tile-sub">Coming soon</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="draw-screen" class="draw-page">
+        <div class="draw-rail" role="toolbar" aria-label="Drawing tools">
+            <button type="button" id="draw-back" class="draw-tool" title="Back" aria-label="Back to Drawing">
+                <span class="draw-back-label">←</span>
+            </button>
+            <button type="button" id="draw-pen" class="draw-tool is-active" title="Pen" aria-label="Pen" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            </button>
+            <div class="draw-tool-wrap">
+                <button type="button" id="draw-width" class="draw-tool" title="Line thickness" aria-label="Line thickness" aria-haspopup="true" aria-expanded="false">
+                    <span id="draw-width-dot" class="draw-width-dot"></span>
+                </button>
+            </div>
+            <div class="draw-tool-wrap">
+                <button type="button" id="draw-color" class="draw-tool" title="Color" aria-label="Color" aria-haspopup="true" aria-expanded="false">
+                    <span id="draw-color-chip" class="draw-color-chip"></span>
+                </button>
+            </div>
+            <button type="button" id="draw-eraser" class="draw-tool" title="Eraser" aria-label="Eraser" aria-pressed="false" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.24 3.56 21.7 9.02a2 2 0 0 1 0 2.83l-7.54 7.54H8.17L2.3 13.52a2 2 0 0 1 0-2.83l7.54-7.54a2 2 0 0 1 2.83 0l.01.01 3.56 3.56zM6.12 12.1 10.9 16.9h2.42l5.6-5.6-4.78-4.78-8.02 5.58z"/></svg>
+            </button>
+            <button type="button" id="draw-clear" class="draw-tool draw-tool-end" title="Clear screen" aria-label="Clear screen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 7h12v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7zm3-4h6l1 2h4v2H4V5h4l1-2z"/></svg>
+            </button>
+            <button type="button" id="draw-fs" class="draw-tool" title="Fullscreen" aria-label="Fullscreen">
+                <svg id="draw-fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm0-4h2V7h3V5H5v5h2zm10 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+        </div>
+        <div class="draw-stage">
+            <canvas id="draw-canvas"></canvas>
+        </div>
+        <div id="draw-width-pop" class="draw-pop" hidden role="menu" aria-label="Line thickness">
+            <p class="draw-pop-label">Thickness</p>
+            <div id="draw-width-options" class="draw-width-options"></div>
+        </div>
+        <div id="draw-color-pop" class="draw-pop" hidden role="menu" aria-label="Color palette">
+            <p class="draw-pop-label">Color</p>
+            <div id="draw-color-options" class="draw-color-options"></div>
+        </div>
+    </div>
+
+    <div id="draw-clear-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-3 text-white">Clear the canvas?</h2>
+            <p class="text-slate-300 mb-8 leading-relaxed">This erases the whole drawing.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="draw-clear-cancel"
+                        class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Keep drawing
+                </button>
+                <button type="button" id="draw-clear-confirm"
+                        class="py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="draw-leave-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-3 text-white">Leave this drawing?</h2>
+            <p class="text-slate-300 mb-8 leading-relaxed">Your sketch is not saved.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="draw-leave-cancel"
+                        class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Keep drawing
+                </button>
+                <button type="button" id="draw-leave-confirm"
+                        class="py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Leave
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/drawing.js?v=4.7.1"></script>
+</body>
+</html>

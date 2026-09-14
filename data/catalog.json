@@ -1,5 +1,5 @@
 {
-  "appVersion": "4.6.0",
+  "appVersion": "4.7.1",
   "modes": [
     {
       "id": "bible",
@@ -24,9 +24,10 @@
         {
           "id": "drawing",
           "title": "Drawing",
-          "description": "Coming soon",
+          "description": "Free draw and Pictionary",
           "image": "assets/images/games/drawing.jpg",
-          "comingSoon": true
+          "playPage": "drawing.html",
+          "skipPacks": true
         }
       ],
       "packs": [

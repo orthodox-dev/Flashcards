@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.6.0
+**Version:** 4.7.1
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.7.1** — Drawing thickness, eraser size, and color popovers sit beside the button that opened them and close after a choice (they were clipped inside the tool rail, so Firefox showed nothing).
+- **4.7.0** — Drawing is playable: Games opens a Free Draw canvas (pen, thickness, color palette, eraser, clear, fullscreen) with a Pictionary tile still coming soon. Pack files unchanged.
 - **4.6.0** — Games opens Flashcards, Jeopardy, or Drawing (coming soon). Jeopardy is a full-screen 6×5 board on its own page: pick 6 categories, name 2–4 teams, host awards or subtracts point values. Flashcards play is unchanged. Pack files unchanged.
 - **4.5.1** — Opening Alphabet chart or Categories on the play setup screen scrolls that bar to the top. Categories no longer shows “Tap a topic to include or exclude it”; the action buttons sit closer under the bar.
 - **4.5.0** — Alphabet charts and letter-card fronts show uppercase on the left and lowercase on the right when the letter has a Unicode case pair (Coptic `Ⲁ ⲁ`). Arabic stays a single glyph. Pack files unchanged.
@@ -46,7 +48,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 ## Features
 
 - **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
-- **Games** then picks an engine: Flashcards, Jeopardy, or Drawing (coming soon)
+- **Games** then picks an engine: Flashcards, Jeopardy, or Drawing
+- **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary is listed as coming soon
 - **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
@@ -74,10 +77,11 @@ Progress is stored only on this device (localStorage + IndexedDB). Nothing is se
 
 ## How to use
 
-1. Choose a mode (Games or Languages). Games then asks Flashcards or Jeopardy.
+1. Choose a mode (Games or Languages). Games then asks Flashcards, Jeopardy, or Drawing.
 2. Open an official pack, a pack from **My Library**, or **Import**.
 3. Flashcards: pick **Study** or **Game**, set questions per round, and start. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
 4. Jeopardy: pick 6 categories and 2–4 team names, then play the board. Show the answer and award or subtract that cell’s value.
+5. Drawing: pick **Free Draw**. Use the left tools for pen, thickness, color, eraser, clear, and fullscreen. Pictionary is not built yet.
 
 ## Import your own cards
 
