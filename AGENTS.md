@@ -1,6 +1,6 @@
 # Flashcard App
 
-Static flashcard web app (v4.12.1), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone, play a scored team flashcard game, play a Jeopardy-style board, free-draw, or play Pictionary. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Games opens an engine picker (`mode.games`): Flashcards, Jeopardy, Drawing. Drawing skips Bible packs (`skipPacks`) and opens `drawing.html` (Free Draw and Pictionary). Pictionary uses its own word packs (`pictionaryPacks` on the drawing game), not flashcard `q`/`a` cards. Guests can join Pictionary with a 4-letter code, a QR on the host bar, or a copied/shared `join.html?room=CODE` link; they never receive the word. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home, Games engines, and pack lists use square cover tiles (image + caption).
+Static flashcard web app (v4.13.0), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone, play a scored team flashcard game, play a Jeopardy-style board, free-draw, or play Pictionary. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Games opens an engine picker (`mode.games`): Flashcards, Jeopardy, Drawing. Drawing skips Bible packs (`skipPacks`) and opens `drawing.html` (Free Draw and Pictionary). Pictionary uses its own word packs (`pictionaryPacks` on the drawing game), not flashcard `q`/`a` cards. Guests can join Pictionary, Flashcards (game mode), or Jeopardy with a 4-letter code, a QR on the host bar, or a copied/shared `join.html?room=CODE` link. Pictionary guests never receive the word. Flashcards and Jeopardy guests see the question, then the answer when the host reveals it. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home, Games engines, and pack lists use square cover tiles (image + caption).
 
 ## Files
 
@@ -11,12 +11,12 @@ Static flashcard web app (v4.12.1), branded **Step by Step**. Official Bible con
 | `play.html` | Flashcard study/game UI. |
 | `jeopardy.html` | Jeopardy board: team setup, 6×5 grid, host scoring. |
 | `drawing.html` | Drawing landing (Free Draw / Pictionary), Pictionary setup, and the shared canvas. Guest view: `drawing.html?room=CODE`. |
-| `join.html` | Guest types a 4-letter room code, then opens the Pictionary viewer. |
+| `join.html` | Guest types a 4-letter room code, then opens the matching viewer (Pictionary, Flashcards, or Jeopardy). |
 | `library.html` | Personal packs stored in this browser. |
 | `import.html` | CSV / XLSX / published Google Sheet CSV / `pack.json` → play or save. |
 | `submit.html` | Convert a template to `pack.json` and send it for review. |
 | `css/app.css` | Shared styles. Tailwind still via CDN. |
-| `js/` | Vanilla JS. Shared: `catalog.js`, `pack.js`, `play.js`, `storage.js`, `spreadsheet.js`, `convert.js`, `import.js`, `audio.js`, `submit.js`, `jeopardy.js`, `drawing.js`, `session.js`, `qrcode.js`. Page scripts: `hub.js`, `mode.js`, `library.js`. |
+| `js/` | Vanilla JS. Shared: `catalog.js`, `pack.js`, `play.js`, `storage.js`, `spreadsheet.js`, `convert.js`, `import.js`, `audio.js`, `submit.js`, `jeopardy.js`, `drawing.js`, `session.js`, `rooms-ui.js`, `qrcode.js`. Page scripts: `hub.js`, `mode.js`, `library.js`. |
 | `realtime/` | Cloudflare Worker + Durable Object for live rooms (`wrangler.toml` has no account id or tokens). |
 | `data/catalog.json` | Official modes and packs (the public list). |
 | `data/<mode>/<slug>/pack.json` | One official pack. Bible: `data/bible/shenouda-quizzes/pack.json`. Languages: `data/languages/egyptian-arabic-alphabet/pack.json`, `data/languages/coptic-bohairic/pack.json`. Pictionary: `data/pictionary/coptic-family/pack.json` (word list, not quiz cards). |
@@ -76,7 +76,7 @@ Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `t
 
 **Drawing** (`drawing.html`): landing tiles Free Draw and Pictionary. Free Draw is a full-viewport canvas with a left tool rail: pen, line thickness popover, color swatch popover, eraser (opens size popover), clear (confirm), fullscreen, back. Thickness and color menus are `position: fixed` beside the clicked button and close after a choice. Pointer events cover mouse, finger, and stylus. iOS has no element Fullscreen API; the canvas already fills the viewport.
 
-**Pictionary** (same page): setup picks a word pack and an optional timer (typed minutes). Who can watch: this device only, or others join with a code. Optional 2–4 named teams; the host awards +/− points (Jeopardy-style). Play reuses the Free Draw canvas. If others can join, the host first sees a ready screen (code, QR, guest count, Start round) — the word and timer do not begin until the host starts. A top bar shows the current word (hide/show), progress, timer if on, Next word, join code, a small QR / Invite (copy or share `join.html?room=CODE`), and team scores. Same-screen guessers still see the word unless it is hidden. Guests open `join.html`, type the code, and see the canvas (letterboxed to the host aspect ratio), progress, timer, and scores — never the word. They do not pick a team yet. Time’s up offers Next word or Keep drawing on the host; guests wait. Ending a team round shows ranked scores. Flashcards / Jeopardy join is not built.
+**Pictionary** (same page): setup picks a word pack and an optional timer (typed minutes). Who can watch: this device only, or others join with a code. Optional 2–4 named teams; the host awards +/− points (Jeopardy-style). Play reuses the Free Draw canvas. If others can join, the host first sees a ready screen (code, QR, guest count, Start round) — the word and timer do not begin until the host starts. A top bar shows the current word (hide/show), progress, timer if on, Next word, join code, a small QR / Invite (copy or share `join.html?room=CODE`), and team scores. Same-screen guessers still see the word unless it is hidden. Guests open `join.html`, type the code, and see the canvas (letterboxed to the host aspect ratio), progress, timer, and scores — never the word. They do not pick a team yet. Time’s up offers Next word or Keep drawing on the host; guests wait. Ending a team round shows ranked scores. Flashcards game mode and Jeopardy use the same join rooms: host ready screen, QR/Invite, guests see the question (not the answer until the host flips or reveals it). Guests do not pick a team yet.
 
 **Play** (`play.html?source=official&mode=bible&pack=shenouda-quizzes`)
 
@@ -84,7 +84,7 @@ Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `t
 - Language packs: alphabet chart starts collapsed. Isolated Arabic letters speak fuller citation names (`أَلِف`, `بَاء`, `يَاء`) with `lang: ar-EG`; the chart still shows English phonetics (`hint`: alef, be, geem). Beginner words use Arabic `q`. Coptic letters and words never send glyphs to TTS; they play the card `speak` field with an English voice (dictionary words or spaced lowercase syllables, not hyphenated ALL-CAPS). Alphabet letters with a Unicode case pair (Coptic) show uppercase left and lowercase right on the chart and on the card front; Arabic stays one glyph. Chart `lang`/`dir` follow the script (Arabic RTL, Coptic LTR). On iPhone/iPad, `speak()` runs in the tap (Chromium desktop still waits 60ms after cancel). Flip waits 1 second; iOS queues a silent utterance on the flip tap so the delayed speak is allowed. TTS prefers installed natural Arabic voices for Arabic packs, then speaks with `lang: ar-EG` so OneCore voices (e.g. Hoda) can play even if they are late to `getVoices()`. The no-voice note (device UI language: English or Arabic) sits above the chart only if Arabic speech fails. Coptic does not show that note.
 - Session type: Study or Game.
 - Round size: 10 / 20 / 30 / all (Study and free-for-all). Rotation uses 5 / 7 / 10 cards per team.
-- Game only: free-for-all vs take-turns rotation; 2–4 named teams; optional random first turn in rotation.
+- Game only: free-for-all vs take-turns rotation; 2–4 named teams; optional random first turn in rotation; this device only vs others can join with a code (ready screen, QR/Invite). Guests see the question and scores; the answer is sent when the host flips.
 - Separate seen-history reset for study vs game, now keyed per pack.
 - **Flip:** tap the card or **Flip Card**. Front = `q`, back = `a`.
 - **← / →:** previous / next. In study, → on the latest card is “keep in rotation” (−). In game, → advances the scoring card.
@@ -95,7 +95,7 @@ Language packs may add pack-level `speech` (`lang`, optional `fallbackLangs`, `t
 - **Score (Study):** − keep in rotation, + mark learned. Progress = learned / round size.
 - **End Round:** study ends immediately; game asks to confirm if scoring cards remain. Then a results modal and back to the pack’s selection screen.
 
-**Jeopardy** (`jeopardy.html?source=official&mode=bible&pack=shenouda-quizzes`): own page, not `play.js`. Setup (light chrome): pick exactly 6 pack sections with at least 5 cards each (Random 6 / Clear), 2–4 named teams. Start builds a 6×5 board: five shuffled cards per category, values 200–1000 (not difficulty). Full-screen navy/gold board; used cells empty. Tap a cell to consume it and show the clue (`q`); Show answer reveals `a`; host may −value a team (wrong, can repeat on other teams) then +value one team (correct) or Nobody. Scores may go negative. End game confirms if clues remain; clearing the board auto-ends. Results then Play again (back to setup) or Back to packs. No buzzers, Daily Double, Final Jeopardy, or seen-history.
+**Jeopardy** (`jeopardy.html?source=official&mode=bible&pack=shenouda-quizzes`): own page, not `play.js`. Setup (light chrome): pick exactly 6 pack sections with at least 5 cards each (Random 6 / Clear), 2–4 named teams; this device only vs others can join. Start builds a 6×5 board: five shuffled cards per category, values 200–1000 (not difficulty). If others can join, a ready screen (code, QR, Start) waits before clues. Full-screen navy/gold board; used cells empty. Tap a cell to consume it and show the clue (`q`); Show answer reveals `a`; host may −value a team (wrong, can repeat on other teams) then +value one team (correct) or Nobody. Scores may go negative. Guests see the board and clue, then the answer when revealed. End game confirms if clues remain; clearing the board auto-ends. Results then Play again (back to setup) or Back to packs. No buzzers, Daily Double, Final Jeopardy, or seen-history.
 
 **Import:** CSV, XLSX, published Google Sheet CSV URL, or `pack.json`. Use once (sessionStorage) or save to IndexedDB on this device.
 
@@ -118,7 +118,7 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.12.1** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`; Coptic is `1.0.1`; Pictionary Coptic & Family is `1.0.0`).
+- App version **4.13.0** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`; Coptic is `1.0.1`; Pictionary Coptic & Family is `1.0.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
 - Pictionary join rooms run on a Cloudflare Worker (`realtime/`, deployed with Wrangler). The Worker URL in `js/session.js` is public. Room codes are the access control. Host refresh reconnects with the host token in `sessionStorage` (this device only, not git). The Worker waits 3 minutes after the host drops before ending the room. Wrangler login and account id stay on the machine (`.wrangler/` is gitignored). Do not put account ids, emails, tokens, or host tokens in the repo.
@@ -164,7 +164,6 @@ Keep `index.html`, `play.html`, `data/`, `js/`, `css/`, and `assets/` together.
 - Hosted Google Sheet “Make a copy” template URL
 - Formspree (or similar) submit inbox
 - Guests picking a Pictionary team from their phone
-- Flashcards / Jeopardy join-by-code viewers
 - Jeopardy Daily Double, Final Jeopardy, or buzzers
 - First official Liturgies, Hymns, or Spiritual Songs pack
 - Cloud sync of personal packs

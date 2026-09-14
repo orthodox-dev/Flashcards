@@ -1316,7 +1316,7 @@ async function startPictionary() {
             return;
         }
         try {
-            const created = await createRoom();
+            const created = await createRoom({ game: "pict" });
             hostClosing = false;
             hostReconnectTries = 0;
             hostToken = created.hostToken;

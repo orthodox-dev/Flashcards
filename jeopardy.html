@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jeopardy</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.12.1">
+    <link rel="stylesheet" href="css/app.css?v=4.13.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div id="setup-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -17,6 +17,7 @@
         <nav class="app-nav flex flex-wrap justify-center mb-6" aria-label="Main">
             <a id="back-to-packs" href="mode.html?mode=bible&amp;game=jeopardy">← Packs</a>
             <a href="index.html">Home</a>
+            <a href="join.html">Join</a>
         </nav>
 
         <div id="setup-error" class="hub-error mb-4" hidden></div>
@@ -62,6 +63,18 @@
                     <option value="4">4 Teams</option>
                 </select>
                 <div id="team-names" class="mt-4 grid grid-cols-2 gap-3"></div>
+                <fieldset class="pict-audience">
+                    <legend>Who can watch</legend>
+                    <label class="pict-timer-toggle">
+                        <input type="radio" name="jp-audience" id="jp-this-device" value="local" checked>
+                        <span>This device only</span>
+                    </label>
+                    <label class="pict-timer-toggle">
+                        <input type="radio" name="jp-audience" id="jp-with-others" value="join">
+                        <span>Others can join with a code</span>
+                    </label>
+                </fieldset>
+                <p class="text-sm text-slate-400 mt-3">People on other devices see the board and clues. The answer appears when you reveal it.</p>
             </div>
 
             <button type="button" id="start-game-btn" onclick="startGame()" disabled
@@ -84,10 +97,24 @@
             <p class="jp-rotate-hint">Turn the device sideways for a wider board</p>
             <div class="jp-topbar-row">
                 <div id="jp-scores" class="jp-scores"></div>
+                <div id="jp-host-bar" class="jp-host-bar" hidden>
+                    <p id="jp-room" class="pict-room" hidden></p>
+                    <button type="button" id="jp-bar-qr" class="pict-bar-qr" hidden title="Show join QR" aria-label="Show join QR"></button>
+                    <button type="button" id="jp-invite" class="pict-bar-btn" hidden>Invite</button>
+                </div>
                 <button type="button" id="jp-end-btn" class="jp-end-btn" onclick="requestEndGame()">End game</button>
             </div>
         </div>
         <div id="jp-grid" class="jp-grid"></div>
+        <div id="jp-ready" class="pict-ready" hidden>
+            <p id="jp-ready-title" class="pict-ready-title">Waiting for players</p>
+            <p id="jp-ready-code" class="pict-ready-code"></p>
+            <div id="jp-ready-qr" class="pict-ready-qr" aria-hidden="true"></div>
+            <p id="jp-ready-guests" class="pict-ready-guests"></p>
+            <button type="button" id="jp-ready-start" class="pict-ready-start">Start game</button>
+            <button type="button" id="jp-ready-invite" class="pict-bar-btn">Invite</button>
+            <button type="button" id="jp-ready-cancel" class="pict-bar-btn">Cancel</button>
+        </div>
     </div>
 
     <div id="jp-overlay" class="jp-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="jp-overlay-meta">
@@ -137,9 +164,48 @@
         </div>
     </div>
 
-    <script src="js/catalog.js?v=4.12.1"></script>
-    <script src="js/pack.js?v=4.12.1"></script>
-    <script src="js/storage.js?v=4.12.1"></script>
-    <script src="js/jeopardy.js?v=4.12.1"></script>
+    <div id="join-invite-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-2 text-white">Invite others</h2>
+            <p id="join-invite-blurb" class="text-slate-300 mb-4">Scan the QR, or copy and send the link. Guests see the board and clues; the answer appears when you reveal it.</p>
+            <div id="join-invite-qr" class="pict-invite-qr" aria-hidden="true"></div>
+            <p id="join-invite-code" class="pict-room"></p>
+            <p id="join-invite-url" class="pict-invite-url"></p>
+            <p id="join-invite-note" class="text-sm text-slate-400 mt-3" hidden></p>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button type="button" id="join-invite-copy"
+                        class="py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Copy link
+                </button>
+                <button type="button" id="join-invite-share"
+                        class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation" hidden>
+                    Share
+                </button>
+            </div>
+            <button type="button" id="join-invite-close"
+                    class="w-full mt-3 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <div id="jp-leave-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 id="jp-leave-title" class="text-2xl font-bold mb-3 text-white">Room ended</h2>
+            <p id="jp-leave-text" class="text-slate-300 mb-8 leading-relaxed">This room is no longer available.</p>
+            <button type="button" id="jp-leave-ok"
+                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <script src="js/qrcode.js?v=4.13.0"></script>
+    <script src="js/catalog.js?v=4.13.0"></script>
+    <script src="js/pack.js?v=4.13.0"></script>
+    <script src="js/storage.js?v=4.13.0"></script>
+    <script src="js/session.js?v=4.13.0"></script>
+    <script src="js/rooms-ui.js?v=4.13.0"></script>
+    <script src="js/jeopardy.js?v=4.13.0"></script>
 </body>
 </html>

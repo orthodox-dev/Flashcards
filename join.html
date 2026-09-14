@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Join · Step by Step</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.12.1">
+    <link rel="stylesheet" href="css/app.css?v=4.13.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -28,24 +28,31 @@
                    autocapitalize="characters" spellcheck="false"
                    class="w-full p-3 text-center text-2xl tracking-[0.35em] uppercase border border-slate-600 rounded-xl bg-slate-800 text-white"
                    placeholder="K7QM">
-            <p class="text-sm text-slate-400 mt-3">Guessers never see the Pictionary word. You only see the drawing and the timer.</p>
+            <p class="text-sm text-slate-400 mt-3">Flashcards and Jeopardy guests see the question, then the answer when the host reveals it. Pictionary guests never see the word.</p>
             <button type="submit" id="join-btn"
                     class="start-study-btn w-full mt-6 py-3 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-lg touch-manipulation">
                 Join
             </button>
         </form>
     </div>
+    <script src="js/session.js?v=4.13.0"></script>
     <script>
         (function () {
             var params = new URLSearchParams(window.location.search);
             var given = (params.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
             var input = document.getElementById("join-code");
             var err = document.getElementById("join-error");
+            var btn = document.getElementById("join-btn");
             if (given.length === 4) input.value = given;
 
             function showError(text) {
                 err.hidden = !text;
                 err.textContent = text || "";
+            }
+
+            function guestHref(code, game) {
+                var page = typeof guestPageForGame === "function" ? guestPageForGame(game) : "drawing.html";
+                return page + "?room=" + encodeURIComponent(code);
             }
 
             document.getElementById("join-form").addEventListener("submit", function (e) {
@@ -56,7 +63,18 @@
                     showError("Enter the 4-letter code from the host.");
                     return;
                 }
-                window.location.href = "drawing.html?room=" + encodeURIComponent(code);
+                showError("");
+                if (btn) btn.disabled = true;
+                var fallback = guestHref(code, "pict");
+                if (typeof lookupRoom !== "function") {
+                    window.location.href = fallback;
+                    return;
+                }
+                lookupRoom(code).then(function (info) {
+                    window.location.href = guestHref(code, info && info.game);
+                }).catch(function () {
+                    window.location.href = fallback;
+                });
             });
         })();
     </script>

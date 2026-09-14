@@ -1313,6 +1313,9 @@ body.jp-playing {
 #draw-clear-modal > div,
 #draw-leave-modal > div,
 #pict-invite-modal > div,
+#join-invite-modal > div,
+#flash-leave-modal > div,
+#jp-leave-modal > div,
 #pict-results-modal > div,
 #pict-timeup-modal > div {
     background-color: var(--navy-panel);
@@ -1839,4 +1842,67 @@ body.draw-playing {
 .cover-tile.is-selected .cover-tile-image {
     outline: 3px solid #c4a574;
     outline-offset: 2px;
+}
+.join-ready {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 1rem;
+    background: rgba(7, 16, 24, 0.94);
+    text-align: center;
+}
+.join-ready[hidden] {
+    display: none !important;
+}
+.flash-host-bar,
+.jp-host-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.55rem;
+}
+.flash-host-bar[hidden],
+.jp-host-bar[hidden] {
+    display: none !important;
+}
+body.play-guest .play-controls,
+body.play-guest .play-end-wrap,
+body.play-guest .score-panel-controls,
+body.play-guest .score-panel-skip,
+body.play-guest .audio-btn,
+body.play-guest .replay-pronunciation-wrap,
+body.play-guest #mobile-start-bar {
+    display: none !important;
+}
+body.play-guest #flip-card {
+    pointer-events: none;
+    cursor: default;
+}
+body.jp-guest .jp-end-btn,
+body.jp-guest .jp-show-answer,
+body.jp-guest .jp-award,
+body.jp-guest #jp-ready-start,
+body.jp-guest #jp-ready-invite,
+body.jp-guest #jp-ready-cancel,
+body.jp-guest #jp-ready-qr,
+body.jp-guest #jp-ready-code,
+body.jp-guest #results-back {
+    display: none !important;
+}
+body.jp-guest .jp-cell {
+    cursor: default;
+}
+.jp-board-page .pict-ready {
+    position: absolute;
+}
+.jp-topbar-row .pict-bar-qr,
+.jp-topbar-row .pict-bar-btn,
+.jp-topbar-row .pict-room {
+    flex-shrink: 0;
 }

@@ -29,6 +29,18 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         let appMode = 'study';
         let studyRotationQueue = [];
         let studyLearnedCount = 0;
+        let guestMode = false;
+        let flashWaiting = false;
+        let roomSession = null;
+        let roomCode = "";
+        let guestCount = 0;
+        let hostToken = "";
+        let hostClosing = false;
+        let hostReconnectTimer = null;
+        let hostReconnectTries = 0;
+        let hostAway = false;
+        let packQuery = { source: "official", mode: "bible", pack: "shenouda-quizzes" };
+        const HOST_ROOM_KEY = "sbs-flash-host";
 
         function isStudyMode() {
             return teamGameActive === false;
@@ -191,6 +203,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
         function applyQuestionCardTheme(teamIndex) {
             const flipCard = document.getElementById('flip-card');
+            if (!flipCard) return;
             if (isRotationMode() && teamIndex) {
                 const c = getTeamColor(teamIndex);
                 flipCard.style.setProperty('--card-front-bg', c.cardBg);
@@ -208,11 +221,19 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         }
 
         async function loadData() {
+            bindFlashRoomUi();
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+            if (roomParam) {
+                joinAsGuest(roomParam);
+                return;
+            }
+            const saved = loadHostRoom();
+            const source = (saved && saved.source) || params.get('source') || 'official';
+            const mode = (saved && saved.mode) || params.get('mode') || 'bible';
+            const packId = (saved && saved.pack) || params.get('pack') || 'shenouda-quizzes';
+            packQuery = { source: source, mode: mode, pack: packId };
             try {
-                const params = new URLSearchParams(window.location.search);
-                const source = params.get('source') || 'official';
-                const mode = params.get('mode') || 'bible';
-                const packId = params.get('pack') || 'shenouda-quizzes';
                 currentPack = await resolvePlayPack(source, mode, packId);
                 currentPackSource = currentPack.sourceType || source;
                 currentPackAudioBase = currentPack.audioBase || '';
@@ -228,6 +249,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 updateSpeechVoiceHint(currentPack);
                 applyStudyDefaults();
                 applyPackChrome();
+                if (saved) await resumeHostRoom();
             } catch (err) {
                 showLoadError(err);
             }
@@ -587,7 +609,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         }
 
         function skipCardForTeam(team) {
-            if (!isTeamMode()) return;
+            if (guestMode || !isTeamMode()) return;
             if (isRotationMode() && team !== activeTeamIndex) {
                 showMessage('Only ' + teamNames[activeTeamIndex - 1] + ' can skip this card.');
                 return;
@@ -983,9 +1005,527 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             if (next) replaceCurrentCard(next);
         }
 
-        function startStudy() {
+        function isHostingFlash() {
+            return !guestMode && !!roomCode && !!hostToken;
+        }
+
+        function showPlaySetupError(text) {
+            const el = document.getElementById('play-setup-error');
+            if (!el) return;
+            el.hidden = !text;
+            el.textContent = text || '';
+        }
+
+        function flashInviteBlurb() {
+            return 'Scan the QR, or copy and send the link. Guests see the question; the answer appears when you flip.';
+        }
+
+        function refreshFlashRoomUi() {
+            const hostBar = document.getElementById('flash-host-bar');
+            if (hostBar) hostBar.hidden = !isHostingFlash();
+            if (typeof updateJoinHostBadge === 'function') {
+                updateJoinHostBadge('flash', {
+                    guest: guestMode,
+                    code: roomCode,
+                    guestCount: guestCount
+                });
+            }
+            if (typeof updateJoinReady === 'function') {
+                updateJoinReady('flash', {
+                    waiting: flashWaiting,
+                    guest: guestMode,
+                    hostAway: hostAway,
+                    code: roomCode,
+                    guestCount: guestCount
+                });
+            }
+        }
+
+        function sendFlashState(extra) {
+            extra = extra || {};
+            if (guestMode || !roomSession || roomSession.role !== 'host') return;
+            const card = getCurrentCard();
+            const flipEl = document.getElementById('flip-card');
+            const flipped = !!(flipEl && flipEl.classList.contains('flipped'));
+            const payload = {
+                type: 'flash',
+                waiting: !!flashWaiting,
+                results: !!extra.results,
+                flipped: !flashWaiting && flipped,
+                shown: flashWaiting ? 0 : sessionShownCount,
+                total: sessionLimit,
+                mode: teamGameMode === 'rotation' ? 'rotation' : 'free-for-all',
+                packTitle: (currentPack && currentPack.title) || 'Flashcards',
+                activeTeam: (!flashWaiting && isRotationMode()) ? (teamNames[activeTeamIndex - 1] || '') : '',
+                category: (!flashWaiting && card) ? getCardSection(card) : '',
+                q: (!flashWaiting && card) ? String(card.q || '') : ''
+            };
+            if (payload.flipped && card) payload.a = String(card.a || '');
+            roomSession.send(payload);
+        }
+
+        function sendFlashScores() {
+            if (guestMode || !roomSession || roomSession.role !== 'host' || !isTeamMode()) return;
+            const teams = teamNames.map(function (name, i) {
+                return { name: name, score: scores[i + 1] || 0 };
+            });
+            if (!teams.length) return;
+            roomSession.send({ type: 'scores', teams: teams });
+        }
+
+        function serializePlayCard(card) {
+            if (!card) return null;
+            return {
+                id: card.id,
+                q: card.q,
+                a: card.a,
+                hint: card.hint,
+                speak: card.speak
+            };
+        }
+
+        function saveHostRoom() {
+            if (guestMode || !roomCode || !hostToken) return;
+            try {
+                sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify({
+                    code: roomCode,
+                    hostToken: hostToken,
+                    source: packQuery.source,
+                    mode: packQuery.mode,
+                    pack: packQuery.pack,
+                    waiting: flashWaiting,
+                    flipped: !!(document.getElementById('flip-card') && document.getElementById('flip-card').classList.contains('flipped')),
+                    teamNames: teamNames,
+                    scores: scores,
+                    teamGameMode: teamGameMode,
+                    numTeams: numTeams,
+                    sessionLimit: sessionLimit,
+                    sessionShownCount: sessionShownCount,
+                    cardsPerTeam: cardsPerTeam,
+                    rotationStartTeamIndex: rotationStartTeamIndex,
+                    activeTeamIndex: activeTeamIndex,
+                    cardHistory: cardHistory.map(serializePlayCard),
+                    historyIndex: historyIndex,
+                    sessionDealtCardIds: Array.from(sessionDealtCardIds),
+                    fullPool: fullPool.map(serializePlayCard),
+                    savedAt: Date.now()
+                }));
+            } catch (e) { /* ignore quota */ }
+        }
+
+        function loadHostRoom() {
+            try {
+                const raw = sessionStorage.getItem(HOST_ROOM_KEY);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (!data || !data.code || !data.hostToken) return null;
+                if (data.savedAt && Date.now() - data.savedAt > 4 * 60 * 60 * 1000) {
+                    sessionStorage.removeItem(HOST_ROOM_KEY);
+                    return null;
+                }
+                return data;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function clearHostRoom() {
+            try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (e) { /* ignore */ }
+        }
+
+        function connectHostSocket(resume) {
+            if (typeof openRoomSocket !== 'function' || !roomCode || !hostToken) return;
+            roomSession = openRoomSocket({
+                code: roomCode,
+                role: 'host',
+                hostToken: hostToken,
+                onEvent: onHostRoomEvent,
+                onClose: onHostRoomClose,
+                onOpen: function () {
+                    hostReconnectTries = 0;
+                    sendFlashState();
+                    sendFlashScores();
+                    saveHostRoom();
+                },
+                onError: function () {
+                    if (resume) hostRoomLost();
+                }
+            });
+        }
+
+        function scheduleHostReconnect() {
+            if (hostClosing || guestMode || !roomCode || !hostToken) return;
+            if (hostReconnectTimer) return;
+            hostReconnectTries += 1;
+            if (hostReconnectTries > 8) {
+                hostRoomLost();
+                return;
+            }
+            hostReconnectTimer = setTimeout(function () {
+                hostReconnectTimer = null;
+                if (hostClosing || roomSession || !hostToken) return;
+                connectHostSocket(true);
+            }, 400 * hostReconnectTries);
+        }
+
+        function showFlashLeave(title, text, goJoin) {
+            const titleEl = document.getElementById('flash-leave-title');
+            const textEl = document.getElementById('flash-leave-text');
+            const modal = document.getElementById('flash-leave-modal');
+            if (titleEl) titleEl.textContent = title || 'Room ended';
+            if (textEl) textEl.textContent = text || 'This room is no longer available.';
+            if (modal) {
+                modal.dataset.goJoin = goJoin ? '1' : '';
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function hostRoomLost() {
+            clearHostRoom();
+            hostToken = '';
+            showFlashLeave('Room ended', 'This room is no longer available. Start again from setup.', false);
+        }
+
+        function closeRoomSession(end) {
+            if (end) hostClosing = true;
+            if (hostReconnectTimer) {
+                clearTimeout(hostReconnectTimer);
+                hostReconnectTimer = null;
+            }
+            const session = roomSession;
+            roomSession = null;
+            if (end) {
+                if (session && session.role === 'host') session.send({ type: 'ended' });
+                clearHostRoom();
+                hostToken = '';
+                roomCode = '';
+                guestCount = 0;
+            }
+            if (session) session.close();
+            refreshFlashRoomUi();
+        }
+
+        function onHostRoomEvent(msg) {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'guests') {
+                guestCount = typeof msg.n === 'number' ? msg.n : 0;
+                refreshFlashRoomUi();
+                return;
+            }
+            if (msg.type === 'need-snapshot') {
+                sendFlashState();
+                sendFlashScores();
+            }
+        }
+
+        function onHostRoomClose() {
+            if (hostClosing) return;
+            roomSession = null;
+            if (guestMode || !hostToken || !roomCode) return;
+            scheduleHostReconnect();
+        }
+
+        function applyGuestScores(msg) {
+            const teams = Array.isArray(msg.teams) ? msg.teams.slice(0, 4) : [];
+            if (!teams.length) return;
+            numTeams = teams.length;
+            teamNames = teams.map(function (t, i) {
+                const name = t && typeof t.name === 'string' ? t.name.trim().slice(0, 24) : '';
+                return name || ('Team ' + (i + 1));
+            });
+            scores = {};
+            teams.forEach(function (t, i) {
+                const n = t && typeof t.score === 'number' ? t.score : parseInt(t && t.score, 10);
+                scores[i + 1] = Number.isFinite(n) ? n : 0;
+            });
+            teamGameActive = true;
+            renderScoreBar();
+        }
+
+        function applyGuestFlash(msg) {
+            hostAway = false;
+            flashWaiting = !!msg.waiting;
+            refreshFlashRoomUi();
+            if (msg.packTitle) {
+                document.title = msg.packTitle;
+                const heading = document.getElementById('pack-title');
+                if (heading) heading.textContent = msg.packTitle;
+            }
+            if (msg.results) {
+                finishGuestResults();
+                return;
+            }
+            teamGameActive = true;
+            teamGameMode = msg.mode === 'rotation' ? 'rotation' : 'free-for-all';
+            sessionShownCount = typeof msg.shown === 'number' ? msg.shown : sessionShownCount;
+            sessionLimit = typeof msg.total === 'number' ? msg.total : sessionLimit;
+            if (msg.activeTeam) {
+                const idx = teamNames.indexOf(msg.activeTeam);
+                if (idx >= 0) activeTeamIndex = idx + 1;
+            }
+            if (flashWaiting) return;
+            const qEl = document.getElementById('question-text');
+            const aEl = document.getElementById('answer-text');
+            const flipEl = document.getElementById('flip-card');
+            if (qEl) {
+                const pair = glyphCasePair(msg.q);
+                if (pair) fillGlyphPair(qEl, pair);
+                else qEl.innerText = msg.q || '';
+                const arabic = isArabicScript(msg.q);
+                const coptic = isCopticScript(msg.q);
+                qEl.classList.toggle('card-glyph', arabic);
+                qEl.classList.toggle('card-glyph-coptic', coptic);
+                qEl.classList.toggle('card-glyph-pair', !!pair);
+                qEl.lang = arabic ? 'ar' : (coptic ? 'cop' : '');
+                qEl.dir = arabic ? 'rtl' : 'auto';
+            }
+            if (aEl) aEl.innerText = msg.flipped ? (msg.a || '') : '';
+            if (flipEl) flipEl.classList.toggle('flipped', !!msg.flipped);
+            updateCardCategoryLabels(msg.category || '');
+            applyQuestionCardTheme(isRotationMode() ? activeTeamIndex : null);
+            const progress = sessionLimit > 0 ? Math.min((sessionShownCount / sessionLimit) * 100, 100) : 0;
+            const bar = document.getElementById('progress-bar');
+            const text = document.getElementById('progress-text');
+            if (bar) bar.style.width = progress + '%';
+            if (text) {
+                if (isRotationMode() && msg.activeTeam) {
+                    text.innerText = msg.activeTeam + ' · ' + sessionShownCount + '/' + sessionLimit;
+                } else {
+                    text.innerText = sessionShownCount + ' / ' + sessionLimit + ' scoring cards';
+                }
+            }
+            const statusEl = document.getElementById('seen-status-text');
+            if (statusEl) statusEl.textContent = hostAway ? 'Host reconnecting…' : 'Watching this round';
+            if (isTeamMode()) renderScoreBar();
+        }
+
+        function finishGuestResults() {
+            let html = '';
+            for (let i = 1; i <= numTeams; i++) {
+                html += '<div>' + teamNames[i - 1] + ': <span class="font-bold text-emerald-400">' +
+                    (scores[i] || 0) + '</span> points</div>';
+            }
+            const wrap = document.getElementById('final-scores');
+            if (wrap) wrap.innerHTML = html;
+            document.getElementById('end-round-modal').classList.remove('hidden');
+        }
+
+        function onGuestRoomEvent(msg) {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'flash') {
+                applyGuestFlash(msg);
+                return;
+            }
+            if (msg.type === 'scores') {
+                applyGuestScores(msg);
+                return;
+            }
+            if (msg.type === 'host-away') {
+                hostAway = true;
+                refreshFlashRoomUi();
+                const statusEl = document.getElementById('seen-status-text');
+                if (statusEl) statusEl.textContent = 'Host reconnecting…';
+                return;
+            }
+            if (msg.type === 'host-back') {
+                hostAway = false;
+                refreshFlashRoomUi();
+                return;
+            }
+            if (msg.type === 'ended') {
+                closeRoomSession(false);
+                showFlashLeave('The host ended this game', 'Ask for a new code if they start again.', true);
+            }
+        }
+
+        function enterPlayScreen() {
+            document.getElementById('selection-screen').classList.add('hidden');
+            document.getElementById('study-screen').classList.remove('hidden');
+            setMobileStartBarVisible(false);
+        }
+
+        function dealOpeningCard() {
+            if (isStudyMode()) {
+                initStudySession();
+                if (studyRotationQueue.length === 0) {
+                    alert('No cards available in this selection.');
+                    return false;
+                }
+                const firstCard = pickRandomCard(studyRotationQueue);
+                cardHistory = [firstCard];
+                historyIndex = 0;
+            } else {
+                const unseen = getUnseenCards(fullPool);
+                const startPool = unseen.length > 0 ? unseen : fullPool;
+                const firstCard = pickRandomCard(startPool);
+                cardHistory = [firstCard];
+                historyIndex = 0;
+                if (!isCardSeen(firstCard)) {
+                    sessionShownCount = 1;
+                    sessionDealtCardIds.add(firstCard.id);
+                } else {
+                    sessionShownCount = 0;
+                }
+            }
+            syncActiveTeamFromCardCount();
+            renderScoreBar();
+            updateCard();
+            const firstCard = getCurrentCard();
+            if (isTeamMode() && firstCard && isCardSeen(firstCard) && sessionShownCount === 0) {
+                const skipWho = isRotationMode() ? teamNames[activeTeamIndex - 1] : 'a team';
+                showMessage('Starting card was already seen. Tap Skip under ' + skipWho + ' for a different question.');
+            } else if (isRotationMode()) {
+                const randomNote = isRandomRotationStartEnabled() ? ' (random start)' : '';
+                showMessage(teamNames[activeTeamIndex - 1] + ' goes first' + randomNote + '. Each team gets ' + cardsPerTeam + ' cards (' + sessionLimit + ' total).');
+            } else if (isStudyMode()) {
+                const unseen = getUnseenCards(fullPool);
+                if (unseen.length === 0) {
+                    showMessage("You've seen every card in this selection. Reviewing cards until you mark them learned.");
+                } else {
+                    showMessage('Tap + when you know a card · tap − to keep it in rotation.');
+                }
+            }
+            return true;
+        }
+
+        function beginFlashRound() {
+            if (guestMode || !flashWaiting) return;
+            flashWaiting = false;
+            refreshFlashRoomUi();
+            if (!dealOpeningCard()) return;
+            sendFlashState();
+            sendFlashScores();
+            saveHostRoom();
+        }
+
+        function restoreSavedHostSession(saved) {
+            hostToken = saved.hostToken;
+            roomCode = saved.code;
+            flashWaiting = !!saved.waiting;
+            teamGameEnabled = true;
+            teamGameActive = true;
+            teamGameMode = saved.teamGameMode === 'rotation' ? 'rotation' : 'free-for-all';
+            numTeams = saved.numTeams || 2;
+            teamNames = Array.isArray(saved.teamNames) ? saved.teamNames.slice() : ['Team A', 'Team B'];
+            scores = saved.scores && typeof saved.scores === 'object' ? saved.scores : {};
+            sessionLimit = saved.sessionLimit || 10;
+            sessionShownCount = saved.sessionShownCount || 0;
+            cardsPerTeam = saved.cardsPerTeam || 0;
+            rotationStartTeamIndex = saved.rotationStartTeamIndex || 1;
+            activeTeamIndex = saved.activeTeamIndex || 1;
+            cardHistory = (saved.cardHistory || []).filter(Boolean);
+            historyIndex = typeof saved.historyIndex === 'number' ? saved.historyIndex : 0;
+            sessionDealtCardIds = new Set(saved.sessionDealtCardIds || []);
+            fullPool = (saved.fullPool || []).filter(Boolean);
+            currentQuestions = fullPool;
+            sessionActive = true;
+            guestMode = false;
+            hostClosing = false;
+            hostAway = false;
+            enterPlayScreen();
+            renderScoreBar();
+            if (!flashWaiting && cardHistory.length) {
+                updateCard();
+                if (saved.flipped) {
+                    const flipEl = document.getElementById('flip-card');
+                    if (flipEl) flipEl.classList.add('flipped');
+                }
+            }
+            connectHostSocket(true);
+            refreshFlashRoomUi();
+        }
+
+        async function resumeHostRoom() {
+            const saved = loadHostRoom();
+            if (!saved || typeof openRoomSocket !== 'function' || typeof roomsConfigured !== 'function' || !roomsConfigured()) {
+                return false;
+            }
+            restoreSavedHostSession(saved);
+            return true;
+        }
+
+        function joinAsGuest(code) {
+            if (typeof openRoomSocket !== 'function' || typeof roomsConfigured !== 'function' || !roomsConfigured()) {
+                showPlaySetupError('Join rooms are not available yet.');
+                return;
+            }
+            guestMode = true;
+            teamGameActive = true;
+            flashWaiting = true;
+            hostAway = false;
+            sessionActive = true;
+            document.body.classList.add('play-guest');
+            enterPlayScreen();
+            renderScoreBar();
+            refreshFlashRoomUi();
+            try {
+                roomCode = typeof normalizeRoomCode === 'function' ? normalizeRoomCode(code) : String(code || '').toUpperCase();
+                roomSession = openRoomSocket({
+                    code: roomCode,
+                    role: 'guest',
+                    onEvent: onGuestRoomEvent,
+                    onClose: function () {
+                        if (!roomSession || !guestMode) return;
+                        roomSession = null;
+                        showFlashLeave('Disconnected', 'The room closed, or the host left.', true);
+                    },
+                    onError: function () {
+                        showFlashLeave('Could not join', 'Check the code and try again.', true);
+                    }
+                });
+            } catch (e) {
+                guestMode = false;
+                document.body.classList.remove('play-guest');
+                showPlaySetupError(e.message || 'Could not join that room.');
+            }
+        }
+
+        function bindFlashRoomUi() {
+            const startBtn = document.getElementById('flash-ready-start');
+            const inviteBtn = document.getElementById('flash-ready-invite');
+            const cancelBtn = document.getElementById('flash-ready-cancel');
+            const barInvite = document.getElementById('flash-invite');
+            const barQr = document.getElementById('flash-bar-qr');
+            const leaveOk = document.getElementById('flash-leave-ok');
+            if (startBtn) startBtn.addEventListener('click', beginFlashRound);
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', function () {
+                    closeRoomSession(true);
+                    backToSelection();
+                });
+            }
+            function openInvite() {
+                if (guestMode || !roomCode) return;
+                openJoinInvite(roomCode, { blurb: flashInviteBlurb() });
+            }
+            if (inviteBtn) inviteBtn.addEventListener('click', openInvite);
+            if (barInvite) barInvite.addEventListener('click', openInvite);
+            if (barQr) barQr.addEventListener('click', openInvite);
+            if (typeof bindJoinInviteModal === 'function') {
+                bindJoinInviteModal(function () { return roomCode; }, 'Join Flashcards');
+            }
+            if (leaveOk) {
+                leaveOk.addEventListener('click', function () {
+                    const modal = document.getElementById('flash-leave-modal');
+                    if (modal) modal.classList.add('hidden');
+                    if (guestMode || (modal && modal.dataset.goJoin === '1')) {
+                        window.location.href = 'join.html';
+                        return;
+                    }
+                    closeRoomSession(true);
+                    backToSelection();
+                });
+            }
+            window.addEventListener('pagehide', function () {
+                if (!guestMode && roomCode && hostToken) saveHostRoom();
+            });
+        }
+
+        async function startStudy() {
+            if (guestMode) return;
             if (getSelectedSections().length === 0) return;
 
+            showPlaySetupError('');
             sessionActive = true;
             resolveTeamSetup();
 
@@ -1011,6 +1551,9 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             }
             resolveSessionLimit(roundSize);
             sessionDealtCardIds = new Set();
+            sessionShownCount = 0;
+            cardHistory = [];
+            historyIndex = -1;
             if (isRotationMode()) {
                 resolveRotationStartTeam();
             } else {
@@ -1018,56 +1561,48 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             }
             activeTeamIndex = rotationStartTeamIndex;
 
-            if (isStudyMode()) {
-                initStudySession();
-                if (studyRotationQueue.length === 0) {
-                    alert('No cards available in this selection.');
-                    return;
-                }
-                const firstCard = pickRandomCard(studyRotationQueue);
-                cardHistory = [firstCard];
-                historyIndex = 0;
-            } else {
-                const unseen = getUnseenCards(fullPool);
-                const startPool = unseen.length > 0 ? unseen : fullPool;
-                const firstCard = pickRandomCard(startPool);
-
-                cardHistory = [firstCard];
-                historyIndex = 0;
-
-                if (!isCardSeen(firstCard)) {
-                    sessionShownCount = 1;
-                    sessionDealtCardIds.add(firstCard.id);
-                } else {
-                    sessionShownCount = 0;
-                }
-            }
-
             scores = {};
             for (let i = 1; i <= numTeams; i++) scores[i] = 0;
 
-            document.getElementById('selection-screen').classList.add('hidden');
-            document.getElementById('study-screen').classList.remove('hidden');
-            setMobileStartBarVisible(false);
-
-            syncActiveTeamFromCardCount();
-            renderScoreBar();
-            updateCard();
-
-            if (isTeamMode() && isCardSeen(firstCard)) {
-                const skipWho = isRotationMode() ? teamNames[activeTeamIndex - 1] : 'a team';
-                showMessage('Starting card was already seen. Tap Skip under ' + skipWho + ' for a different question.');
-            } else if (isRotationMode()) {
-                const randomNote = isRandomRotationStartEnabled() ? ' (random start)' : '';
-                showMessage(teamNames[activeTeamIndex - 1] + ' goes first' + randomNote + '. Each team gets ' + cardsPerTeam + ' cards (' + sessionLimit + ' total).');
-            } else if (isStudyMode()) {
-                const unseen = getUnseenCards(fullPool);
-                if (unseen.length === 0) {
-                    showMessage("You've seen every card in this selection. Reviewing cards until you mark them learned.");
-                } else {
-                    showMessage('Tap + when you know a card · tap − to keep it in rotation.');
+            const withOthers = teamGameEnabled && document.getElementById('flash-with-others') &&
+                document.getElementById('flash-with-others').checked;
+            if (withOthers) {
+                if (typeof createRoom !== 'function' || typeof openRoomSocket !== 'function' ||
+                    typeof roomsConfigured !== 'function' || !roomsConfigured()) {
+                    showPlaySetupError('Join rooms are not available yet. Use this device only, or try again later.');
+                    sessionActive = false;
+                    return;
                 }
+                setStartButtonsEnabled(false);
+                try {
+                    const created = await createRoom({ game: 'flash' });
+                    hostClosing = false;
+                    hostReconnectTries = 0;
+                    hostToken = created.hostToken;
+                    roomCode = created.code;
+                    guestCount = 0;
+                    flashWaiting = true;
+                    connectHostSocket(false);
+                    saveHostRoom();
+                } catch (e) {
+                    showPlaySetupError(e.message || 'Could not open a join room.');
+                    sessionActive = false;
+                    setStartButtonsEnabled(true);
+                    return;
+                }
+                setStartButtonsEnabled(true);
+                enterPlayScreen();
+                renderScoreBar();
+                refreshFlashRoomUi();
+                sendFlashState();
+                sendFlashScores();
+                return;
             }
+
+            closeRoomSession(false);
+            flashWaiting = false;
+            enterPlayScreen();
+            dealOpeningCard();
         }
 
         function buildTeamScorePanel(teamIndex, { isActive = false, isInactive = false } = {}) {
@@ -1083,7 +1618,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 div.style.boxShadow = '0 0 0 3px ' + c.accent + ', 0 0 20px ' + c.border + '66, 0 4px 14px rgba(0,0,0,0.35)';
             }
 
-            const showSkip = isTeamMode() && (!isRotationMode() || teamIndex === activeTeamIndex);
+            const showSkip = !guestMode && isTeamMode() && (!isRotationMode() || teamIndex === activeTeamIndex);
             const lightBtnText = c.skipText || '#fff';
             const plusBtnStyle = c.skipText
                 ? 'background-color:' + c.border + ';color:' + c.skipText
@@ -1097,14 +1632,17 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             const scoreBtnClass = isRotationMode() && !isActive
                 ? 'opacity-40 cursor-not-allowed'
                 : '';
+            const controls = guestMode
+                ? ''
+                : `<div class="score-panel-controls flex justify-between gap-2 ${scoreBtnClass}">
+                    <button onclick="awardPoint(${teamIndex}, -1)" class="flex-1 bg-red-700 hover:bg-red-800 text-white text-xs py-1 rounded-lg">−</button>
+                    <button onclick="awardPoint(${teamIndex}, 1)" class="flex-1 text-xs py-1 rounded-lg font-medium" style="${plusBtnStyle}">+</button>
+                </div>`;
             div.innerHTML = `
                 ${turnLabel}
                 <div class="score-panel-name" style="color:${c.accent}">${teamNames[teamIndex - 1]}</div>
                 <div id="score-${teamIndex}" class="score-panel-score" style="color:${c.score}">${scores[teamIndex]}</div>
-                <div class="score-panel-controls flex justify-between gap-2 ${scoreBtnClass}">
-                    <button onclick="awardPoint(${teamIndex}, -1)" class="flex-1 bg-red-700 hover:bg-red-800 text-white text-xs py-1 rounded-lg">−</button>
-                    <button onclick="awardPoint(${teamIndex}, 1)" class="flex-1 text-xs py-1 rounded-lg font-medium" style="${plusBtnStyle}">+</button>
-                </div>
+                ${controls}
                 ${skipBtn}
             `;
             return div;
@@ -1142,6 +1680,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         }
 
         function awardPoint(team, change) {
+            if (guestMode) return;
             if (isRotationMode() && team !== activeTeamIndex) {
                 showMessage('Only ' + teamNames[activeTeamIndex - 1] + ' can score on this card.');
                 return;
@@ -1152,6 +1691,8 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
             // Play sound
             playPointSound(change > 0);
+            sendFlashScores();
+            saveHostRoom();
         }
 
         function playPointSound(isPositive) {
@@ -1179,6 +1720,9 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
 
         function backToSelection() {
             stopCardAudio();
+            if (isHostingFlash()) closeRoomSession(true);
+            flashWaiting = false;
+            refreshFlashRoomUi();
             sessionActive = false;
             document.getElementById('study-screen').classList.add('hidden');
             document.getElementById('selection-screen').classList.remove('hidden');
@@ -1257,14 +1801,19 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             stopCardAudio();
             syncCardAudioButtons();
             syncReplayPronunciationButton(false);
+            sendFlashState();
+            saveHostRoom();
         }
 
         function flipCard() {
+            if (guestMode) return;
             const el = document.getElementById('flip-card');
             el.classList.toggle('flipped');
             stopCardAudio();
             const showingAnswer = el.classList.contains('flipped');
             syncReplayPronunciationButton(showingAnswer);
+            sendFlashState();
+            saveHostRoom();
             if (!showingAnswer) return;
             const card = getCurrentCard();
             const speech = packSpeechConfig(currentPack);
@@ -1286,6 +1835,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         }
 
         function showHint() {
+            if (guestMode) return;
             const card = getCurrentCard();
             if (!card) return;
             const a = String(card.a || '');
@@ -1311,6 +1861,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         }
 
         function endRound() {
+            if (guestMode) return;
             if (isTeamMode() && !isGameRoundComplete()) {
                 const dealt = sessionShownCount;
                 const total = sessionLimit;
@@ -1354,16 +1905,24 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             }
             document.getElementById('final-scores').innerHTML = html;
             document.getElementById('end-round-modal').classList.remove('hidden');
+            sendFlashScores();
+            sendFlashState({ results: true });
+            saveHostRoom();
         }
 
         function closeEndRoundModal() {
             document.getElementById('end-round-modal').classList.add('hidden');
             scores = {};
             for (let i = 1; i <= numTeams; i++) scores[i] = 0;
+            if (guestMode) {
+                window.location.href = 'join.html';
+                return;
+            }
             backToSelection();
         }
 
         function nextCard() {
+            if (guestMode) return;
             stopCardAudio();
             if (isTeamMode()) {
                 advanceScoringCard();
@@ -1387,6 +1946,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         }
 
         function previousCard() {
+            if (guestMode) return;
             stopCardAudio();
             if (historyIndex > 0) {
                 historyIndex--;

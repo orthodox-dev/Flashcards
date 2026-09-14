@@ -21,6 +21,18 @@ let activeClue = null;
 let answerRevealed = false;
 let penalizedTeams = {};
 let gameActive = false;
+let guestMode = false;
+let jpWaiting = false;
+let roomSession = null;
+let roomCode = "";
+let guestCount = 0;
+let hostToken = "";
+let hostClosing = false;
+let hostReconnectTimer = null;
+let hostReconnectTries = 0;
+let hostAway = false;
+let packQuery = { source: "official", mode: "bible", pack: "" };
+const HOST_ROOM_KEY = "sbs-jeop-host";
 
 function shuffle(list) {
     const arr = list.slice();
@@ -298,10 +310,12 @@ function renderBoard() {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'jp-cell' + (cell.used ? ' used' : '');
-            btn.disabled = !!cell.used;
+            btn.disabled = !!cell.used || guestMode || jpWaiting;
             if (!cell.used) {
                 btn.textContent = cell.value;
-                btn.addEventListener('click', function () { openClue(colIndex, row); });
+                if (!guestMode && !jpWaiting) {
+                    btn.addEventListener('click', function () { openClue(colIndex, row); });
+                }
             }
             grid.appendChild(btn);
         });
@@ -320,14 +334,18 @@ function showBoard() {
 
 function hideBoard() {
     gameActive = false;
+    jpWaiting = false;
     document.body.classList.remove('jp-playing');
+    document.body.classList.remove('jp-guest');
     document.getElementById('setup-screen').hidden = false;
     document.getElementById('mobile-start-bar').classList.remove('hidden');
     document.getElementById('board-screen').classList.remove('is-open');
     document.getElementById('jp-overlay').classList.add('hidden');
+    refreshJpRoomUi();
 }
 
 function startGame() {
+    if (guestMode) return;
     const selected = getSelectedSections();
     if (selected.length !== BOARD_CATEGORIES) return;
     const short = selected.filter(function (name) { return !isPlayableSection(name); });
@@ -335,10 +353,60 @@ function startGame() {
     resolveTeamNames();
     scores = teamNames.map(function () { return 0; });
     buildBoard(selected);
+    const withOthers = document.getElementById('jp-with-others') && document.getElementById('jp-with-others').checked;
+    if (withOthers) {
+        startHostedGame();
+        return;
+    }
+    closeRoomSession(false);
+    jpWaiting = false;
     showBoard();
+    sendJeopState();
+    sendJeopScores();
+}
+
+async function startHostedGame() {
+    showSetupError('');
+    if (typeof createRoom !== 'function' || typeof openRoomSocket !== 'function' ||
+        typeof roomsConfigured !== 'function' || !roomsConfigured()) {
+        showSetupError('Join rooms are not available yet. Use this device only, or try again later.');
+        return;
+    }
+    setStartButtonsEnabled(false);
+    try {
+        const created = await createRoom({ game: 'jeop' });
+        hostClosing = false;
+        hostReconnectTries = 0;
+        hostToken = created.hostToken;
+        roomCode = created.code;
+        guestCount = 0;
+        jpWaiting = true;
+        connectHostSocket(false);
+        saveHostRoom();
+    } catch (e) {
+        showSetupError(e.message || 'Could not open a join room.');
+        setStartButtonsEnabled(true);
+        return;
+    }
+    setStartButtonsEnabled(true);
+    showBoard();
+    refreshJpRoomUi();
+    sendJeopState();
+    sendJeopScores();
+}
+
+function beginJpGame() {
+    if (guestMode || !jpWaiting) return;
+    jpWaiting = false;
+    refreshJpRoomUi();
+    renderBoard();
+    sendJeopState();
+    sendJeopScores();
+    saveHostRoom();
 }
 
 function openClue(colIndex, row) {
+    if (guestMode || jpWaiting) return;
     const col = board[colIndex];
     const cell = col && col.cells[row];
     if (!cell || cell.used) return;
@@ -362,15 +430,19 @@ function openClue(colIndex, row) {
     document.getElementById('jp-show-answer').classList.remove('hidden');
     document.getElementById('jp-award').classList.add('hidden');
     document.getElementById('jp-overlay').classList.remove('hidden');
+    sendJeopState();
+    saveHostRoom();
 }
 
 function revealAnswer() {
-    if (!activeClue) return;
+    if (guestMode || !activeClue) return;
     answerRevealed = true;
     document.getElementById('jp-overlay-answer').classList.remove('hidden');
     document.getElementById('jp-show-answer').classList.add('hidden');
     renderAwardButtons();
     document.getElementById('jp-award').classList.remove('hidden');
+    sendJeopState();
+    saveHostRoom();
 }
 
 function renderAwardButtons() {
@@ -407,31 +479,37 @@ function renderAwardButtons() {
 }
 
 function scoreTeam(index, sign) {
-    if (!activeClue || !answerRevealed) return;
+    if (guestMode || !activeClue || !answerRevealed) return;
     if (sign < 0) {
         if (penalizedTeams[index]) return;
         penalizedTeams[index] = true;
         scores[index] += -activeClue.value;
         renderScores();
         renderAwardButtons();
+        sendJeopScores();
+        saveHostRoom();
         return;
     }
     scores[index] += activeClue.value;
     renderScores();
+    sendJeopScores();
     closeClue();
 }
 
 function closeClue() {
+    if (guestMode) return;
     activeClue = null;
     answerRevealed = false;
     document.getElementById('jp-overlay').classList.add('hidden');
+    sendJeopState();
+    saveHostRoom();
     if (unusedCount() === 0) {
         showResults();
     }
 }
 
 function requestEndGame() {
-    if (!gameActive) return;
+    if (guestMode || !gameActive) return;
     const left = unusedCount();
     if (left === 0) {
         showResults();
@@ -453,8 +531,12 @@ function confirmEndGame() {
 
 function showResults() {
     gameActive = false;
+    jpWaiting = false;
     document.getElementById('jp-overlay').classList.add('hidden');
     document.getElementById('end-round-confirm-modal').classList.add('hidden');
+    sendJeopScores();
+    sendJeopState({ results: true });
+    saveHostRoom();
     const ranked = teamNames.map(function (name, index) {
         return { name: name, score: scores[index], color: teamColor(index) };
     }).sort(function (a, b) { return b.score - a.score; });
@@ -481,10 +563,486 @@ function showResults() {
 
 function playAgain() {
     document.getElementById('end-round-modal').classList.add('hidden');
+    if (guestMode) {
+        window.location.href = 'join.html';
+        return;
+    }
+    closeRoomSession(true);
     hideBoard();
     board = [];
     scores = [];
     activeClue = null;
+}
+
+function isHostingJeop() {
+    return !guestMode && !!roomCode && !!hostToken;
+}
+
+function jpInviteBlurb() {
+    return 'Scan the QR, or copy and send the link. Guests see the board and clues; the answer appears when you reveal it.';
+}
+
+function refreshJpRoomUi() {
+    const hostBar = document.getElementById('jp-host-bar');
+    if (hostBar) hostBar.hidden = !isHostingJeop();
+    if (typeof updateJoinHostBadge === 'function') {
+        updateJoinHostBadge('jp', {
+            guest: guestMode,
+            code: roomCode,
+            guestCount: guestCount
+        });
+    }
+    if (typeof updateJoinReady === 'function') {
+        updateJoinReady('jp', {
+            waiting: jpWaiting,
+            guest: guestMode,
+            hostAway: hostAway,
+            code: roomCode,
+            guestCount: guestCount
+        });
+    }
+}
+
+function sendJeopState(extra) {
+    extra = extra || {};
+    if (guestMode || !roomSession || roomSession.role !== 'host') return;
+    const payload = {
+        type: 'jeop',
+        waiting: !!jpWaiting,
+        results: !!extra.results,
+        packTitle: (currentPack && currentPack.title) || 'Jeopardy'
+    };
+    if (!jpWaiting) {
+        payload.categories = board.map(function (col) { return col.name; });
+        payload.cells = [];
+        for (let row = 0; row < BOARD_ROWS; row++) {
+            board.forEach(function (col) {
+                const cell = col.cells[row];
+                payload.cells.push({ used: !!(cell && cell.used), value: cell ? cell.value : 0 });
+            });
+        }
+        if (activeClue) {
+            payload.overlay = {
+                open: true,
+                revealed: !!answerRevealed,
+                category: activeClue.category,
+                value: activeClue.value,
+                q: (activeClue.card && activeClue.card.q) || ''
+            };
+            if (answerRevealed && activeClue.card) payload.overlay.a = activeClue.card.a || '';
+        } else {
+            payload.overlay = { open: false };
+        }
+    }
+    roomSession.send(payload);
+}
+
+function sendJeopScores() {
+    if (guestMode || !roomSession || roomSession.role !== 'host') return;
+    const teams = teamNames.map(function (name, i) {
+        return { name: name, score: scores[i] || 0 };
+    });
+    if (!teams.length) return;
+    roomSession.send({ type: 'scores', teams: teams });
+}
+
+function serializeJpBoard() {
+    return board.map(function (col) {
+        return {
+            name: col.name,
+            cells: col.cells.map(function (cell) {
+                return {
+                    value: cell.value,
+                    used: !!cell.used,
+                    q: cell.card ? cell.card.q : '',
+                    a: cell.card ? cell.card.a : '',
+                    id: cell.card ? cell.card.id : ''
+                };
+            })
+        };
+    });
+}
+
+function restoreJpBoard(savedBoard) {
+    board = (savedBoard || []).map(function (col) {
+        return {
+            name: col.name,
+            cells: (col.cells || []).map(function (cell) {
+                return {
+                    value: cell.value,
+                    used: !!cell.used,
+                    card: { id: cell.id, q: cell.q, a: cell.a }
+                };
+            })
+        };
+    });
+}
+
+function saveHostRoom() {
+    if (guestMode || !roomCode || !hostToken) return;
+    try {
+        sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify({
+            code: roomCode,
+            hostToken: hostToken,
+            source: packQuery.source,
+            mode: packQuery.mode,
+            pack: packQuery.pack,
+            waiting: jpWaiting,
+            teamNames: teamNames,
+            scores: scores,
+            board: serializeJpBoard(),
+            activeClue: activeClue ? {
+                colIndex: activeClue.colIndex,
+                row: activeClue.row,
+                category: activeClue.category,
+                value: activeClue.value,
+                q: activeClue.card ? activeClue.card.q : '',
+                a: activeClue.card ? activeClue.card.a : '',
+                id: activeClue.card ? activeClue.card.id : ''
+            } : null,
+            answerRevealed: answerRevealed,
+            penalizedTeams: penalizedTeams,
+            savedAt: Date.now()
+        }));
+    } catch (e) { /* ignore quota */ }
+}
+
+function loadHostRoom() {
+    try {
+        const raw = sessionStorage.getItem(HOST_ROOM_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !data.code || !data.hostToken) return null;
+        if (data.savedAt && Date.now() - data.savedAt > 4 * 60 * 60 * 1000) {
+            sessionStorage.removeItem(HOST_ROOM_KEY);
+            return null;
+        }
+        return data;
+    } catch (e) {
+        return null;
+    }
+}
+
+function clearHostRoom() {
+    try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (e) { /* ignore */ }
+}
+
+function connectHostSocket(resume) {
+    if (typeof openRoomSocket !== 'function' || !roomCode || !hostToken) return;
+    roomSession = openRoomSocket({
+        code: roomCode,
+        role: 'host',
+        hostToken: hostToken,
+        onEvent: onHostRoomEvent,
+        onClose: onHostRoomClose,
+        onOpen: function () {
+            hostReconnectTries = 0;
+            sendJeopState();
+            sendJeopScores();
+            saveHostRoom();
+        },
+        onError: function () {
+            if (resume) hostRoomLost();
+        }
+    });
+}
+
+function scheduleHostReconnect() {
+    if (hostClosing || guestMode || !roomCode || !hostToken) return;
+    if (hostReconnectTimer) return;
+    hostReconnectTries += 1;
+    if (hostReconnectTries > 8) {
+        hostRoomLost();
+        return;
+    }
+    hostReconnectTimer = setTimeout(function () {
+        hostReconnectTimer = null;
+        if (hostClosing || roomSession || !hostToken) return;
+        connectHostSocket(true);
+    }, 400 * hostReconnectTries);
+}
+
+function showJpLeave(title, text, goJoin) {
+    const titleEl = document.getElementById('jp-leave-title');
+    const textEl = document.getElementById('jp-leave-text');
+    const modal = document.getElementById('jp-leave-modal');
+    if (titleEl) titleEl.textContent = title || 'Room ended';
+    if (textEl) textEl.textContent = text || 'This room is no longer available.';
+    if (modal) {
+        modal.dataset.goJoin = goJoin ? '1' : '';
+        modal.classList.remove('hidden');
+    }
+}
+
+function hostRoomLost() {
+    clearHostRoom();
+    hostToken = '';
+    showJpLeave('Room ended', 'This room is no longer available. Start again from setup.', false);
+}
+
+function closeRoomSession(end) {
+    if (end) hostClosing = true;
+    if (hostReconnectTimer) {
+        clearTimeout(hostReconnectTimer);
+        hostReconnectTimer = null;
+    }
+    const session = roomSession;
+    roomSession = null;
+    if (end) {
+        if (session && session.role === 'host') session.send({ type: 'ended' });
+        clearHostRoom();
+        hostToken = '';
+        roomCode = '';
+        guestCount = 0;
+    }
+    if (session) session.close();
+    refreshJpRoomUi();
+}
+
+function onHostRoomEvent(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'guests') {
+        guestCount = typeof msg.n === 'number' ? msg.n : 0;
+        refreshJpRoomUi();
+        return;
+    }
+    if (msg.type === 'need-snapshot') {
+        sendJeopState();
+        sendJeopScores();
+    }
+}
+
+function onHostRoomClose() {
+    if (hostClosing) return;
+    roomSession = null;
+    if (guestMode || !hostToken || !roomCode) return;
+    scheduleHostReconnect();
+}
+
+function applyGuestScores(msg) {
+    const teams = Array.isArray(msg.teams) ? msg.teams.slice(0, 4) : [];
+    if (!teams.length) return;
+    teamNames = teams.map(function (t, i) {
+        const name = t && typeof t.name === 'string' ? t.name.trim().slice(0, 24) : '';
+        return name || ('Team ' + (i + 1));
+    });
+    scores = teams.map(function (t) {
+        const n = t && typeof t.score === 'number' ? t.score : parseInt(t && t.score, 10);
+        return Number.isFinite(n) ? n : 0;
+    });
+    renderScores();
+}
+
+function applyGuestOverlay(overlay) {
+    const overlayEl = document.getElementById('jp-overlay');
+    if (!overlay || !overlay.open) {
+        if (overlayEl) overlayEl.classList.add('hidden');
+        return;
+    }
+    document.getElementById('jp-overlay-meta').textContent =
+        (overlay.category || '') + (overlay.value ? ' · ' + overlay.value : '');
+    document.getElementById('jp-overlay-clue').textContent = overlay.q || '';
+    const answerEl = document.getElementById('jp-overlay-answer');
+    if (overlay.revealed) {
+        answerEl.textContent = overlay.a || '';
+        answerEl.classList.remove('hidden');
+    } else {
+        answerEl.textContent = '';
+        answerEl.classList.add('hidden');
+    }
+    document.getElementById('jp-show-answer').classList.add('hidden');
+    document.getElementById('jp-award').classList.add('hidden');
+    overlayEl.classList.remove('hidden');
+}
+
+function applyGuestJeop(msg) {
+    hostAway = false;
+    jpWaiting = !!msg.waiting;
+    refreshJpRoomUi();
+    if (msg.packTitle) {
+        document.title = msg.packTitle + ' · Jeopardy';
+    }
+    if (msg.results) {
+        showGuestResults();
+        return;
+    }
+    if (jpWaiting) return;
+    const cats = Array.isArray(msg.categories) ? msg.categories : [];
+    const cells = Array.isArray(msg.cells) ? msg.cells : [];
+    board = cats.map(function (name, colIndex) {
+        return {
+            name: name,
+            cells: [0, 1, 2, 3, 4].map(function (row) {
+                const cell = cells[row * cats.length + colIndex] || {};
+                return { value: cell.value || VALUES[row], used: !!cell.used, card: null };
+            })
+        };
+    });
+    renderBoard();
+    applyGuestOverlay(msg.overlay);
+}
+
+function showGuestResults() {
+    const ranked = teamNames.map(function (name, index) {
+        return { name: name, score: scores[index], color: teamColor(index) };
+    }).sort(function (a, b) { return b.score - a.score; });
+    const wrap = document.getElementById('final-scores');
+    wrap.innerHTML = '';
+    ranked.forEach(function (row) {
+        const line = document.createElement('p');
+        line.style.color = row.color.accent;
+        line.textContent = row.name + ' · ' + row.score;
+        wrap.appendChild(line);
+    });
+    document.getElementById('jp-overlay').classList.add('hidden');
+    document.getElementById('end-round-modal').classList.remove('hidden');
+}
+
+function onGuestRoomEvent(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'jeop') {
+        applyGuestJeop(msg);
+        return;
+    }
+    if (msg.type === 'scores') {
+        applyGuestScores(msg);
+        return;
+    }
+    if (msg.type === 'host-away') {
+        hostAway = true;
+        refreshJpRoomUi();
+        return;
+    }
+    if (msg.type === 'host-back') {
+        hostAway = false;
+        refreshJpRoomUi();
+        return;
+    }
+    if (msg.type === 'ended') {
+        closeRoomSession(false);
+        showJpLeave('The host ended this game', 'Ask for a new code if they start again.', true);
+    }
+}
+
+function restoreSavedHostSession(saved) {
+    hostToken = saved.hostToken;
+    roomCode = saved.code;
+    jpWaiting = !!saved.waiting;
+    teamNames = Array.isArray(saved.teamNames) ? saved.teamNames.slice() : ['Team A', 'Team B'];
+    scores = Array.isArray(saved.scores) ? saved.scores.slice() : teamNames.map(function () { return 0; });
+    restoreJpBoard(saved.board);
+    answerRevealed = !!saved.answerRevealed;
+    penalizedTeams = saved.penalizedTeams || {};
+    if (saved.activeClue) {
+        const clue = saved.activeClue;
+        activeClue = {
+            colIndex: clue.colIndex,
+            row: clue.row,
+            category: clue.category,
+            value: clue.value,
+            card: { id: clue.id, q: clue.q, a: clue.a }
+        };
+    } else {
+        activeClue = null;
+    }
+    guestMode = false;
+    hostClosing = false;
+    hostAway = false;
+    showBoard();
+    if (activeClue) {
+        document.getElementById('jp-overlay-meta').textContent = activeClue.category + ' · ' + activeClue.value;
+        document.getElementById('jp-overlay-clue').textContent = (activeClue.card && activeClue.card.q) || '';
+        const answerEl = document.getElementById('jp-overlay-answer');
+        answerEl.textContent = (activeClue.card && activeClue.card.a) || '';
+        if (answerRevealed) {
+            answerEl.classList.remove('hidden');
+            document.getElementById('jp-show-answer').classList.add('hidden');
+            renderAwardButtons();
+            document.getElementById('jp-award').classList.remove('hidden');
+        } else {
+            answerEl.classList.add('hidden');
+            document.getElementById('jp-show-answer').classList.remove('hidden');
+            document.getElementById('jp-award').classList.add('hidden');
+        }
+        document.getElementById('jp-overlay').classList.remove('hidden');
+    }
+    connectHostSocket(true);
+    refreshJpRoomUi();
+}
+
+function joinAsGuest(code) {
+    if (typeof openRoomSocket !== 'function' || typeof roomsConfigured !== 'function' || !roomsConfigured()) {
+        showSetupError('Join rooms are not available yet.');
+        return;
+    }
+    guestMode = true;
+    jpWaiting = true;
+    hostAway = false;
+    document.body.classList.add('jp-guest');
+    showBoard();
+    refreshJpRoomUi();
+    try {
+        roomCode = typeof normalizeRoomCode === 'function' ? normalizeRoomCode(code) : String(code || '').toUpperCase();
+        roomSession = openRoomSocket({
+            code: roomCode,
+            role: 'guest',
+            onEvent: onGuestRoomEvent,
+            onClose: function () {
+                if (!roomSession || !guestMode) return;
+                roomSession = null;
+                showJpLeave('Disconnected', 'The room closed, or the host left.', true);
+            },
+            onError: function () {
+                showJpLeave('Could not join', 'Check the code and try again.', true);
+            }
+        });
+    } catch (e) {
+        guestMode = false;
+        document.body.classList.remove('jp-guest');
+        hideBoard();
+        showSetupError(e.message || 'Could not join that room.');
+    }
+}
+
+function bindJpRoomUi() {
+    const startBtn = document.getElementById('jp-ready-start');
+    const inviteBtn = document.getElementById('jp-ready-invite');
+    const cancelBtn = document.getElementById('jp-ready-cancel');
+    const barInvite = document.getElementById('jp-invite');
+    const barQr = document.getElementById('jp-bar-qr');
+    const leaveOk = document.getElementById('jp-leave-ok');
+    function openInvite() {
+        if (guestMode || !roomCode) return;
+        openJoinInvite(roomCode, { blurb: jpInviteBlurb() });
+    }
+    if (startBtn) startBtn.addEventListener('click', beginJpGame);
+    if (inviteBtn) inviteBtn.addEventListener('click', openInvite);
+    if (barInvite) barInvite.addEventListener('click', openInvite);
+    if (barQr) barQr.addEventListener('click', openInvite);
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function () {
+            closeRoomSession(true);
+            hideBoard();
+        });
+    }
+    if (typeof bindJoinInviteModal === 'function') {
+        bindJoinInviteModal(function () { return roomCode; }, 'Join Jeopardy');
+    }
+    if (leaveOk) {
+        leaveOk.addEventListener('click', function () {
+            const modal = document.getElementById('jp-leave-modal');
+            if (modal) modal.classList.add('hidden');
+            if (guestMode || (modal && modal.dataset.goJoin === '1')) {
+                window.location.href = 'join.html';
+                return;
+            }
+            closeRoomSession(true);
+            hideBoard();
+        });
+    }
+    window.addEventListener('pagehide', function () {
+        if (!guestMode && roomCode && hostToken) saveHostRoom();
+    });
 }
 
 function showSetupError(message) {
@@ -495,15 +1053,28 @@ function showSetupError(message) {
 }
 
 async function initJeopardy() {
+    bindJpRoomUi();
     const params = new URLSearchParams(window.location.search);
-    const source = params.get('source') || 'official';
-    currentModeId = params.get('mode') || 'bible';
-    const packId = params.get('pack');
+    const roomParam = params.get('room');
+    if (roomParam) {
+        joinAsGuest(roomParam);
+        return;
+    }
+    const saved = loadHostRoom();
+    const source = (saved && saved.source) || params.get('source') || 'official';
+    currentModeId = (saved && saved.mode) || params.get('mode') || 'bible';
+    const packId = (saved && saved.pack) || params.get('pack');
+    packQuery = { source: source, mode: currentModeId, pack: packId || '' };
     const back = document.getElementById('back-to-packs');
     const resultsBack = document.getElementById('results-back');
     const packsHref = 'mode.html?mode=' + encodeURIComponent(currentModeId) + '&game=jeopardy';
     if (back) back.href = packsHref;
-    if (resultsBack) resultsBack.href = packsHref;
+    if (resultsBack) {
+        resultsBack.href = packsHref;
+        resultsBack.addEventListener('click', function () {
+            closeRoomSession(true);
+        });
+    }
 
     try {
         currentPack = await resolvePlayPack(source, currentModeId, packId);
@@ -517,6 +1088,7 @@ async function initJeopardy() {
         updateTeamNameInputs();
         setCategoryPickerExpanded(false);
         updateSelectionSummary();
+        if (saved) restoreSavedHostSession(saved);
     } catch (err) {
         showSetupError(err.message || 'Could not load this pack.');
         setStartButtonsEnabled(false);

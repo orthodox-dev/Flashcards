@@ -15,11 +15,28 @@ function normalizeRoomCode(value) {
         .slice(0, 4);
 }
 
-async function createRoom() {
+function normalizeGameKind(value) {
+    if (value === "flash" || value === "jeop" || value === "pict") return value;
+    return "pict";
+}
+
+function guestPageForGame(game) {
+    if (game === "flash") return "play.html";
+    if (game === "jeop") return "jeopardy.html";
+    return "drawing.html";
+}
+
+async function createRoom(opts) {
+    opts = opts || {};
     if (!roomsConfigured()) {
         throw new Error("Join rooms are not configured on this site yet.");
     }
-    const res = await fetch(roomBase() + "/room", { method: "POST" });
+    const game = normalizeGameKind(opts.game);
+    const res = await fetch(roomBase() + "/room", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ game: game })
+    });
     let data = null;
     try {
         data = await res.json();
@@ -29,7 +46,36 @@ async function createRoom() {
     if (!res.ok || !data || !data.code || !data.hostToken) {
         throw new Error("Could not create a join room.");
     }
-    return { code: normalizeRoomCode(data.code), hostToken: data.hostToken };
+    return {
+        code: normalizeRoomCode(data.code),
+        hostToken: data.hostToken,
+        game: normalizeGameKind(data.game || game)
+    };
+}
+
+async function lookupRoom(code) {
+    if (!roomsConfigured()) {
+        throw new Error("Join rooms are not configured on this site yet.");
+    }
+    const id = normalizeRoomCode(code);
+    if (id.length !== 4) throw new Error("Enter the 4-letter room code.");
+    const res = await fetch(roomBase() + "/room/" + encodeURIComponent(id), {
+        method: "GET",
+        cache: "no-cache"
+    });
+    let data = null;
+    try {
+        data = await res.json();
+    } catch (e) {
+        data = null;
+    }
+    if (!res.ok || !data || !data.code) {
+        throw new Error("Unknown room. Check the code and try again.");
+    }
+    return {
+        code: normalizeRoomCode(data.code),
+        game: normalizeGameKind(data.game)
+    };
 }
 
 function openRoomSocket(opts) {

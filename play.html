@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flashcards</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.12.1">
+    <link rel="stylesheet" href="css/app.css?v=4.13.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -20,7 +20,10 @@
             <nav class="app-nav flex flex-wrap justify-center mb-6" aria-label="Main">
                 <a id="back-to-mode" href="index.html">← Packs</a>
                 <a href="index.html">Home</a>
+                <a href="join.html">Join</a>
             </nav>
+
+            <div id="play-setup-error" class="hub-error mb-4" hidden></div>
 
             <div class="panel rounded-2xl shadow px-4 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-6 mb-6 sm:mb-8">
                 <div id="alphabet-chart" hidden class="mb-4">
@@ -131,6 +134,18 @@
                             <option value="4">4 Teams</option>
                         </select>
                         <div id="team-names" class="mt-4 grid grid-cols-2 gap-3"></div>
+                        <fieldset class="pict-audience">
+                            <legend>Who can watch</legend>
+                            <label class="pict-timer-toggle">
+                                <input type="radio" name="flash-audience" id="flash-this-device" value="local" checked>
+                                <span>This device only</span>
+                            </label>
+                            <label class="pict-timer-toggle">
+                                <input type="radio" name="flash-audience" id="flash-with-others" value="join">
+                                <span>Others can join with a code</span>
+                            </label>
+                        </fieldset>
+                        <p class="text-sm text-slate-400 mt-3">People on other devices see the question and scores. The answer appears when you flip the card.</p>
                 </div>
 
                 <button id="start-study-btn" onclick="startStudy()"
@@ -151,6 +166,11 @@
 
         <!-- SCREEN 2: Game Mode -->
         <div id="study-screen" class="hidden">
+            <div id="flash-host-bar" class="flash-host-bar" hidden>
+                <p id="flash-room" class="pict-room" hidden></p>
+                <button type="button" id="flash-bar-qr" class="pict-bar-qr" hidden title="Show join QR" aria-label="Show join QR"></button>
+                <button type="button" id="flash-invite" class="pict-bar-btn" hidden>Invite</button>
+            </div>
             <!-- Fixed Score Bar -->
             <div class="play-score-wrap sticky top-0 z-50 py-3 px-3 mb-4 rounded-2xl">
                 <div id="score-bar" class="grid grid-cols-2 gap-3"></div>
@@ -201,16 +221,62 @@
             </div>
 
             <!-- Controls -->
-            <div class="grid grid-cols-5 gap-2">
+            <div class="play-controls grid grid-cols-5 gap-2">
                 <button onclick="previousCard()" class="col-span-1 theme-button py-4 font-semibold rounded-2xl">←</button>
                 <button onclick="flipCard()" class="col-span-2 theme-button py-4 font-semibold rounded-2xl">Flip Card</button>
                 <button onclick="nextCard()" class="col-span-1 theme-button py-4 font-semibold rounded-2xl">→</button>
                 <button onclick="showHint()" class="col-span-1 theme-button py-4 font-semibold rounded-2xl">💡</button>
             </div>
 
-            <div class="mt-4">
+            <div class="play-end-wrap mt-4">
                 <button onclick="endRound()" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 font-semibold rounded-2xl">End Round</button>
             </div>
+        </div>
+    </div>
+
+    <div id="flash-ready" class="join-ready" hidden>
+        <p id="flash-ready-title" class="pict-ready-title">Waiting for players</p>
+        <p id="flash-ready-code" class="pict-ready-code"></p>
+        <div id="flash-ready-qr" class="pict-ready-qr" aria-hidden="true"></div>
+        <p id="flash-ready-guests" class="pict-ready-guests"></p>
+        <button type="button" id="flash-ready-start" class="pict-ready-start">Start round</button>
+        <button type="button" id="flash-ready-invite" class="pict-bar-btn">Invite</button>
+        <button type="button" id="flash-ready-cancel" class="pict-bar-btn">Cancel</button>
+    </div>
+
+    <div id="join-invite-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold mb-2 text-white">Invite others</h2>
+            <p id="join-invite-blurb" class="text-slate-300 mb-4">Scan the QR, or copy and send the link. Guests see the question; the answer appears when you flip.</p>
+            <div id="join-invite-qr" class="pict-invite-qr" aria-hidden="true"></div>
+            <p id="join-invite-code" class="pict-room"></p>
+            <p id="join-invite-url" class="pict-invite-url"></p>
+            <p id="join-invite-note" class="text-sm text-slate-400 mt-3" hidden></p>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button type="button" id="join-invite-copy"
+                        class="py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                    Copy link
+                </button>
+                <button type="button" id="join-invite-share"
+                        class="py-3 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-2xl text-base touch-manipulation" hidden>
+                    Share
+                </button>
+            </div>
+            <button type="button" id="join-invite-close"
+                    class="w-full mt-3 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <div id="flash-leave-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[65]">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <h2 id="flash-leave-title" class="text-2xl font-bold mb-3 text-white">Room ended</h2>
+            <p id="flash-leave-text" class="text-slate-300 mb-8 leading-relaxed">This room is no longer available.</p>
+            <button type="button" id="flash-leave-ok"
+                    class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-base touch-manipulation">
+                OK
+            </button>
         </div>
     </div>
 
@@ -253,10 +319,13 @@
         </div>
     </div>
 
-    <script src="js/catalog.js?v=4.12.1"></script>
-    <script src="js/pack.js?v=4.12.1"></script>
-    <script src="js/storage.js?v=4.12.1"></script>
-    <script src="js/audio.js?v=4.12.1"></script>
-    <script src="js/play.js?v=4.12.1"></script>
+    <script src="js/qrcode.js?v=4.13.0"></script>
+    <script src="js/catalog.js?v=4.13.0"></script>
+    <script src="js/pack.js?v=4.13.0"></script>
+    <script src="js/storage.js?v=4.13.0"></script>
+    <script src="js/audio.js?v=4.13.0"></script>
+    <script src="js/session.js?v=4.13.0"></script>
+    <script src="js/rooms-ui.js?v=4.13.0"></script>
+    <script src="js/play.js?v=4.13.0"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.12.1
+**Version:** 4.13.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.13.0** — Flashcards game mode and Jeopardy can host a join room like Pictionary: others join with a 4-letter code, QR, or copied/shared link. Guests see the question and scores; the answer appears when the host flips the card or reveals the Jeopardy clue. Study mode stays this-device-only. Pictionary is unchanged.
 - **4.12.1** — Pictionary host refresh keeps the room: host token stays in sessionStorage on that device, the Worker waits 3 minutes to reconnect, and guests see “Host reconnecting…”. Ending from setup still closes the room.
 - **4.12.0** — Pictionary host ready screen: when others can join, the word and timer wait until the host taps Start round. Guests see a waiting screen, never the word.
 - **4.11.0** — Pictionary host Invite: QR on the bar, copy join link, and Share when the phone/browser supports it. Guests still never see the word.
@@ -58,6 +59,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 - **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
 - **Games** then picks an engine: Flashcards, Jeopardy, or Drawing
 - **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack, optional timer, optional teams, and join-by-code on the same canvas. Guests can join with a 4-letter code, a QR, or a copied/shared link, and never see the word.
+- **Flashcards game mode** and **Jeopardy** can use the same join rooms: guests see the question (and the board, for Jeopardy) and scores; the answer waits until the host reveals it.
 - **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)

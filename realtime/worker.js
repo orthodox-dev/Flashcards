@@ -11,6 +11,8 @@ const CORS = {
     "access-control-allow-methods": "GET, POST, OPTIONS"
 };
 
+const GAMES = { pict: 1, flash: 1, jeop: 1 };
+
 const GUEST_SAFE = {
     stroke: ["type", "phase", "x", "y", "color", "width", "tool"],
     clear: ["type"],
@@ -24,6 +26,14 @@ const GUEST_SAFE = {
     "host-back": ["type"],
     "need-snapshot": ["type"]
 };
+
+function normalizeGame(value) {
+    return GAMES[value] ? value : "pict";
+}
+
+function clipText(value, max) {
+    return typeof value === "string" ? value.slice(0, max) : "";
+}
 
 function json(data, status) {
     return new Response(JSON.stringify(data), {
@@ -94,13 +104,70 @@ function sanitizeScores(msg) {
         if (!t || typeof t !== "object") return null;
         const name = typeof t.name === "string" ? t.name.trim().slice(0, 24) : "";
         const n = typeof t.score === "number" ? t.score : parseInt(t.score, 10);
+        const score = Number.isFinite(n) ? Math.max(-99999, Math.min(99999, n)) : 0;
         return {
             name: name || ("Team " + (i + 1)),
-            score: Math.max(-999, Math.min(999, n || 0))
+            score: score
         };
     }).filter(Boolean);
     if (!teams.length) return null;
     return { type: "scores", teams: teams };
+}
+
+function sanitizeFlash(msg) {
+    if (!msg || msg.type !== "flash") return null;
+    const out = {
+        type: "flash",
+        waiting: !!msg.waiting,
+        results: !!msg.results,
+        flipped: !!msg.flipped,
+        shown: Math.max(0, Math.min(999, Number(msg.shown) || 0)),
+        total: Math.max(0, Math.min(999, Number(msg.total) || 0)),
+        mode: msg.mode === "rotation" ? "rotation" : "free-for-all",
+        packTitle: clipText(msg.packTitle, 80),
+        activeTeam: clipText(msg.activeTeam, 24)
+    };
+    if (out.waiting) return out;
+    out.category = clipText(msg.category, 80);
+    out.q = clipText(msg.q, 2000);
+    if (out.flipped) out.a = clipText(msg.a, 2000);
+    return out;
+}
+
+function sanitizeJeop(msg) {
+    if (!msg || msg.type !== "jeop") return null;
+    const out = {
+        type: "jeop",
+        waiting: !!msg.waiting,
+        results: !!msg.results,
+        packTitle: clipText(msg.packTitle, 80)
+    };
+    if (out.waiting) return out;
+    const cats = Array.isArray(msg.categories) ? msg.categories.slice(0, 6) : [];
+    out.categories = cats.map(function (name) { return clipText(name, 80); });
+    const cells = Array.isArray(msg.cells) ? msg.cells.slice(0, 30) : [];
+    out.cells = cells.map(function (cell) {
+        if (!cell || typeof cell !== "object") return { used: true, value: 0 };
+        const value = Number(cell.value);
+        const allowed = value === 200 || value === 400 || value === 600 || value === 800 || value === 1000;
+        return { used: !!cell.used, value: allowed ? value : 0 };
+    });
+    if (msg.overlay && typeof msg.overlay === "object") {
+        if (!msg.overlay.open) {
+            out.overlay = { open: false };
+        } else {
+            const overlay = {
+                open: true,
+                revealed: !!msg.overlay.revealed,
+                category: clipText(msg.overlay.category, 80),
+                value: Number(msg.overlay.value) || 0,
+                q: clipText(msg.overlay.q, 2000)
+            };
+            if (overlay.revealed) overlay.a = clipText(msg.overlay.a, 2000);
+            out.overlay = overlay;
+        }
+    }
+    return out;
 }
 
 function sanitizeStroke(msg) {
@@ -127,6 +194,13 @@ export default {
         }
 
         if (request.method === "POST" && url.pathname === "/room") {
+            let game = "pict";
+            try {
+                const body = await request.json();
+                game = normalizeGame(body && body.game);
+            } catch (e) {
+                game = "pict";
+            }
             for (let i = 0; i < 8; i++) {
                 const code = randomCode();
                 const token = randomToken();
@@ -134,11 +208,19 @@ export default {
                 const res = await stub.fetch(new Request("https://room/init", {
                     method: "POST",
                     headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ code, hostToken: token })
+                    body: JSON.stringify({ code, hostToken: token, game: game })
                 }));
-                if (res.ok) return json({ code, hostToken: token });
+                if (res.ok) return json({ code, hostToken: token, game: game });
             }
             return json({ error: "Could not create a room." }, 503);
+        }
+
+        const infoMatch = url.pathname.match(/^\/room\/([A-Z]{4})$/);
+        if (request.method === "GET" && infoMatch) {
+            const code = infoMatch[1];
+            if (!isCode(code)) return json({ error: "Unknown room." }, 404);
+            const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
+            return stub.fetch(new Request("https://room/info", { method: "GET" }));
         }
 
         const wsMatch = url.pathname.match(/^\/room\/([A-Z]{4})\/ws$/);
@@ -164,6 +246,8 @@ export class Room extends DurableObject {
         this.meta = null;
         this.strokes = [];
         this.pict = null;
+        this.flash = null;
+        this.jeop = null;
         this.scores = null;
         this.canvasSize = null;
         this.dirtyStrokes = false;
@@ -174,6 +258,8 @@ export class Room extends DurableObject {
         this.meta = (await this.ctx.storage.get("meta")) || null;
         this.strokes = (await this.ctx.storage.get("strokes")) || [];
         this.pict = (await this.ctx.storage.get("pict")) || null;
+        this.flash = (await this.ctx.storage.get("flash")) || null;
+        this.jeop = (await this.ctx.storage.get("jeop")) || null;
         this.scores = (await this.ctx.storage.get("scores")) || null;
         this.canvasSize = (await this.ctx.storage.get("canvas")) || null;
         this._ready = true;
@@ -233,6 +319,8 @@ export class Room extends DurableObject {
         this.meta = null;
         this.strokes = [];
         this.pict = null;
+        this.flash = null;
+        this.jeop = null;
         this.scores = null;
         this.canvasSize = null;
         await this.ctx.storage.deleteAll();
@@ -289,18 +377,38 @@ export class Room extends DurableObject {
             if (!isCode(body.code) || typeof body.hostToken !== "string" || body.hostToken.length < 16) {
                 return new Response("bad", { status: 400 });
             }
-            this.meta = { code: body.code, hostToken: body.hostToken, created: Date.now(), hostGoneAt: 0 };
+            this.meta = {
+                code: body.code,
+                hostToken: body.hostToken,
+                game: normalizeGame(body.game),
+                created: Date.now(),
+                hostGoneAt: 0
+            };
             this.strokes = [];
             this.pict = null;
+            this.flash = null;
+            this.jeop = null;
             this.scores = null;
             this.canvasSize = null;
             await this.ctx.storage.put("meta", this.meta);
             await this.ctx.storage.put("strokes", this.strokes);
             await this.ctx.storage.delete("pict");
+            await this.ctx.storage.delete("flash");
+            await this.ctx.storage.delete("jeop");
             await this.ctx.storage.delete("scores");
             await this.ctx.storage.delete("canvas");
             await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
             return new Response("ok");
+        }
+
+        if (url.pathname === "/info" && request.method === "GET") {
+            if (!this.meta || !this.meta.hostToken) {
+                return json({ error: "Unknown room." }, 404);
+            }
+            return json({
+                code: this.meta.code,
+                game: this.meta.game || "pict"
+            });
         }
 
         if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") {
@@ -319,6 +427,8 @@ export class Room extends DurableObject {
         if (role === "guest") {
             this.sendGuests();
             if (this.pict) this.send(server, this.pict);
+            if (this.flash) this.send(server, this.flash);
+            if (this.jeop) this.send(server, this.jeop);
             if (this.scores) this.send(server, this.scores);
             if (this.canvasSize) this.send(server, this.canvasSize);
             if (this.strokes.length) {
@@ -370,6 +480,8 @@ export class Room extends DurableObject {
                 this.broadcast({ type: "host-back" }, ["guest"]);
                 this.send(ws, { type: "guests", n: this.guestCount() });
                 if (this.pict) this.send(ws, this.pict);
+                if (this.flash) this.send(ws, this.flash);
+                if (this.jeop) this.send(ws, this.jeop);
                 if (this.scores) this.send(ws, this.scores);
                 if (this.canvasSize) this.send(ws, this.canvasSize);
                 if (this.strokes.length) {
@@ -414,6 +526,24 @@ export class Room extends DurableObject {
             this.pict = pict;
             await this.ctx.storage.put("pict", pict);
             this.broadcast(pict, ["guest"]);
+            return;
+        }
+
+        if (msg.type === "flash") {
+            const flash = sanitizeFlash(msg);
+            if (!flash) return;
+            this.flash = flash;
+            await this.ctx.storage.put("flash", flash);
+            this.broadcast(flash, ["guest"]);
+            return;
+        }
+
+        if (msg.type === "jeop") {
+            const jeop = sanitizeJeop(msg);
+            if (!jeop) return;
+            this.jeop = jeop;
+            await this.ctx.storage.put("jeop", jeop);
+            this.broadcast(jeop, ["guest"]);
             return;
         }
 
