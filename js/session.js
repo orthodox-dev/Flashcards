@@ -69,8 +69,8 @@ function openRoomSocket(opts) {
         if (!msg || typeof msg !== "object") return;
         if (opts.onEvent) opts.onEvent(msg);
     });
-    ws.addEventListener("close", function () {
-        if (opts.onClose) opts.onClose();
+    ws.addEventListener("close", function (ev) {
+        if (opts.onClose) opts.onClose(ev);
     });
     ws.addEventListener("error", function () {
         if (!opened && opts.onError) opts.onError();

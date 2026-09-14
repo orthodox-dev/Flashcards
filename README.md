@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.12.0
+**Version:** 4.12.1
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.12.1** — Pictionary host refresh keeps the room: host token stays in sessionStorage on that device, the Worker waits 3 minutes to reconnect, and guests see “Host reconnecting…”. Ending from setup still closes the room.
 - **4.12.0** — Pictionary host ready screen: when others can join, the word and timer wait until the host taps Start round. Guests see a waiting screen, never the word.
 - **4.11.0** — Pictionary host Invite: QR on the bar, copy join link, and Share when the phone/browser supports it. Guests still never see the word.
 - **4.10.2** — Games on iPhone: catalog.json and mode/hub scripts are cache-busted so Safari does not keep a pre-Games-picker catalog (which skipped Flashcards / Jeopardy / Drawing and jumped to the Bible pack). Pack lists stay hidden until the engine tiles are ready.

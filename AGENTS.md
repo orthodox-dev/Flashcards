@@ -1,6 +1,6 @@
 # Flashcard App
 
-Static flashcard web app (v4.12.0), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone, play a scored team flashcard game, play a Jeopardy-style board, free-draw, or play Pictionary. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Games opens an engine picker (`mode.games`): Flashcards, Jeopardy, Drawing. Drawing skips Bible packs (`skipPacks`) and opens `drawing.html` (Free Draw and Pictionary). Pictionary uses its own word packs (`pictionaryPacks` on the drawing game), not flashcard `q`/`a` cards. Guests can join Pictionary with a 4-letter code, a QR on the host bar, or a copied/shared `join.html?room=CODE` link; they never receive the word. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home, Games engines, and pack lists use square cover tiles (image + caption).
+Static flashcard web app (v4.12.1), branded **Step by Step**. Official Bible content is from Pope Shenouda III’s *Quizzes on the Holy Bible*: 366 cards in 23 categories. Study alone, play a scored team flashcard game, play a Jeopardy-style board, free-draw, or play Pictionary. Hub buttons skip catalog modes with `"hidden": true`. Visible hub modes: Games (`bible`), Languages. Games opens an engine picker (`mode.games`): Flashcards, Jeopardy, Drawing. Drawing skips Bible packs (`skipPacks`) and opens `drawing.html` (Free Draw and Pictionary). Pictionary uses its own word packs (`pictionaryPacks` on the drawing game), not flashcard `q`/`a` cards. Guests can join Pictionary with a 4-letter code, a QR on the host bar, or a copied/shared `join.html?room=CODE` link; they never receive the word. Liturgies (`trivia`) and Music stay in the catalog, hidden. Music has nested categories Hymns and Spiritual Songs. Home, Games engines, and pack lists use square cover tiles (image + caption).
 
 ## Files
 
@@ -118,10 +118,10 @@ Because of `fetch`, the app needs HTTP. Opening files as `file://` often fails.
 ## Stack and hosting
 
 - Static HTML + vanilla JS + JSON. Tailwind via CDN. SheetJS CDN on Import/Submit.
-- App version **4.12.0** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`; Coptic is `1.0.1`; Pictionary Coptic & Family is `1.0.0`).
+- App version **4.12.1** lives in `data/catalog.json` (`appVersion`). The visible `vMAJOR.MINOR.PATCH` line is **Home (`index.html`) only**, lower-right of the panel. Pack files have their own `version` (Shenouda is `1.0.0`; Egyptian Arabic is `1.2.0`; Coptic is `1.0.1`; Pictionary Coptic & Family is `1.0.0`).
 - Source of truth: GitHub `orthodox-dev/Flashcards`, branch `main`.
 - Hostinger Git deploy from `main`. Live Hostinger URL: unknown.
-- Pictionary join rooms run on a Cloudflare Worker (`realtime/`, deployed with Wrangler). The Worker URL in `js/session.js` is public. Room codes are the access control. Wrangler login and account id stay on the machine (`.wrangler/` is gitignored). Do not put account ids, emails, tokens, or host tokens in the repo.
+- Pictionary join rooms run on a Cloudflare Worker (`realtime/`, deployed with Wrangler). The Worker URL in `js/session.js` is public. Room codes are the access control. Host refresh reconnects with the host token in `sessionStorage` (this device only, not git). The Worker waits 3 minutes after the host drops before ending the room. Wrangler login and account id stay on the machine (`.wrangler/` is gitignored). Do not put account ids, emails, tokens, or host tokens in the repo.
 
 ## Session start
 

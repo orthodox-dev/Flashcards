@@ -61,6 +61,12 @@ let pictScores = [];
 let hostCanvasW = 0;
 let hostCanvasH = 0;
 let pictWaiting = false;
+let hostToken = "";
+let hostClosing = false;
+let hostReconnectTimer = null;
+let hostReconnectTries = 0;
+let hostAway = false;
+const HOST_ROOM_KEY = "sbs-pict-host";
 
 function $(id) {
     return document.getElementById(id);
@@ -471,6 +477,7 @@ function adjustPictScore(index, delta) {
     pictScores[index] = Math.max(-999, Math.min(999, (pictScores[index] || 0) + delta));
     renderPictScores();
     sendScores();
+    saveHostRoom();
 }
 
 function applyGuestScores(msg) {
@@ -571,17 +578,174 @@ function applySnapshot(msg) {
     });
 }
 
+function saveHostRoom() {
+    if (guestMode || !roomCode || !hostToken) return;
+    try {
+        sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify({
+            code: roomCode,
+            hostToken: hostToken,
+            packId: pictSelectedId,
+            words: pictWords,
+            queue: pictQueue,
+            current: pictCurrent,
+            shown: pictShown,
+            waiting: pictWaiting,
+            wordHidden: pictWordHidden,
+            timerOn: pictTimerOn,
+            minutes: pictMinutes,
+            deadline: pictDeadline,
+            teamsOn: pictTeamsOn,
+            teamNames: pictTeamNames,
+            scores: pictScores,
+            savedAt: Date.now()
+        }));
+    } catch (e) { /* ignore quota */ }
+}
+
+function loadHostRoom() {
+    try {
+        const raw = sessionStorage.getItem(HOST_ROOM_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !data.code || !data.hostToken) return null;
+        if (data.savedAt && Date.now() - data.savedAt > 4 * 60 * 60 * 1000) {
+            sessionStorage.removeItem(HOST_ROOM_KEY);
+            return null;
+        }
+        return data;
+    } catch (e) {
+        return null;
+    }
+}
+
+function clearHostRoom() {
+    try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (e) { /* ignore */ }
+}
+
+function connectHostSocket(resume) {
+    if (typeof openRoomSocket !== "function" || !roomCode || !hostToken) return;
+    roomSession = openRoomSocket({
+        code: roomCode,
+        role: "host",
+        hostToken: hostToken,
+        onEvent: onHostRoomEvent,
+        onClose: onHostRoomClose,
+        onOpen: function () {
+            hostReconnectTries = 0;
+            if (resume) {
+                sendCanvas();
+                sendPictPublicState();
+                sendScores();
+            } else {
+                sendSnapshot();
+            }
+            saveHostRoom();
+        },
+        onError: function () {
+            if (resume) hostRoomLost();
+        }
+    });
+}
+
+function scheduleHostReconnect() {
+    if (hostClosing || guestMode || !roomCode || !hostToken) return;
+    if (hostReconnectTimer) return;
+    hostReconnectTries += 1;
+    if (hostReconnectTries > 8) {
+        hostRoomLost();
+        return;
+    }
+    hostReconnectTimer = setTimeout(function () {
+        hostReconnectTimer = null;
+        if (hostClosing || roomSession || !hostToken) return;
+        connectHostSocket(true);
+    }, 400 * hostReconnectTries);
+}
+
+function hostRoomLost() {
+    clearHostRoom();
+    hostToken = "";
+    const title = $("draw-leave-title");
+    const text = $("draw-leave-text");
+    if (title) title.textContent = "Room ended";
+    if (text) text.textContent = "This room is no longer available. Start again from setup.";
+    showModal("draw-leave-modal");
+}
+
 function closeRoomSession(end) {
+    if (end) hostClosing = true;
+    if (hostReconnectTimer) {
+        clearTimeout(hostReconnectTimer);
+        hostReconnectTimer = null;
+    }
     const session = roomSession;
     roomSession = null;
-    roomCode = "";
-    guestCount = 0;
-    strokeLog = [];
-    if (!session) return;
-    if (end && session.role === "host") {
-        session.send({ type: "ended" });
+    if (end) {
+        if (session && session.role === "host") session.send({ type: "ended" });
+        clearHostRoom();
+        hostToken = "";
+        roomCode = "";
+        guestCount = 0;
+        strokeLog = [];
     }
-    session.close();
+    if (session) session.close();
+}
+
+function applySavedHostRoom(saved) {
+    hostToken = saved.hostToken;
+    roomCode = saved.code;
+    pictSelectedId = saved.packId || pictSelectedId;
+    pictWords = Array.isArray(saved.words) ? saved.words.slice() : [];
+    pictQueue = Array.isArray(saved.queue) ? saved.queue.slice() : [];
+    pictCurrent = saved.current || "";
+    pictShown = typeof saved.shown === "number" ? saved.shown : 0;
+    pictWaiting = !!saved.waiting;
+    pictWordHidden = !!saved.wordHidden;
+    pictTimerOn = !!saved.timerOn;
+    pictMinutes = clampMinutes(saved.minutes);
+    pictDeadline = typeof saved.deadline === "number" ? saved.deadline : 0;
+    pictTeamsOn = !!saved.teamsOn;
+    pictTeamNames = Array.isArray(saved.teamNames) ? saved.teamNames.slice() : [];
+    pictScores = Array.isArray(saved.scores) ? saved.scores.slice() : [];
+    pictGuestTotal = pictWords.length;
+    playKind = "pictionary";
+    guestMode = false;
+    hostClosing = false;
+    hostAway = false;
+}
+
+function resumeHostRoom() {
+    const saved = loadHostRoom();
+    if (!saved || typeof openRoomSocket !== "function" || !roomsConfigured()) return false;
+    applySavedHostRoom(saved);
+    closePops();
+    hideModal("draw-clear-modal");
+    hideModal("draw-leave-modal");
+    hideModal("pict-timeup-modal");
+    hideModal("pict-results-modal");
+    hideModal("pict-invite-modal");
+    if ($("picker-screen")) $("picker-screen").hidden = true;
+    if ($("pict-setup-screen")) $("pict-setup-screen").hidden = true;
+    if ($("pict-bar")) $("pict-bar").hidden = false;
+    renderPictScores();
+    $("draw-screen").classList.add("is-open");
+    $("draw-screen").classList.remove("is-guest");
+    document.body.classList.add("draw-playing");
+    dirty = false;
+    drawing = false;
+    activePointer = null;
+    setTool("pen");
+    connectHostSocket(true);
+    updatePictBar();
+    updateReadyScreen();
+    requestAnimationFrame(function () {
+        resizeCanvas();
+        if (pictTimerOn && !pictWaiting && pictDeadline > Date.now()) {
+            if (!pictTimerId) pictTimerId = setInterval(tickPictTimer, 200);
+            tickPictTimer();
+        }
+    });
+    return true;
 }
 
 function joinPageUrl(code) {
@@ -1012,6 +1176,9 @@ function updatePictBar() {
         if (pictWaiting) {
             wordEl.textContent = guestMode ? 'Waiting for host' : 'Waiting for players';
             wordEl.classList.add('is-hidden');
+        } else if (guestMode && hostAway) {
+            wordEl.textContent = 'Host reconnecting…';
+            wordEl.classList.add('is-hidden');
         } else if (guestMode) {
             wordEl.textContent = 'Guess the drawing';
             wordEl.classList.add('is-hidden');
@@ -1089,11 +1256,13 @@ function dealPictWord() {
     else stopPictTimer();
     lastPictSend = 0;
     sendPictPublicState();
+    saveHostRoom();
 }
 
 function togglePictWordHidden() {
     pictWordHidden = !pictWordHidden;
     updatePictBar();
+    saveHostRoom();
 }
 
 function nextPictWord() {
@@ -1148,18 +1317,13 @@ async function startPictionary() {
         }
         try {
             const created = await createRoom();
+            hostClosing = false;
+            hostReconnectTries = 0;
+            hostToken = created.hostToken;
             roomCode = created.code;
             guestCount = 0;
-            roomSession = openRoomSocket({
-                code: created.code,
-                role: 'host',
-                hostToken: created.hostToken,
-                onEvent: onHostRoomEvent,
-                onClose: onHostRoomClose,
-                onOpen: function () {
-                    sendSnapshot();
-                }
-            });
+            connectHostSocket(false);
+            saveHostRoom();
         } catch (e) {
             if (err) {
                 err.hidden = false;
@@ -1169,6 +1333,7 @@ async function startPictionary() {
             return;
         }
     } else {
+        hostToken = '';
         closeRoomSession(false);
         roomCode = '';
         guestCount = 0;
@@ -1180,6 +1345,7 @@ async function startPictionary() {
     pictWaiting = !!roomCode;
     playKind = 'pictionary';
     guestMode = false;
+    saveHostRoom();
     closePops();
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
@@ -1221,12 +1387,20 @@ function onHostRoomEvent(msg) {
     }
     if (msg.type === 'need-snapshot') {
         sendSnapshot();
+        return;
+    }
+    if (msg.type === 'snapshot') {
+        strokeLog = (msg.strokes || []).slice();
+        applySnapshot(msg);
+        return;
     }
 }
 
 function onHostRoomClose() {
-    if (!roomSession) return;
+    if (hostClosing) return;
     roomSession = null;
+    if (guestMode || !hostToken || !roomCode) return;
+    scheduleHostReconnect();
 }
 
 function showGuestTimeUp() {
@@ -1279,7 +1453,18 @@ function onGuestRoomEvent(msg) {
         return;
     }
     if (msg.type === 'pict') {
+        hostAway = false;
         applyGuestPict(msg);
+        return;
+    }
+    if (msg.type === 'host-away') {
+        hostAway = true;
+        updatePictBar();
+        return;
+    }
+    if (msg.type === 'host-back') {
+        hostAway = false;
+        updatePictBar();
         return;
     }
     if (msg.type === 'scores') {
@@ -1320,6 +1505,7 @@ function joinAsGuest(code) {
     pictTeamNames = [];
     pictScores = [];
     pictWaiting = true;
+    hostAway = false;
     closePops();
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
@@ -1497,7 +1683,13 @@ window.addEventListener('DOMContentLoaded', function () {
     const roomParam = new URLSearchParams(window.location.search).get('room');
     if (roomParam) {
         joinAsGuest(roomParam);
+    } else {
+        resumeHostRoom();
     }
+
+    window.addEventListener('pagehide', function () {
+        if (!guestMode && roomCode && hostToken) saveHostRoom();
+    });
 
     if ($('start-free-draw')) {
         $('start-free-draw').addEventListener('click', openDraw);

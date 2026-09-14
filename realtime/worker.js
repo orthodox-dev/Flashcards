@@ -3,6 +3,7 @@ import { DurableObject } from "cloudflare:workers";
 const CODE_ALPHABET = "ABCDEGHJKLMNPQRTUVWXYZ";
 const CODE_LEN = 4;
 const ROOM_TTL_MS = 4 * 60 * 60 * 1000;
+const HOST_GRACE_MS = 3 * 60 * 1000;
 const MAX_STROKES = 10000;
 const CORS = {
     "access-control-allow-origin": "*",
@@ -19,6 +20,8 @@ const GUEST_SAFE = {
     guests: ["type", "n"],
     scores: ["type", "teams"],
     canvas: ["type", "w", "h"],
+    "host-away": ["type"],
+    "host-back": ["type"],
     "need-snapshot": ["type"]
 };
 
@@ -176,8 +179,48 @@ export class Room extends DurableObject {
         this._ready = true;
     }
 
+    hasHost() {
+        for (const ws of this.ctx.getWebSockets()) {
+            const meta = ws.deserializeAttachment() || {};
+            if (meta.role === "host" && meta.authed && !meta.replaced) return true;
+        }
+        return false;
+    }
+
+    async scheduleAlarm() {
+        const now = Date.now();
+        let when = now + ROOM_TTL_MS;
+        if (this.meta && this.meta.created) {
+            const ttl = this.meta.created + ROOM_TTL_MS;
+            if (ttl < when) when = ttl;
+        }
+        if (this.meta && this.meta.hostGoneAt && !this.hasHost()) {
+            const grace = this.meta.hostGoneAt + HOST_GRACE_MS;
+            if (grace < when) when = grace;
+        }
+        await this.ctx.storage.setAlarm(Math.max(now + 1000, when));
+    }
+
     async alarm() {
-        await this.wipe("expired");
+        await this.ready();
+        if (!this.meta) {
+            await this.wipe();
+            return;
+        }
+        const now = Date.now();
+        if (this.hasHost()) {
+            await this.scheduleAlarm();
+            return;
+        }
+        if (this.meta.hostGoneAt && now >= this.meta.hostGoneAt + HOST_GRACE_MS) {
+            await this.wipe();
+            return;
+        }
+        if (this.meta.created && now >= this.meta.created + ROOM_TTL_MS) {
+            await this.wipe();
+            return;
+        }
+        await this.scheduleAlarm();
     }
 
     async wipe() {
@@ -246,7 +289,7 @@ export class Room extends DurableObject {
             if (!isCode(body.code) || typeof body.hostToken !== "string" || body.hostToken.length < 16) {
                 return new Response("bad", { status: 400 });
             }
-            this.meta = { code: body.code, hostToken: body.hostToken, created: Date.now() };
+            this.meta = { code: body.code, hostToken: body.hostToken, created: Date.now(), hostGoneAt: 0 };
             this.strokes = [];
             this.pict = null;
             this.scores = null;
@@ -321,7 +364,22 @@ export class Room extends DurableObject {
                     }
                 }
                 ws.serializeAttachment({ role: "host", authed: true });
+                this.meta.hostGoneAt = 0;
+                await this.ctx.storage.put("meta", this.meta);
+                await this.scheduleAlarm();
+                this.broadcast({ type: "host-back" }, ["guest"]);
                 this.send(ws, { type: "guests", n: this.guestCount() });
+                if (this.pict) this.send(ws, this.pict);
+                if (this.scores) this.send(ws, this.scores);
+                if (this.canvasSize) this.send(ws, this.canvasSize);
+                if (this.strokes.length) {
+                    const snap = { type: "snapshot", strokes: this.strokes };
+                    if (this.canvasSize) {
+                        snap.w = this.canvasSize.w;
+                        snap.h = this.canvasSize.h;
+                    }
+                    this.send(ws, snap);
+                }
                 return;
             }
             ws.close(1008, "auth");
@@ -406,13 +464,14 @@ export class Room extends DurableObject {
         await this.ready();
         const attach = ws.deserializeAttachment() || {};
         if (attach.role === "host" && attach.authed && !attach.replaced) {
-            let otherHost = false;
-            for (const other of this.ctx.getWebSockets()) {
-                if (other === ws) continue;
-                const meta = other.deserializeAttachment() || {};
-                if (meta.role === "host" && meta.authed && !meta.replaced) otherHost = true;
+            if (!this.hasHost() && this.meta) {
+                this.meta.hostGoneAt = Date.now();
+                await this.ctx.storage.put("meta", this.meta);
+                await this.scheduleAlarm();
+                this.broadcast({ type: "host-away" }, ["guest"]);
             }
-            if (!otherHost) await this.wipe();
+            this.sendGuests();
+            await this.persistStrokes();
             return;
         }
         this.sendGuests();
