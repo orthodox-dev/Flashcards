@@ -26,6 +26,7 @@ async function loadCatalog() {
 function flattenCatalogModes(modes, parentTitle) {
     const out = [];
     (modes || []).forEach(function (mode) {
+        if (mode.skipPacks) return;
         const label = parentTitle ? parentTitle + ' · ' + mode.title : mode.title;
         out.push({ id: mode.id, title: mode.title, label: label, mode: mode });
         if (mode.categories && mode.categories.length) {

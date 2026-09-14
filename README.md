@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.13.1
+**Version:** 4.14.1
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.14.1** — Pitch Training microphone: ask in the same tap as opening the module, in-app help instead of an alert (desktop, Android, iPhone), and looser fallbacks if the browser rejects strict mic settings.
+- **4.14.0** — Music is on Home. Music landing adds **Learn to Sing** beside Hymns and Spiritual Songs. Learn to Sing opens Pitch Training (tuner, note walls, scale run) with on-device microphone pitch detection. Hymn and spiritual-song packs are still empty. Liturgies stay hidden.
 - **4.13.1** — Jeopardy (and Flashcards game) minus from 0 can go negative. Category picker names use the full button width and wrap; the card count sits on a second row with the check so long titles do not overflow on phones.
 - **4.13.0** — Flashcards game mode and Jeopardy can host a join room like Pictionary: others join with a 4-letter code, QR, or copied/shared link. Guests see the question and scores; the answer appears when the host flips the card or reveals the Jeopardy clue. Study mode stays this-device-only. Pictionary is unchanged.
 - **4.12.1** — Pictionary host refresh keeps the room: host token stays in sessionStorage on that device, the Worker waits 3 minutes to reconnect, and guests see “Host reconnecting…”. Ending from setup still closes the room.
@@ -57,8 +59,9 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Features
 
-- **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
+- **Hub** to pick a mode as a square cover tile (Games, Languages, and Music; Liturgies stay in the catalog, hidden)
 - **Games** then picks an engine: Flashcards, Jeopardy, or Drawing
+- **Music** then picks Learn to Sing, Hymns, or Spiritual Songs. Learn to Sing currently has Pitch Training (tuner, note walls, scale run); hymn and song packs are empty for now.
 - **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack, optional timer, optional teams, and join-by-code on the same canvas. Guests can join with a 4-letter code, a QR, or a copied/shared link, and never see the word.
 - **Flashcards game mode** and **Jeopardy** can use the same join rooms: guests see the question (and the board, for Jeopardy) and scores; the answer waits until the host reveals it.
 - **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
@@ -88,11 +91,12 @@ Progress is stored only on this device (localStorage + IndexedDB). Pack files ar
 
 ## How to use
 
-1. Choose a mode (Games or Languages). Games then asks Flashcards, Jeopardy, or Drawing.
+1. Choose a mode (Games, Languages, or Music). Games then asks Flashcards, Jeopardy, or Drawing. Music then asks Learn to Sing, Hymns, or Spiritual Songs.
 2. Open an official pack, a pack from **My Library**, or **Import**.
 3. Flashcards: pick **Study** or **Game**, set questions per round, and start. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
 4. Jeopardy: pick 6 categories and 2–4 team names, then play the board. Show the answer and award or subtract that cell’s value.
 5. Drawing: pick **Free Draw** or **Pictionary**. Free Draw is a blank canvas. Pictionary picks a word pack and an optional timer, then uses the same drawing tools. Hide the word if guessers can see the screen.
+6. Music → Learn to Sing → **Pitch Training**: the browser asks for the microphone (allow it). If it is blocked, the card on screen says how to turn it on for this computer or phone. Audio stays on this device.
 
 ## Import your own cards
 

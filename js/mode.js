@@ -55,9 +55,12 @@ function renderCategories(mode) {
     panel.hidden = false;
     list.innerHTML = '';
     categories.forEach(function (cat) {
+        const href = (cat.skipPacks && cat.playPage)
+            ? cat.playPage
+            : 'mode.html?mode=' + encodeURIComponent(cat.id);
         appendCoverTile(
             list,
-            'mode.html?mode=' + encodeURIComponent(cat.id),
+            href,
             cat.image,
             cat.title,
             cat.description || ''

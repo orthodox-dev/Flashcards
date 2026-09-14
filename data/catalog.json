@@ -1,5 +1,5 @@
 {
-  "appVersion": "4.13.1",
+  "appVersion": "4.14.1",
   "modes": [
     {
       "id": "bible",
@@ -88,10 +88,18 @@
     {
       "id": "music",
       "title": "Music",
-      "description": "Hymns and spiritual songs",
-      "hidden": true,
+      "description": "Singing practice, hymns, and spiritual songs",
+      "image": "assets/images/modes/music.jpg",
       "packs": [],
       "categories": [
+        {
+          "id": "learn-to-sing",
+          "title": "Learn to Sing",
+          "description": "Pitch training and more to come",
+          "image": "assets/images/music/learn-to-sing.jpg",
+          "skipPacks": true,
+          "playPage": "sing.html"
+        },
         {
           "id": "hymns",
           "title": "Hymns",
