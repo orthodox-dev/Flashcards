@@ -13,7 +13,7 @@ const CORS = {
 const GUEST_SAFE = {
     stroke: ["type", "phase", "x", "y", "color", "width", "tool"],
     clear: ["type"],
-    pict: ["type", "shown", "total", "timerOn", "remainingMs", "timeUp"],
+    pict: ["type", "shown", "total", "timerOn", "remainingMs", "timeUp", "waiting"],
     snapshot: ["type", "strokes", "w", "h"],
     ended: ["type"],
     guests: ["type", "n"],

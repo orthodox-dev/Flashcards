@@ -60,6 +60,7 @@ let pictTeamNames = [];
 let pictScores = [];
 let hostCanvasW = 0;
 let hostCanvasH = 0;
+let pictWaiting = false;
 
 function $(id) {
     return document.getElementById(id);
@@ -325,11 +326,12 @@ function sendPictPublicState(extra) {
     const remaining = pictTimerOn ? Math.max(0, pictDeadline - Date.now()) : 0;
     broadcast({
         type: "pict",
-        shown: pictShown,
+        shown: pictWaiting ? 0 : pictShown,
         total: pictWords.length || pictGuestTotal,
-        timerOn: pictTimerOn,
-        remainingMs: remaining,
-        timeUp: !!extra.timeUp
+        timerOn: pictWaiting ? false : pictTimerOn,
+        remainingMs: pictWaiting ? 0 : remaining,
+        timeUp: !!extra.timeUp,
+        waiting: !!pictWaiting
     });
 }
 
@@ -582,20 +584,177 @@ function closeRoomSession(end) {
     session.close();
 }
 
+function joinPageUrl(code) {
+    const id = normalizeRoomCode(code || roomCode);
+    if (!id) return '';
+    return new URL('join.html?room=' + encodeURIComponent(id), window.location.href).href;
+}
+
+function isLoopbackHost() {
+    const host = (window.location.hostname || '').toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+}
+
+function makeQrSvg(text) {
+    if (typeof qrcode !== 'function' || !text) return '';
+    try {
+        if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+            qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+        }
+        const qr = qrcode(0, 'M');
+        qr.addData(text, 'Byte');
+        qr.make();
+        return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch (e) {
+        return '';
+    }
+}
+
 function updateRoomBadge() {
     const el = $("pict-room");
+    const qrBtn = $("pict-bar-qr");
+    const inviteBtn = $("pict-invite");
+    const hosting = !guestMode && !!roomCode;
+    if (el) {
+        if (!hosting) {
+            el.hidden = true;
+            el.textContent = "";
+        } else {
+            el.hidden = false;
+            el.textContent = roomCode + (guestCount ? " · " + guestCount + " joined" : " · waiting");
+        }
+    }
+    if (inviteBtn) inviteBtn.hidden = !hosting;
+    if (qrBtn) {
+        qrBtn.hidden = !hosting;
+        if (hosting) {
+            const svg = makeQrSvg(joinPageUrl(roomCode));
+            if (svg) qrBtn.innerHTML = svg;
+        } else {
+            qrBtn.innerHTML = '';
+        }
+    }
+    updateReadyScreen();
+}
+
+function updateReadyScreen() {
+    const el = $('pict-ready');
     if (!el) return;
-    if (guestMode || !roomCode) {
+    if (!pictWaiting) {
         el.hidden = true;
-        el.textContent = "";
         return;
     }
     el.hidden = false;
-    el.textContent = roomCode + (guestCount ? " · " + guestCount + " joined" : " · waiting");
+    const title = $('pict-ready-title');
+    const codeEl = $('pict-ready-code');
+    const qrBox = $('pict-ready-qr');
+    const guestsEl = $('pict-ready-guests');
+    const startBtn = $('pict-ready-start');
+    const inviteBtn = $('pict-ready-invite');
+    if (guestMode) {
+        if (title) title.textContent = 'Waiting for the host to start';
+        if (codeEl) codeEl.textContent = '';
+        if (qrBox) qrBox.innerHTML = '';
+        if (guestsEl) guestsEl.textContent = 'The drawing will appear when the round begins.';
+        if (startBtn) startBtn.hidden = true;
+        if (inviteBtn) inviteBtn.hidden = true;
+        return;
+    }
+    if (title) title.textContent = 'Waiting for players';
+    if (codeEl) codeEl.textContent = roomCode;
+    if (qrBox) qrBox.innerHTML = makeQrSvg(joinPageUrl(roomCode));
+    if (guestsEl) {
+        guestsEl.textContent = guestCount
+            ? (guestCount + (guestCount === 1 ? ' guest joined' : ' guests joined'))
+            : 'No one has joined yet';
+    }
+    if (startBtn) startBtn.hidden = false;
+    if (inviteBtn) inviteBtn.hidden = false;
+}
+
+function beginPictRound() {
+    if (guestMode || !pictWaiting) return;
+    pictWaiting = false;
+    updateReadyScreen();
+    dealPictWord();
+}
+
+function fillInviteModal() {
+    const url = joinPageUrl(roomCode);
+    const qrBox = $('pict-invite-qr');
+    const codeEl = $('pict-invite-code');
+    const urlEl = $('pict-invite-url');
+    const note = $('pict-invite-note');
+    const shareBtn = $('pict-invite-share');
+    if (codeEl) codeEl.textContent = roomCode;
+    if (urlEl) urlEl.textContent = url;
+    if (qrBox) qrBox.innerHTML = makeQrSvg(url);
+    if (note) {
+        if (isLoopbackHost()) {
+            note.hidden = false;
+            note.textContent = 'This link uses localhost, so a phone cannot open it. Scan the QR only if the phone can reach this computer, or type the 4-letter code on Join.';
+        } else {
+            note.hidden = true;
+            note.textContent = '';
+        }
+    }
+    if (shareBtn) shareBtn.hidden = !(navigator.share && url);
+}
+
+function openInvite() {
+    if (guestMode || !roomCode) return;
+    fillInviteModal();
+    showModal('pict-invite-modal');
+}
+
+function copyJoinLink() {
+    const url = joinPageUrl(roomCode);
+    const btn = $('pict-invite-copy');
+    function copied() {
+        if (!btn) return;
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () {
+            if (btn.textContent === 'Copied') btn.textContent = prev || 'Copy link';
+        }, 1400);
+    }
+    if (!url) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(copied).catch(function () {
+            fallbackCopy(url, copied);
+        });
+        return;
+    }
+    fallbackCopy(url, copied);
+}
+
+function fallbackCopy(text, done) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    try {
+        document.execCommand('copy');
+        if (done) done();
+    } catch (e) { /* ignore */ }
+    document.body.removeChild(area);
+}
+
+function shareJoinLink() {
+    const url = joinPageUrl(roomCode);
+    if (!url || !navigator.share) return;
+    navigator.share({
+        title: 'Join Pictionary',
+        text: 'Join with code ' + roomCode,
+        url: url
+    }).catch(function () { /* user cancelled */ });
 }
 
 function onPointerDown(e) {
-    if (!isDrawOpen() || guestMode) return;
+    if (!isDrawOpen() || guestMode || pictWaiting) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (activePointer !== null) return;
     closePops();
@@ -645,6 +804,8 @@ function clearCanvas() {
 function openDraw() {
     playKind = 'free';
     guestMode = false;
+    pictWaiting = false;
+    if ($('pict-ready')) $('pict-ready').hidden = true;
     closeRoomSession(false);
     stopPictTimer();
     closePops();
@@ -652,6 +813,7 @@ function openDraw() {
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
     hideModal('pict-results-modal');
+    hideModal('pict-invite-modal');
     $('picker-screen').hidden = true;
     if ($('pict-setup-screen')) $('pict-setup-screen').hidden = true;
     if ($('pict-bar')) $('pict-bar').hidden = true;
@@ -677,12 +839,15 @@ function leaveDraw() {
     const wasGuest = guestMode;
     closeRoomSession(true);
     guestMode = false;
+    pictWaiting = false;
+    if ($('pict-ready')) $('pict-ready').hidden = true;
     stopPictTimer();
     closePops();
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
     hideModal('pict-results-modal');
+    hideModal('pict-invite-modal');
     if ($('pict-scores')) $('pict-scores').hidden = true;
     if (document.fullscreenElement) {
         document.exitFullscreen().catch(function () {});
@@ -841,9 +1006,13 @@ function updatePictBar() {
     const progressEl = $('pict-progress');
     const hideBtn = $('pict-hide');
     const timerEl = $('pict-timer');
+    const nextBtn = $('pict-next');
     const total = pictWords.length || pictGuestTotal;
     if (wordEl) {
-        if (guestMode) {
+        if (pictWaiting) {
+            wordEl.textContent = guestMode ? 'Waiting for host' : 'Waiting for players';
+            wordEl.classList.add('is-hidden');
+        } else if (guestMode) {
             wordEl.textContent = 'Guess the drawing';
             wordEl.classList.add('is-hidden');
         } else {
@@ -852,10 +1021,15 @@ function updatePictBar() {
         }
     }
     if (progressEl) {
-        progressEl.textContent = total ? ('Word ' + pictShown + ' of ' + total) : '';
+        if (pictWaiting) progressEl.textContent = total ? (total + ' words ready') : '';
+        else progressEl.textContent = total ? ('Word ' + pictShown + ' of ' + total) : '';
     }
-    if (hideBtn) hideBtn.textContent = pictWordHidden ? 'Show word' : 'Hide word';
-    if (timerEl) timerEl.hidden = !pictTimerOn;
+    if (hideBtn) {
+        hideBtn.hidden = !!pictWaiting || guestMode;
+        hideBtn.textContent = pictWordHidden ? 'Show word' : 'Hide word';
+    }
+    if (nextBtn) nextBtn.hidden = !!pictWaiting || guestMode;
+    if (timerEl) timerEl.hidden = pictWaiting || !pictTimerOn;
     updateRoomBadge();
 }
 
@@ -876,7 +1050,7 @@ function tickPictTimer() {
         timerEl.textContent = m + ':' + String(s).padStart(2, '0');
         timerEl.classList.toggle('is-low', sec <= 10 && sec > 0);
     }
-    if (guestMode) return;
+    if (guestMode || pictWaiting) return;
     if (!guestMode && pictTimerOn && Date.now() - lastPictSend > 1000) {
         lastPictSend = Date.now();
         sendPictPublicState();
@@ -902,6 +1076,8 @@ function startPictTimer() {
 }
 
 function dealPictWord() {
+    pictWaiting = false;
+    updateReadyScreen();
     hideModal('pict-timeup-modal');
     if (!pictQueue.length) pictQueue = shuffle(pictWords);
     pictCurrent = pictQueue.shift();
@@ -921,6 +1097,7 @@ function togglePictWordHidden() {
 }
 
 function nextPictWord() {
+    if (pictWaiting) return;
     dealPictWord();
 }
 
@@ -1000,6 +1177,7 @@ async function startPictionary() {
     pictQueue = shuffle(pictWords);
     pictShown = 0;
     pictCurrent = '';
+    pictWaiting = !!roomCode;
     playKind = 'pictionary';
     guestMode = false;
     closePops();
@@ -1007,6 +1185,7 @@ async function startPictionary() {
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
     hideModal('pict-results-modal');
+    hideModal('pict-invite-modal');
     $('picker-screen').hidden = true;
     $('pict-setup-screen').hidden = true;
     $('pict-bar').hidden = false;
@@ -1020,7 +1199,15 @@ async function startPictionary() {
     setTool('pen');
     requestAnimationFrame(function () {
         resizeCanvas();
-        dealPictWord();
+        if (pictWaiting) {
+            applyingRemote = true;
+            clearCanvas();
+            applyingRemote = false;
+            updatePictBar();
+            sendPictPublicState();
+        } else {
+            dealPictWord();
+        }
     });
 }
 
@@ -1029,6 +1216,7 @@ function onHostRoomEvent(msg) {
     if (msg.type === 'guests') {
         guestCount = typeof msg.n === 'number' ? msg.n : 0;
         updateRoomBadge();
+        updateReadyScreen();
         return;
     }
     if (msg.type === 'need-snapshot') {
@@ -1052,9 +1240,11 @@ function showGuestTimeUp() {
 }
 
 function applyGuestPict(msg) {
+    pictWaiting = !!msg.waiting;
+    updateReadyScreen();
     pictShown = typeof msg.shown === 'number' ? msg.shown : pictShown;
     pictGuestTotal = typeof msg.total === 'number' ? msg.total : pictGuestTotal;
-    pictTimerOn = !!msg.timerOn;
+    pictTimerOn = !pictWaiting && !!msg.timerOn;
     if (pictTimerOn) {
         pictDeadline = Date.now() + (typeof msg.remainingMs === 'number' ? msg.remainingMs : 0);
         if (!pictTimerId) pictTimerId = setInterval(tickPictTimer, 200);
@@ -1129,11 +1319,13 @@ function joinAsGuest(code) {
     pictTeamsOn = false;
     pictTeamNames = [];
     pictScores = [];
+    pictWaiting = true;
     closePops();
     hideModal('draw-clear-modal');
     hideModal('draw-leave-modal');
     hideModal('pict-timeup-modal');
     hideModal('pict-results-modal');
+    hideModal('pict-invite-modal');
     if ($('picker-screen')) $('picker-screen').hidden = true;
     if ($('pict-setup-screen')) $('pict-setup-screen').hidden = true;
     if ($('pict-bar')) $('pict-bar').hidden = false;
@@ -1175,6 +1367,7 @@ function joinAsGuest(code) {
         return;
     }
     updatePictBar();
+    updateReadyScreen();
     requestAnimationFrame(function () {
         resizeCanvas();
         applyingRemote = true;
@@ -1346,6 +1539,29 @@ window.addEventListener('DOMContentLoaded', function () {
     if ($('pict-next')) {
         $('pict-next').addEventListener('click', nextPictWord);
     }
+    if ($('pict-ready-start')) {
+        $('pict-ready-start').addEventListener('click', beginPictRound);
+    }
+    if ($('pict-ready-invite')) {
+        $('pict-ready-invite').addEventListener('click', openInvite);
+    }
+    if ($('pict-invite')) {
+        $('pict-invite').addEventListener('click', openInvite);
+    }
+    if ($('pict-bar-qr')) {
+        $('pict-bar-qr').addEventListener('click', openInvite);
+    }
+    if ($('pict-invite-copy')) {
+        $('pict-invite-copy').addEventListener('click', copyJoinLink);
+    }
+    if ($('pict-invite-share')) {
+        $('pict-invite-share').addEventListener('click', shareJoinLink);
+    }
+    if ($('pict-invite-close')) {
+        $('pict-invite-close').addEventListener('click', function () {
+            hideModal('pict-invite-modal');
+        });
+    }
     if ($('pict-timeup-keep')) {
         $('pict-timeup-keep').addEventListener('click', function () {
             hideModal('pict-timeup-modal');
@@ -1410,6 +1626,10 @@ window.addEventListener('DOMContentLoaded', function () {
         if (e.key !== 'Escape') return;
         if (popIsOpen('draw-width-pop') || popIsOpen('draw-color-pop')) {
             closePops();
+            return;
+        }
+        if ($('pict-invite-modal') && !$('pict-invite-modal').classList.contains('hidden')) {
+            hideModal('pict-invite-modal');
             return;
         }
         if (!$('draw-clear-modal').classList.contains('hidden')) {

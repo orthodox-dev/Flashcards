@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.10.2
+**Version:** 4.12.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.12.0** — Pictionary host ready screen: when others can join, the word and timer wait until the host taps Start round. Guests see a waiting screen, never the word.
+- **4.11.0** — Pictionary host Invite: QR on the bar, copy join link, and Share when the phone/browser supports it. Guests still never see the word.
 - **4.10.2** — Games on iPhone: catalog.json and mode/hub scripts are cache-busted so Safari does not keep a pre-Games-picker catalog (which skipped Flashcards / Jeopardy / Drawing and jumped to the Bible pack). Pack lists stay hidden until the engine tiles are ready.
 - **4.10.1** — Pictionary guest canvas letterboxes to the host’s aspect ratio so drawings are not squished on phones. Stroke thickness scales with that size.
 - **4.10.0** — Pictionary teams on the host: optional 2–4 named teams, +/− scoring, ranked results. Guests can see scores; they do not pick a team yet.
@@ -54,7 +56,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 - **Hub** to pick a mode as a square cover tile (Games and Languages; Liturgies and Music stay in the catalog, hidden)
 - **Games** then picks an engine: Flashcards, Jeopardy, or Drawing
-- **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack, optional timer, optional teams, and join-by-code on the same canvas. Guests can join with a 4-letter code and never see the word.
+- **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack, optional timer, optional teams, and join-by-code on the same canvas. Guests can join with a 4-letter code, a QR, or a copied/shared link, and never see the word.
 - **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
 - Official packs plus packs saved in this browser
 - **366 Bible questions** in **23 categories** (search, select all, clear, or pick 5 at random)
