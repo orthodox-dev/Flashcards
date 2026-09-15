@@ -2,7 +2,7 @@
   "id": "shenouda-quizzes",
   "title": "Quizzes on the Holy Bible",
   "mode": "bible",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "source": "Pope Shenouda III, Quizzes on the Holy Bible",
   "sections": {
     "FIRST": [
@@ -58,7 +58,7 @@
       },
       {
         "q": "What was the first war between kings recorded in the Bible?",
-        "a": "The first war between kings recorded in the Bible was the war of Kedorlaomer in which four kings fought five kings (Gen. 14).",
+        "a": "The first war between kings recorded in the Bible was the war of Kedorlaomer in which four kings fought five kings (Gen. 14:14).",
         "hint": "Gen. 14 - Kedorlaomer war"
       },
       {
@@ -98,7 +98,7 @@
       },
       {
         "q": "Who was the first son to grieve his parents by his marriage?",
-        "a": "The first son to grieve his parents by his marriage was Esau, when he married two of the daughters of the Hittites (Gen. 26:34,35).",
+        "a": "The first son to grieve his parents by his marriage was Esau, when he married two of the daughters of the Hittites and \"they were a grief of mind to Isaac and\nRebekah\" (Gen. 26:34,35).",
         "hint": "Gen. 26:34-35 - Esau"
       },
       {
@@ -133,12 +133,12 @@
       },
       {
         "q": "What is the first sin mentioned in the Bible? Who committed this sin?",
-        "a": "The first sin mentioned in the Holy Bible is the sin of pride, which is the devil's sin, and is mentioned in Is. 14:13,14 where he says \"I will ascend into heaven, I will exalt my throne above the stars of God... I will be like the Most High\".",
+        "a": "The first sin mentioned in the Holy Bible is the sin of pride, which is the devil's sin, and is mentioned in (Is. 14:13,14) where he says \"I will ascend into heaven, I will exalt my throne above the stars of God... I will be like the Most High\".",
         "hint": "Isa. 14:13-14 - Lucifer's pride"
       },
       {
         "q": "When is the consecration of the house of God first mentioned? Who consecrated it and how?",
-        "a": "The first time the consecration of the house of God is mentioned was when Jacob took \"the stone he had put at his head and set it up as a pillar and poured oil on top of it. He called the name of that place Bethel\" (Gen. 28:18,19).",
+        "a": "The first time the consecration of the house of God is mentioned was when Jacob took \"the stone he had put at his head and set it up as a pillar and poured oil on top of it. He called the name of that place Bethel\" (the house of God) (Gen. 28:18,19).",
         "hint": "Gen. 28:18-19 - Jacob pours oil"
       },
       {
@@ -1162,8 +1162,8 @@
       },
       {
         "q": "Quote a verse in which the Lord Christ calls little children unto Him.",
-        "a": "Lord Christ said, \"Let the little children come to me, and do not hinder them, for the kingdom of heaven belongs to such as these.\" (Matt. 19:14).",
-        "hint": "Matt. 19:14"
+        "a": "The Lord said, \"Let the little children come to Me, and do not hinder them, for the kingdom of God belongs to such as these\" (Luke. 18:16).",
+        "hint": "Luke 18:16"
       },
       {
         "q": "What did a child offer in the miracle of the feeding of the five thousand?",
@@ -1172,18 +1172,18 @@
       },
       {
         "q": "Where is it written that the boy Jesus talked to the elders and they were amazed at Him?",
-        "a": "It is written that the boy Jesus talked to the elders and they were amazed at Him in the temple (Luke. 2:46-47).",
+        "a": "The Lord talked to the elders in the Temple at Jerusalem for He was \"sitting among the teachers, listening to them and asking them questions. Everyone who heard Him was amazed at His understanding and His answers\" (Luke. 2:46,47).",
         "hint": "Luke 2:46-47"
       },
       {
         "q": "Quote a verse on the Lord's embracing and blessing the children.",
-        "a": "Lord Christ took the children in his arms, put his hands on them and blessed them (Mark. 10:16).",
-        "hint": "Mark 10:16"
+        "a": "It is written in (Mark 10:14,16) that the Lord took the children up in His arms, put His hands on them and blessed them.",
+        "hint": "Mark 10:14,16"
       },
       {
         "q": "When did two women fight over the motherhood of a child? Who judged them (in the Old Testament)?",
-        "a": "Two women fought over the motherhood of a child and King Solomon judged them (1 Kin. 3:16-28).",
-        "hint": "Solomon (1 Kings 3)"
+        "a": "Two women quarreled over a child (1 Kin. 3:16-27) and king Solomon judged between them; he gave the child to the woman who did not want him killed.",
+        "hint": "Solomon (1 Kings 3:16-27)"
       },
       {
         "q": "When was a child to be circumcised in the Old Testament?",
@@ -1192,8 +1192,8 @@
       },
       {
         "q": "How were the first-born sons saved from the sword of the angel of death?",
-        "a": "The first-born sons were saved by the blood of the Passover lamb on the doorposts (Ex. 12:13,23).",
-        "hint": "Passover blood (Ex. 12)"
+        "a": "The first-born children were saved by the killing of the Passover lamb and its blood on the lintel and on the two door posts (Ex. 12:21-23).",
+        "hint": "Passover blood on the lintel and doorposts (Ex. 12:21-23)"
       },
       {
         "q": "Who is the child who studied the Scriptures and they gave him wisdom?",
@@ -1202,8 +1202,8 @@
       },
       {
         "q": "The infant Jesus was held in the arms of two elderly saints, one a man and the other a woman. Who were they?",
-        "a": "The infant Jesus was held in the arms of Simeon and Anna (Luke. 2:25-38).",
-        "hint": "Simeon and Anna (Luke 2)"
+        "a": "Simeon carried the infant Jesus (Luke. 2:28) and Anna the prophetess prophesied about Him (Luke 2:36-38).",
+        "hint": "Simeon and Anna (Luke 2:28, 36-38)"
       },
       {
         "q": "All the little boys were killed in the reign of Herod the king except two boys. Who were they?",
@@ -1452,7 +1452,7 @@
       },
       {
         "q": "Quote a verse on faithfulness in work.",
-        "a": "About faithfulness in work, the Lord said of Moses, \"Not so with My servant Moses, he is entrusted with all My house\" (Num. 12:7). The Lord also said, \"Who then is the faithful and wise manager...\" (Luke 12:42,43). He said, \"Be faithful, until death and I will give you the crown of life\" (Rev. 2:10).",
+        "a": "About faithfulness in work, the Lord said of Moses, \"Not so with My servant Moses, he is entrusted with all My house\" (Num. 12:7). The Lord also said, \"Who then is the faithful and wise manager, whom his master will put in charge of his servants to give them their food allowance at the proper time? It will be good for that servant whom the master finds doing so when he returns\" (Luke. 12:42,43). He said, \"Be faithful, until death and I will give you the crown of life\" (Rev. 2:10).",
         "hint": "Num. 12:7, Luke 12:42-43, Rev. 2:10"
       },
       {
@@ -1504,23 +1504,23 @@
       },
       {
         "q": "Quote a verse to show that we have to pay more than tithes.",
-        "a": "As for giving more than the tithes, our Lord said, \"For I say to you, that unless your righteousness exceeds that of the Scribes and Pharisees, you will by no means enter the kingdom of heaven\" (Matt. 5:20). These paid tithes. Our Lord also said, \"Give to him who asks you\" (Matt. 5:42).",
-        "hint": "Matt. 5:20 and Matt. 5:42"
+        "a": "As for giving more than the tithes, our Lord said, \"For I say to you, that unless your righteousness exceeds that of the Scribes and Pharisees, you will by no means enter the kingdom of heaven\" (Matt. 5:20). These paid tithes. Our Lord also said, \"Give to him who asks you\" (Matt. 5:42). He said to the rich young man, \"If you want to be perfect, go, sell your possessions and give to the poor\" (Matt. 19:21).",
+        "hint": "Matt. 5:20, 5:42, and 19:21"
       },
       {
         "q": "Quote a verse on the first fruits.",
-        "a": "The first fruits are mentioned in (Ex. 23:19) and (Prov. 3:9).",
-        "hint": "Ex. 23:19 and Prov. 3:9"
+        "a": "Giving the first fruits is mentioned in (Ex. 22:29), (Ex. 23:16), and (Ex. 13:2,12).",
+        "hint": "Ex. 22:29, 23:16, and 13:2,12"
       },
       {
         "q": "Quote a verse on giving out of one's poverty.",
-        "a": "The widow who gave out of her poverty put in two very small copper coins, worth only a fraction of a penny (Mark 12:41-44).",
-        "hint": "Widow's mite (Mark 12)"
+        "a": "The widow who gave out of her poverty is mentioned in (Mark. 12:44) and (Luke. 21:4).",
+        "hint": "Widow's mite (Mark 12:44, Luke 21:4)"
       },
       {
         "q": "Quote a verse on not standing before God empty-handed.",
-        "a": "No one is to appear before the Lord empty-handed (Deut. 16:16-17) and (Ex. 23:15).",
-        "hint": "Deut. 16:16-17 and Ex. 23:15"
+        "a": "About not coming to the Lord empty-handed (Ex. 23:15), it is written \"No man should appear before the Lord empty-handed. Each of you must bring a gift in proportion to the way the Lord your God has blessed you\" (Deut. 16:16,17).",
+        "hint": "Ex. 23:15 and Deut. 16:16-17"
       },
       {
         "q": "Quote a verse on the necessity of responding to the plea of the poor.",
@@ -1534,8 +1534,8 @@
       },
       {
         "q": "Quote a verse on giving to enemies.",
-        "a": "If your enemy is hungry, give him food to eat; if he is thirsty, give him water to drink (Prov. 25:21).",
-        "hint": "Prov. 25:21"
+        "a": "\"If your enemy is hungry, feed him; if he is thirsty, give him something to drink\" (Rom. 12:20).",
+        "hint": "Rom. 12:20"
       },
       {
         "q": "Quote a verse on joyful giving.",
@@ -1544,8 +1544,8 @@
       },
       {
         "q": "Quote a verse on leaving something for the poor during harvest.",
-        "a": "When you reap the harvest of your land, do not reap to the very edges of your field or gather the gleanings of your harvest. Leave them for the poor and for the foreigner residing among you (Lev. 19:9-10).",
-        "hint": "Lev. 19:9-10 (gleaning)"
+        "a": "\"When you reap the harvest of your land, do not reap to the very edges of your field or gather the gleanings of your harvest... for the poor and the alien\" (Lev. 19:9,10), and also \"When you are harvesting in your field and you overlook a sheaf, do not go back to get it. Leave it for the alien, the fatherless and the widow, so that the Lord your God may bless you in all the work of your hands\" (Deut. 24:19).",
+        "hint": "Lev. 19:9-10 and Deut. 24:19"
       },
       {
         "q": "Quote a verse on its being better to give than to receive.",
@@ -1554,7 +1554,7 @@
       },
       {
         "q": "Quote a verse on giving oneself for one's beloved.",
-        "a": "Greater love has no one than this: to lay down one's life for one's friends (John 15:13).",
+        "a": "About giving oneself for one's beloved ones, the Lord said, \"Greater love has no one than this, that he lay down his life for his friends\" (John. 15:13).",
         "hint": "John 15:13"
       },
       {
@@ -1564,8 +1564,8 @@
       },
       {
         "q": "Quote a verse on giving abundantly.",
-        "a": "Remember this: Whoever sows sparingly will also reap sparingly, and whoever sows generously will also reap generously (2 Cor. 9:6).",
-        "hint": "2 Cor. 9:6"
+        "a": "\"He who gives, with liberality\" (Rom. 12:8), \"Command those who are rich ... that they be rich in good works, ready to give, willing to share\" (1 Tim. 6:17,18).",
+        "hint": "Rom. 12:8 and 1 Tim. 6:17-18"
       }
     ],
     "PERSONALITIES": [
