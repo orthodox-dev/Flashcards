@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.14.1
+**Version:** 4.15.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.15.0** — Flashcards play: quieter score/next tones, a working previous-card arrow, and a card-first layout so the whole card stays on screen in landscape, on a desktop, or when mirrored to a TV.
 - **4.14.1** — Pitch Training microphone: ask in the same tap as opening the module, in-app help instead of an alert (desktop, Android, iPhone), and looser fallbacks if the browser rejects strict mic settings.
 - **4.14.0** — Music is on Home. Music landing adds **Learn to Sing** beside Hymns and Spiritual Songs. Learn to Sing opens Pitch Training (tuner, note walls, scale run) with on-device microphone pitch detection. Hymn and spiritual-song packs are still empty. Liturgies stay hidden.
 - **4.13.1** — Jeopardy (and Flashcards game) minus from 0 can go negative. Category picker names use the full button width and wrap; the card count sits on a second row with the check so long titles do not overflow on phones.

@@ -571,6 +571,29 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             updateCard();
         }
 
+        function pushCard(next) {
+            if (!next) return;
+            if (historyIndex < cardHistory.length - 1) {
+                cardHistory = cardHistory.slice(0, historyIndex + 1);
+            }
+            if (cardHistory.length === 0) {
+                cardHistory = [next];
+                historyIndex = 0;
+            } else {
+                cardHistory.push(next);
+                historyIndex = cardHistory.length - 1;
+            }
+            updateCard();
+        }
+
+        function syncHistoryButtons() {
+            const prev = document.getElementById('prev-card-btn');
+            if (!prev) return;
+            const atStart = guestMode || historyIndex <= 0;
+            prev.disabled = atStart;
+            prev.setAttribute('aria-disabled', atStart ? 'true' : 'false');
+        }
+
         function skipToNewCard() {
             const current = getCurrentCard();
             const currentId = current ? current.id : null;
@@ -604,7 +627,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             sessionDealtCardIds.add(next.id);
             sessionShownCount++;
             syncActiveTeamFromCardCount();
-            replaceCurrentCard(next);
+            pushCard(next);
             if (isTeamMode()) renderScoreBar();
         }
 
@@ -984,7 +1007,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 return;
             }
 
-            replaceCurrentCard(pickRandomCard(studyRotationQueue));
+            pushCard(pickRandomCard(studyRotationQueue));
         }
 
         function studyKeepInRotation() {
@@ -1002,7 +1025,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             }
 
             const next = pickNextStudyCard(current.id);
-            if (next) replaceCurrentCard(next);
+            if (next) pushCard(next);
         }
 
         function isHostingFlash() {
@@ -1341,6 +1364,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         function enterPlayScreen() {
             document.getElementById('selection-screen').classList.add('hidden');
             document.getElementById('study-screen').classList.remove('hidden');
+            document.body.classList.add('play-round');
             setMobileStartBarVisible(false);
         }
 
@@ -1694,27 +1718,43 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             saveHostRoom();
         }
 
+        let pointAudioCtx = null;
+
+        function getPointAudioCtx() {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!pointAudioCtx) pointAudioCtx = new Ctx();
+            if (pointAudioCtx.state === 'suspended') pointAudioCtx.resume();
+            return pointAudioCtx;
+        }
+
+        function playSoftTone(ctx, freq, start, duration, peak) {
+            const oscillator = ctx.createOscillator();
+            const gain = ctx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(peak, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+            oscillator.connect(gain);
+            gain.connect(ctx.destination);
+            oscillator.start(start);
+            oscillator.stop(start + duration + 0.03);
+        }
+
         function playPointSound(isPositive) {
             try {
-                const audio = new (window.AudioContext || window.webkitAudioContext)();
-                const oscillator = audio.createOscillator();
-                const gain = audio.createGain();
-
-                oscillator.type = 'sine';
-                oscillator.frequency.setValueAtTime(isPositive ? 880 : 500, audio.currentTime);
-                gain.gain.setValueAtTime(0.35, audio.currentTime);
-
-                oscillator.connect(gain);
-                gain.connect(audio.destination);
-
-                oscillator.start();
-
-                setTimeout(() => {
-                    gain.gain.linearRampToValueAtTime(0.001, audio.currentTime + 0.25);
-                }, 80);
-
-                setTimeout(() => oscillator.stop(), 350);
-            } catch(e) {}
+                const ctx = getPointAudioCtx();
+                if (!ctx) return;
+                const t = ctx.currentTime;
+                if (isPositive) {
+                    playSoftTone(ctx, 523.25, t, 0.16, 0.09);
+                    playSoftTone(ctx, 659.25, t + 0.11, 0.2, 0.08);
+                } else {
+                    playSoftTone(ctx, 392, t, 0.16, 0.07);
+                    playSoftTone(ctx, 329.63, t + 0.1, 0.22, 0.055);
+                }
+            } catch (e) {}
         }
 
         function backToSelection() {
@@ -1725,6 +1765,7 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             sessionActive = false;
             document.getElementById('study-screen').classList.add('hidden');
             document.getElementById('selection-screen').classList.remove('hidden');
+            document.body.classList.remove('play-round');
             setMobileStartBarVisible(true);
             updateSeenProgressSummary();
         }
@@ -1762,6 +1803,8 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
                 const progress = Math.min((sessionShownCount / sessionLimit) * 100, 100);
                 document.getElementById('progress-bar').style.width = progress + '%';
             }
+
+            syncHistoryButtons();
 
             if (isStudyMode()) {
                 const progress = sessionLimit > 0 ? Math.min((studyLearnedCount / sessionLimit) * 100, 100) : 0;
