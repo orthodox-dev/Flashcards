@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.15.1
+**Version:** 4.15.3
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,8 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.15.3** — Play shrinks question and answer type to stay inside the card. Packs may set `cardTextScale` (editor Preview A+/A−).
+- **4.15.2** — Play cards keep author line breaks in questions and answers (`white-space: pre-wrap`).
 - **4.15.1** — Shenouda pack **1.0.0 → 1.0.1**: fourteen CHILDREN / WORK / GIVING answers restored to the printed book (missing sentences, full verse quotes, and the book’s own references).
 - **4.15.0** — Flashcards play: quieter score/next tones, a working previous-card arrow, and a card-first layout so the whole card stays on screen in landscape, on a desktop, or when mirrored to a TV.
 - **4.14.1** — Pitch Training microphone: ask in the same tap as opening the module, in-app help instead of an alert (desktop, Android, iPhone), and looser fallbacks if the browser rejects strict mic settings.

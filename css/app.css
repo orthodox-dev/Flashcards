@@ -225,6 +225,7 @@
         #question-text, #answer-text {
             max-width: 100%;
             overflow-wrap: break-word;
+            white-space: pre-wrap;
         }
         #question-text.card-glyph {
             font-size: 5.25rem;

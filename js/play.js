@@ -1792,6 +1792,9 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
             qEl.dir = arabic ? 'rtl' : 'auto';
             updateCardCategoryLabels(getCardSection(card));
             document.getElementById('flip-card').classList.remove('flipped');
+            if (typeof fitPlayCardTexts === 'function') {
+                requestAnimationFrame(function () { fitPlayCardTexts(currentPack); });
+            }
 
             if (isRotationMode()) {
                 applyQuestionCardTheme(activeTeamIndex);
@@ -2007,3 +2010,8 @@ let SEEN_STORAGE_KEY_STUDY = 'flashcards-seen-study::shenouda-quizzes';
         }
 
         window.onload = loadData;
+        window.addEventListener('resize', function () {
+            if (sessionActive && typeof fitPlayCardTexts === 'function') {
+                fitPlayCardTexts(currentPack);
+            }
+        });
