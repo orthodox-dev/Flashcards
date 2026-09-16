@@ -32,6 +32,10 @@ body.pitch-playing {
     flex-direction: column;
     padding-top: env(safe-area-inset-top, 0px);
     overflow: hidden;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    max-height: 100svh;
 }
 
 .pitch-page.is-open {
@@ -48,6 +52,7 @@ body.pitch-playing {
     justify-content: space-between;
     padding: 10px 16px 6px;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .pitch-page .brand {
@@ -107,6 +112,7 @@ body.pitch-playing {
     display: flex;
     gap: 6px;
     padding: 6px 12px 10px;
+    flex-shrink: 0;
 }
 
 .pitch-tabs button {
@@ -168,6 +174,7 @@ body.pitch-playing {
 #practicePanel {
     padding: 0 16px 8px;
     gap: 8px;
+    min-height: 0;
 }
 
 .scale-piano-block {
@@ -177,6 +184,11 @@ body.pitch-playing {
 #tunerPanel {
     padding: 0 16px 12px;
     gap: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    min-height: 0;
 }
 
 .piano-block {
@@ -250,6 +262,27 @@ body.pitch-playing {
 
 .piano-whites button.is-sung.is-target {
     box-shadow: inset 0 0 0 2px var(--pitch-navy);
+}
+
+.piano-whites button.is-tonic,
+.piano-blacks button.is-tonic {
+    box-shadow: inset 0 0 0 2px var(--pitch-gold);
+}
+
+.piano-whites button.is-tonic-slot:not(.is-tonic):not(.is-target) {
+    box-shadow: inset 0 0 0 1px rgba(196, 165, 116, 0.45);
+}
+
+.setup-piano {
+    height: 64px;
+    margin: 0 0 4px;
+}
+
+.piano-tonic-label {
+    font-size: 12px;
+    color: var(--pitch-gold-soft);
+    margin: 0 0 6px;
+    font-weight: 650;
 }
 
 .piano-blacks {
@@ -340,11 +373,20 @@ body.pitch-playing {
 
 .tuner-voice-row {
     margin-bottom: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.tuner-voice-row::-webkit-scrollbar {
+    display: none;
 }
 
 .tuner-voice-row .pitch-chip {
     padding: 6px 10px;
     font-size: 12px;
+    flex: 0 0 auto;
 }
 
 .sung-range,
@@ -361,8 +403,32 @@ body.pitch-playing {
     font-weight: 650;
 }
 
-.meter-wrap { height: 76px; }
-.staff-wrap { flex: 1; min-height: 64px; }
+.coach-block {
+    margin-top: 2px;
+}
+
+.tuner-visual {
+    flex: 1 1 auto;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meter-wrap {
+    height: 76px;
+    flex: 0 0 76px;
+}
+
+.staff-wrap {
+    flex: 1 1 auto;
+    min-height: 100px;
+}
+
+.tuner-visual .meter-wrap,
+.tuner-visual .staff-wrap {
+    width: 100%;
+}
 
 .pitch-hint {
     color: var(--pitch-muted);
@@ -422,6 +488,7 @@ body.pitch-playing {
     padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--pitch-line);
     background: var(--pitch-bg2);
+    flex-shrink: 0;
 }
 
 .pitch-page footer button,
@@ -449,6 +516,11 @@ body.pitch-playing {
     color: var(--pitch-text);
     border: 1px solid var(--pitch-line);
     min-width: 52px;
+}
+
+.pitch-page .btn-ghost.on {
+    box-shadow: inset 0 0 0 1px var(--pitch-gold);
+    color: var(--pitch-gold-soft);
 }
 
 .pitch-overlay {
@@ -482,6 +554,19 @@ body.pitch-playing {
     overflow-y: auto;
 }
 
+.results-card { text-align: center; }
+.results-score {
+    font-size: clamp(36px, 10vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--pitch-gold);
+    line-height: 1.1;
+    margin: 6px 0 10px;
+}
+.results-card p {
+    text-align: center;
+}
+
 .pitch-card h2 { font-size: 22px; margin-bottom: 8px; }
 .pitch-card p {
     color: var(--pitch-muted);
@@ -494,6 +579,17 @@ body.pitch-playing {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
+}
+
+.pitch-row.tuner-voice-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.pitch-row.tuner-voice-row::-webkit-scrollbar {
+    display: none;
 }
 
 .pitch-chip {
@@ -528,5 +624,77 @@ label.tiny {
 @media (max-height: 640px) {
     .piano { height: 78px; }
     .note-name { font-size: clamp(40px, 12vw, 72px); }
-    .meter-wrap { height: 64px; }
+    .meter-wrap,
+    .tuner-visual .meter-wrap { height: 64px; flex-basis: 64px; }
+}
+
+/* Phone / short Safari chrome: keep meter + staff on screen. */
+@media (max-width: 480px), (max-height: 740px) {
+    .pitch-page header {
+        padding: 6px 12px 2px;
+        gap: 8px;
+    }
+    .pitch-page .brand { font-size: 0.95rem; }
+    .pitch-page .logo { width: 28px; height: 28px; font-size: 14px; }
+    .pitch-tabs { padding: 2px 10px 6px; gap: 4px; }
+    .pitch-tabs button { padding: 8px 6px; font-size: 12px; }
+    .piano-block { flex: 0 0 auto; }
+    .piano-toolbar { margin-bottom: 4px; gap: 6px; }
+    .piano-voice-label { display: none; }
+    .tuner-voice-row { margin-bottom: 4px; }
+    .piano { height: 56px; }
+    .piano-blacks { height: 55%; }
+    .piano-whites button { font-size: 9px; padding: 0 1px 4px; }
+    .piano-blacks button { font-size: 8px; padding: 0 0 3px; }
+    .note-hero { padding: 0; }
+    .note-name { font-size: clamp(32px, 10vw, 52px); }
+    .verdict { height: auto; min-height: 18px; font-size: 13px; }
+    .note-meta { margin-top: 2px; gap: 10px; font-size: 12px; }
+    .sung-range,
+    .coach-line,
+    .coach-lean { font-size: 11px; margin-top: 1px; }
+    .pitch-hint { display: none; }
+    #tunerPanel { padding: 0 12px 6px; gap: 4px; }
+    #practicePanel { padding: 0 12px 6px; gap: 4px; }
+    .tuner-visual { min-height: 140px; gap: 2px; }
+    .meter-wrap,
+    .tuner-visual .meter-wrap { height: 48px; flex: 0 0 48px; }
+    .staff-wrap { min-height: 110px; }
+    .pitch-page footer {
+        padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+        gap: 6px;
+    }
+    .pitch-page footer button,
+    .pitch-page .btn { padding: 12px 12px; font-size: 14px; }
+}
+
+.pitch-page.is-compact header {
+    padding: 6px 12px 2px;
+    gap: 8px;
+}
+.pitch-page.is-compact .brand { font-size: 0.95rem; }
+.pitch-page.is-compact .logo { width: 28px; height: 28px; font-size: 14px; }
+.pitch-page.is-compact .pitch-tabs { padding: 2px 10px 6px; gap: 4px; }
+.pitch-page.is-compact .pitch-tabs button { padding: 8px 6px; font-size: 12px; }
+.pitch-page.is-compact .piano-toolbar { margin-bottom: 4px; }
+.pitch-page.is-compact .piano-voice-label { display: none; }
+.pitch-page.is-compact .tuner-voice-row { margin-bottom: 4px; }
+.pitch-page.is-compact .piano { height: 56px; }
+.pitch-page.is-compact .piano-blacks { height: 55%; }
+.pitch-page.is-compact .note-name { font-size: clamp(32px, 10vw, 52px); }
+.pitch-page.is-compact .verdict { height: auto; min-height: 18px; font-size: 13px; }
+.pitch-page.is-compact .note-meta { margin-top: 2px; gap: 10px; font-size: 12px; }
+.pitch-page.is-compact .sung-range,
+.pitch-page.is-compact .coach-line,
+.pitch-page.is-compact .coach-lean { font-size: 11px; margin-top: 1px; }
+.pitch-page.is-compact .pitch-hint { display: none; }
+.pitch-page.is-compact #tunerPanel,
+.pitch-page.is-compact #practicePanel { padding: 0 12px 6px; gap: 4px; }
+.pitch-page.is-compact .tuner-visual { min-height: 140px; }
+.pitch-page.is-compact .meter-wrap,
+.pitch-page.is-compact .tuner-visual .meter-wrap { height: 48px; flex: 0 0 48px; }
+.pitch-page.is-compact .staff-wrap { min-height: 110px; }
+.pitch-page.is-compact footer {
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
 }

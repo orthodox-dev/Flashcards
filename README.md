@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.20.0
+**Version:** 4.24.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,10 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.24.0** — Note Walls: a miss pushes the whole remaining line back (even spacing, no overlap). Piano picks the starting Do for Note Walls and Scale Run (tuner key sets it too).
+- **4.23.0** — Pitch Training: score popup with Try again on Note Walls and Scale Run. Tuner voice type is the default on those games. Note Walls shows the next wall coming (zoomed out), the last Do lingers, and every run starts and ends on Do.
+- **4.22.0** — Pitch Training Note Walls and Scale Run: Casual / Normal / Expert (same hole sizes as the old Easy / Normal / Hard; walls and scale notes 2s / 1.25s / 0.75s apart). Reference piano toggle on both. Piano sample rings on its own — no sine tone on top.
+- **4.21.0** — Pitch Training phone HUD: tuner keeps the cents meter and staff on an iPhone screen (compact chrome, one-line voice chips, scroll if still tall). Microphone: ask on every visit when it is not live; capture from Allow / Start (not a double request); iOS uses `play-and-record` while listening so Safari/Chrome/Firefox/Edge can actually get the mic.
 - **4.20.0** — Note Walls: solid walls, one-octave Do–Do run, pass chime with a spinning ring. Scale Run: voice-type octave (low→high or high→low), teacher piano that plays and highlights each note.
 - **4.19.0** — Pitch Training: last-note coaching stays on screen after you stop; Note Walls bounce back if you miss the hole, with voice-type range, up/down/random wall patterns, and navy/gold game art.
 - **4.18.0** — Pitch Training tuner: longer/hold piano, same-key replay, voice types on the main screen, YIN restored, and coaching that scores the stable center of a sung note (±20¢ default hit window).
@@ -105,7 +109,7 @@ Progress is stored only on this device (localStorage + IndexedDB). Pack files ar
 3. Flashcards: pick **Study** or **Game**, set questions per round, and start. Tap the card or **Flip Card** to see the answer. Use **💡** for a hint.
 4. Jeopardy: pick 6 categories and 2–4 team names, then play the board. Show the answer and award or subtract that cell’s value.
 5. Drawing: pick **Free Draw** or **Pictionary**. Free Draw is a blank canvas. Pictionary picks a word pack and an optional timer, then uses the same drawing tools. Hide the word if guessers can see the screen.
-6. Music → Learn to Sing → **Pitch Training**: the browser asks for the microphone (allow it). If it is blocked, the card on screen says how to turn it on for this computer or phone. Audio stays on this device.
+6. Music → Learn to Sing → **Pitch Training**: a card asks for the microphone each visit until it is running. Tap **Allow microphone**. If it is blocked, the card says how to turn it on for this computer or phone (site permission, not only the OS Safari/Chrome toggle). Audio stays on this device.
 
 ## Import your own cards
 

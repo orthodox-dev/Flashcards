@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Learn to Sing · Step by Step</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/app.css?v=4.20.0">
-    <link rel="stylesheet" href="css/sing.css?v=4.20.0">
+    <link rel="stylesheet" href="css/app.css?v=4.24.0">
+    <link rel="stylesheet" href="css/sing.css?v=4.24.0">
 </head>
 <body class="py-4 sm:py-8 px-4 sm:px-6">
     <div id="picker-screen" class="app-frame max-w-3xl mx-auto bg-[#f3f1eb] rounded-3xl shadow-2xl">
@@ -77,11 +77,15 @@
                         <span id="centRead">— ¢</span>
                         <span id="confRead">clarity —</span>
                     </div>
-                    <div class="coach-line" id="coachLine">Mean — · Held — · — · Scoop —</div>
-                    <div class="coach-lean" id="coachLean">Lean: —</div>
+                    <div class="coach-block">
+                        <div class="coach-line" id="coachLine">Mean — · Held — · Stable — · Scoop —</div>
+                        <div class="coach-lean" id="coachLean">Lean: —</div>
+                    </div>
                 </div>
-                <div class="meter-wrap"><canvas id="meterCanvas"></canvas></div>
-                <div class="staff-wrap"><canvas id="tunerCanvas"></canvas></div>
+                <div class="tuner-visual">
+                    <div class="meter-wrap"><canvas id="meterCanvas"></canvas></div>
+                    <div class="staff-wrap"><canvas id="tunerCanvas"></canvas></div>
+                </div>
                 <p class="pitch-hint">Green = inside the hit window (default ±20¢). We score the stable center of the note, not vibrato. Hold a vowel like “ah”. Headphones help if the piano is loud.</p>
             </section>
 
@@ -100,7 +104,7 @@
                 <div id="gameOverlay" class="pitch-overlay">
                     <div class="pitch-card">
                         <h2>Note Walls</h2>
-                        <p>Steer the orb through the glowing hole. If you hit the wall it bounces back so you can correct your pitch and go through. Three blocked hits cost a life.</p>
+                        <p>Steer the orb through each hole. A miss pushes the whole line back together — walls never overlap. Three blocked hits on the same wall cost a life.</p>
                         <label class="tiny">Voice type</label>
                         <div class="pitch-row" id="gameVoiceRow">
                             <button type="button" class="pitch-chip on" data-range="auto">Auto</button>
@@ -120,12 +124,18 @@
                         </div>
                         <label class="tiny">Difficulty</label>
                         <div class="pitch-row" id="diffRow">
-                            <button type="button" class="pitch-chip on" data-diff="easy">Easy</button>
+                            <button type="button" class="pitch-chip on" data-diff="casual">Casual</button>
                             <button type="button" class="pitch-chip" data-diff="normal">Normal</button>
-                            <button type="button" class="pitch-chip" data-diff="hard">Hard</button>
+                            <button type="button" class="pitch-chip" data-diff="expert">Expert</button>
                         </div>
-                        <label class="tiny">Key (Do =)</label>
-                        <div class="pitch-row" id="keyRow"></div>
+                        <label class="tiny">Reference piano</label>
+                        <div class="pitch-row" id="gameHearRow">
+                            <button type="button" class="pitch-chip on" data-hear="on">On</button>
+                            <button type="button" class="pitch-chip" data-hear="off">Off</button>
+                        </div>
+                        <label class="tiny">Starting Do</label>
+                        <p class="piano-tonic-label" id="gameTonicLabel">Tap a piano key · Do = C4</p>
+                        <div class="piano setup-piano" id="gamePiano" role="group" aria-label="Starting Do"></div>
                         <div style="height:14px"></div>
                         <button type="button" class="btn btn-primary" id="startGameBtn" style="width:100%">Start challenge</button>
                     </div>
@@ -144,7 +154,7 @@
                 <div id="practiceOverlay" class="pitch-overlay">
                     <div class="pitch-card">
                         <h2>Scale Run</h2>
-                        <p>One octave in your voice type. The teacher piano plays each note; sing along as the path moves. More scale types later.</p>
+                        <p>One octave from the Do you pick on the piano. Sing along as the path moves. More scale types later.</p>
                         <label class="tiny">Voice type</label>
                         <div class="pitch-row" id="scaleVoiceRow">
                             <button type="button" class="pitch-chip on" data-range="auto">Auto</button>
@@ -160,8 +170,21 @@
                             <button type="button" class="pitch-chip on" data-scaledir="up">Low to high</button>
                             <button type="button" class="pitch-chip" data-scaledir="down">High to low</button>
                         </div>
-                        <label class="tiny">Key (Do =)</label>
-                        <p class="pitch-hint" style="text-align:left;margin:0 0 8px">Uses the same Do as Note Walls (⚙ or the Note Walls setup).</p>
+                        <label class="tiny">Difficulty</label>
+                        <div class="pitch-row" id="scaleDiffRow">
+                            <button type="button" class="pitch-chip on" data-diff="casual">Casual</button>
+                            <button type="button" class="pitch-chip" data-diff="normal">Normal</button>
+                            <button type="button" class="pitch-chip" data-diff="expert">Expert</button>
+                        </div>
+                        <label class="tiny">Reference piano</label>
+                        <div class="pitch-row" id="scaleHearRow">
+                            <button type="button" class="pitch-chip on" data-hear="on">On</button>
+                            <button type="button" class="pitch-chip" data-hear="off">Off</button>
+                        </div>
+                        <label class="tiny">Starting Do</label>
+                        <p class="piano-tonic-label" id="scaleTonicLabel">Tap a piano key · Do = C4</p>
+                        <div class="piano setup-piano" id="scaleSetupPiano" role="group" aria-label="Starting Do"></div>
+                        <div style="height:14px"></div>
                         <button type="button" class="btn btn-primary" id="startPracticeBtn" style="width:100%">Start scale run</button>
                     </div>
                 </div>
@@ -172,6 +195,16 @@
             <button type="button" class="btn btn-ghost" id="toneBtn" title="Play reference">♪</button>
             <button type="button" class="btn btn-primary" id="micBtn">Start microphone</button>
         </footer>
+
+        <div id="resultsOverlay" class="pitch-overlay hidden" role="dialog" aria-labelledby="resultsTitle">
+            <div class="pitch-card results-card">
+                <h2 id="resultsTitle">Well done</h2>
+                <div class="results-score" id="resultsScore">0</div>
+                <p id="resultsDetail"></p>
+                <button type="button" class="btn btn-primary" id="resultsTryAgain" style="width:100%">Try again</button>
+                <button type="button" class="btn btn-ghost" id="resultsSetup" style="width:100%;margin-top:8px">Change setup</button>
+            </div>
+        </div>
 
         <div id="micOverlay" class="pitch-overlay hidden" role="dialog" aria-labelledby="micOverlayTitle" aria-describedby="micOverlayBody">
             <div class="pitch-card">
@@ -218,6 +251,6 @@
         </div>
     </div>
 
-    <script src="js/sing.js?v=4.20.0"></script>
+    <script src="js/sing.js?v=4.24.0"></script>
 </body>
 </html>

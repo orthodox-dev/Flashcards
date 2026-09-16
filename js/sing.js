@@ -24,7 +24,9 @@
         a4: 440,
         range: "auto",
         keyRoot: 0,
-        difficulty: "easy",
+        tonicMidi: 48,
+        difficulty: "casual",
+        hearGuide: true,
         audio: null,
         pitch: null,
         smoothMidi: null,
@@ -358,6 +360,7 @@
         if (name === "NotFoundError" || name === "DevicesNotFoundError") return "missing";
         if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") return "busy";
         if (name === "OverconstrainedError" || name === "ConstraintNotSatisfiedError") return "busy";
+        if (name === "InvalidStateError") return "busy";
         return "unknown";
     }
 
@@ -381,9 +384,7 @@
         if (kind === "unsupported") {
             return {
                 title: "This browser cannot listen",
-                body: isIOS()
-                    ? "On iPhone or iPad use Safari. Other apps on the phone often have no microphone access."
-                    : "Use Chrome, Edge, Firefox, or Safari on a recent version. Then tap Try again.",
+                body: "Use Chrome, Edge, Firefox, or Safari on a recent version. Open the live site (https:// or localhost), then tap Try again.",
                 action: "Try again"
             };
         }
@@ -480,8 +481,17 @@
         } catch (e) { /* ignore */ }
     }
 
-    function preferLoudSpeaker() {
+    function restorePlaybackSession() {
         setAudioSession("playback");
+        setAudioSession("auto");
+    }
+
+    function armCaptureSession() {
+        setAudioSession("auto");
+    }
+
+    function holdCaptureSession() {
+        setAudioSession("play-and-record");
         kickSilentMedia();
     }
 
@@ -512,6 +522,54 @@
         throw lastErr || new Error("unsupported");
     }
 
+    function waitForLiveTrack(track, ms) {
+        if (!track) {
+            const err = new Error("missing");
+            err.name = "NotFoundError";
+            return Promise.reject(err);
+        }
+        if (track.readyState === "ended") {
+            const err = new Error("busy");
+            err.name = "NotReadableError";
+            return Promise.reject(err);
+        }
+        if (track.readyState === "live" && !track.muted) return Promise.resolve(track);
+        return new Promise(function (resolve, reject) {
+            let done = false;
+            const timer = setTimeout(function () {
+                finish(function () {
+                    if (track.readyState === "ended") {
+                        const err = new Error("busy");
+                        err.name = "NotReadableError";
+                        reject(err);
+                    } else {
+                        resolve(track);
+                    }
+                });
+            }, ms || 800);
+            function finish(fn) {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                track.removeEventListener("unmute", onUnmute);
+                track.removeEventListener("ended", onEnded);
+                fn();
+            }
+            function onUnmute() {
+                finish(function () { resolve(track); });
+            }
+            function onEnded() {
+                finish(function () {
+                    const err = new Error("busy");
+                    err.name = "NotReadableError";
+                    reject(err);
+                });
+            }
+            track.addEventListener("unmute", onUnmute);
+            track.addEventListener("ended", onEnded);
+        });
+    }
+
     function attachStreamWatch(stream) {
         const tracks = stream.getAudioTracks();
         tracks.forEach(function (track) {
@@ -527,51 +585,70 @@
         });
     }
 
+    let micPending = false;
+
     async function startMic() {
         if (state.listening) return;
-        preferLoudSpeaker();
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) {
             const err = new Error("unsupported");
             err.name = "NotSupportedError";
             throw err;
         }
-        const ctx = new AC();
-        if (ctx.state === "suspended") ctx.resume();
+        armCaptureSession();
+        const stream = await getMicStream();
         try {
-            const silent = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
-            const src = ctx.createBufferSource();
-            src.buffer = silent;
-            src.connect(ctx.destination);
-            src.start(0);
-        } catch (e) { /* ignore */ }
+            const tracks = stream.getAudioTracks();
+            if (!tracks.length) {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                const err = new Error("missing");
+                err.name = "NotFoundError";
+                throw err;
+            }
+            tracks.forEach(function (t) { t.enabled = true; });
+            await waitForLiveTrack(tracks[0], 800);
+            holdCaptureSession();
+            const ctx = new AC();
+            if (ctx.state === "suspended") await ctx.resume();
+            try {
+                const silent = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+                const src = ctx.createBufferSource();
+                src.buffer = silent;
+                src.connect(ctx.destination);
+                src.start(0);
+            } catch (e) { /* ignore */ }
+            if (ctx.state === "suspended") await ctx.resume();
 
-        let stream;
-        try {
-            stream = await getMicStream();
+            const source = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = analyserSize();
+            analyser.smoothingTimeConstant = 0;
+            source.connect(analyser);
+            state.audio = { ctx: ctx, stream: stream, source: source, analyser: analyser, buf: new Float32Array(analyser.fftSize) };
+            state.listening = true;
+            attachStreamWatch(stream);
+            hideMicOverlay();
+            $("micBtn").textContent = "Stop microphone";
+            $("micBtn").classList.add("listening");
+            setMicStatus("listening", true, false);
+            ensurePianoSamples();
         } catch (err) {
-            try { ctx.close(); } catch (e) { /* ignore */ }
+            try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignore */ }
             throw err;
         }
-        preferLoudSpeaker();
-        if (ctx.state === "suspended") await ctx.resume();
-
-        const source = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = analyserSize();
-        analyser.smoothingTimeConstant = 0;
-        source.connect(analyser);
-        state.audio = { ctx: ctx, stream: stream, source: source, analyser: analyser, buf: new Float32Array(analyser.fftSize) };
-        state.listening = true;
-        attachStreamWatch(stream);
-        hideMicOverlay();
-        $("micBtn").textContent = "Stop microphone";
-        $("micBtn").classList.add("listening");
-        setMicStatus("listening", true, false);
-        ensurePianoSamples();
     }
 
-    async function requestMic() {
+    async function queryMicPermission() {
+        try {
+            if (!navigator.permissions || typeof navigator.permissions.query !== "function") return null;
+            const st = await navigator.permissions.query({ name: "microphone" });
+            return st && st.state ? st.state : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function promptMicOnOpen() {
         if (state.listening) return;
         if (isEmbeddedBrowser()) {
             showMicOverlay("embedded");
@@ -581,18 +658,46 @@
             showMicOverlay("insecure");
             return;
         }
+        showMicOverlay("ask");
+        const perm = await queryMicPermission();
+        if (perm === "denied" && !state.listening) showMicOverlay("denied");
+    }
+
+    async function requestMic() {
+        if (state.listening || micPending) return;
+        if (isEmbeddedBrowser()) {
+            showMicOverlay("embedded");
+            return;
+        }
+        if (!window.isSecureContext) {
+            showMicOverlay("insecure");
+            return;
+        }
+        micPending = true;
         const btn = $("micAllowBtn");
+        const startBtn = $("micBtn");
         if (btn) {
             btn.disabled = true;
             btn.textContent = "Waiting for permission…";
         }
+        if (startBtn) startBtn.disabled = true;
         try {
             await startMic();
         } catch (err) {
             console.error(err);
             showMicOverlay(classifyMicError(err));
         } finally {
+            micPending = false;
             if (btn && !state.listening) btn.disabled = false;
+            if (startBtn) startBtn.disabled = false;
+        }
+    }
+
+    function routeForPiano() {
+        if (state.listening) holdCaptureSession();
+        else {
+            setAudioSession("playback");
+            kickSilentMedia();
         }
     }
 
@@ -654,8 +759,7 @@
             micBtn.classList.remove("listening");
         }
         setMicStatus("mic off", false, false);
-        setAudioSession("playback");
-        setAudioSession("auto");
+        restorePlaybackSession();
     }
 
     function dropUnstableFrame(kind, rms, clarity) {
@@ -1022,10 +1126,83 @@
         rememberSung(p, verd);
     }
 
+    const BALL_X = 0.22;
+    const WALL_W = 0.08;
+    const WALL_GAP = 0.40;
+    const WALL_RECOVER = 0.14;
+
+    function noteIntervalSec(d) {
+        if (d === "expert" || d === "hard") return 0.75;
+        if (d === "normal") return 1.25;
+        return 2;
+    }
+
     function diffParams(d) {
-        if (d === "easy") return { speed: 0.13, hole: 0.11, interval: 2800 };
-        if (d === "hard") return { speed: 0.22, hole: 0.055, interval: 2000 };
-        return { speed: 0.17, hole: 0.08, interval: 2400 };
+        const interval = noteIntervalSec(d);
+        let hole = 0.08;
+        if (d === "casual" || d === "easy") hole = 0.11;
+        if (d === "expert" || d === "hard") hole = 0.055;
+        return {
+            hole: hole,
+            interval: interval,
+            gap: WALL_GAP,
+            speed: WALL_GAP / interval,
+            backSpeed: (WALL_GAP / interval) * 1.7
+        };
+    }
+
+    function isValidTonic(midi) {
+        const v = voiceSpec();
+        return midi >= v.start && midi + 12 <= v.end;
+    }
+
+    function nearestValidTonic(preferred) {
+        const v = voiceSpec();
+        const want = preferred == null ? 60 : preferred;
+        const pc = ((want % 12) + 12) % 12;
+        const same = [];
+        const any = [];
+        for (let m = v.start; m + 12 <= v.end; m++) {
+            any.push(m);
+            if ((((m % 12) + 12) % 12) === pc) same.push(m);
+        }
+        const pool = same.length ? same : any;
+        if (!pool.length) return v.start;
+        let best = pool[0], bestD = Math.abs(pool[0] - want);
+        pool.forEach(function (m) {
+            const d = Math.abs(m - want);
+            if (d < bestD) { best = m; bestD = d; }
+        });
+        return best;
+    }
+
+    function tonicParts() {
+        return midiParts(state.tonicMidi);
+    }
+
+    function updateTonicLabels() {
+        const t = tonicParts();
+        const line = "Starting Do · " + t.name + t.octave;
+        const g = $("gameTonicLabel");
+        const s = $("scaleTonicLabel");
+        if (g) g.textContent = line;
+        if (s) s.textContent = line;
+    }
+
+    function setTonic(midi, play) {
+        if (!isValidTonic(midi)) return false;
+        state.tonicMidi = midi;
+        state.keyRoot = ((midi % 12) + 12) % 12;
+        updateTonicLabels();
+        highlightPiano();
+        if (play) playTone(midi);
+        return true;
+    }
+
+    function snapTonicToVoice() {
+        state.tonicMidi = nearestValidTonic(state.tonicMidi);
+        state.keyRoot = ((state.tonicMidi % 12) + 12) % 12;
+        updateTonicLabels();
     }
 
     function midiToUnit(midi, root) {
@@ -1035,15 +1212,7 @@
     }
 
     function octaveTonic() {
-        const v = voiceSpec();
-        const pc = state.keyRoot;
-        let t = v.start + ((pc - (((v.start % 12) + 12) % 12) + 12) % 12);
-        if (t < v.start) t += 12;
-        if (t + 12 > v.end) {
-            t -= 12;
-            if (t < v.start) t = v.start;
-        }
-        return t;
+        return state.tonicMidi;
     }
 
     function octaveScaleMidis(pattern) {
@@ -1052,12 +1221,12 @@
         if (pattern === "down") return up.slice().reverse();
         if (pattern === "updown") return up.concat(up.slice(0, -1).reverse());
         if (pattern === "random") {
-            const bag = up.slice();
-            for (let i = bag.length - 1; i > 0; i--) {
+            const inner = up.slice(1, -1);
+            for (let i = inner.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+                const tmp = inner[i]; inner[i] = inner[j]; inner[j] = tmp;
             }
-            return bag;
+            return [up[0]].concat(inner, [up[up.length - 1]]);
         }
         return up;
     }
@@ -1077,51 +1246,72 @@
         const playlist = octaveScaleMidis(state.wallPattern || "up");
         const lo = Math.min.apply(null, playlist);
         const hi = Math.max.apply(null, playlist);
+        const originX = BALL_X + dp.gap;
+        const walls = playlist.map(function (midi, i) {
+            return {
+                x: originX + i * dp.gap,
+                midi: midi,
+                degree: ((midi - state.keyRoot) % 12 + 12) % 12,
+                passed: false,
+                hit: false,
+                bounces: 0,
+                shake: 0,
+                celebrate: 0,
+                spin: 0,
+                particles: [],
+                guided: i === 0
+            };
+        });
         state.game = {
             running: true,
             score: 0,
             streak: 0,
+            bestStreak: 0,
+            passedCount: 0,
             lives: 3,
-            walls: [],
+            walls: walls,
             ballU: 0.08,
             dp: dp,
+            originX: originX,
+            motion: "forward",
             startedAt: performance.now(),
-            seq: 0,
             over: false,
             pattern: state.wallPattern || "up",
             playlist: playlist,
             lo: lo,
             hi: hi,
-            done: false
+            done: false,
+            lingerAt: 0
         };
+        hideResults();
         $("gameOverlay").classList.add("hidden");
         $("score").textContent = "0";
         $("streak").textContent = "0";
         $("lives").textContent = "3";
-        if ($("wallProg")) $("wallProg").textContent = "0/" + playlist.length;
         state.game.ballU = midiToGameU(playlist[0]);
-        spawnWall(state.game, true);
+        updateSolfegeFromMidi(playlist[0]);
+        playGuideNote(playlist[0]);
+        updateWallProg(state.game);
     }
 
-    function spawnWall(g, first) {
-        if (g.seq >= g.playlist.length) return;
-        const midi = g.playlist[g.seq];
-        g.seq++;
-        g.walls.push({
-            x: first ? 0.82 : 1.18,
-            midi: midi,
-            degree: ((midi - state.keyRoot) % 12 + 12) % 12,
-            passed: false,
-            hit: false,
-            bounces: 0,
-            cool: 0,
-            shake: 0,
-            celebrate: 0,
-            spin: 0,
-            particles: []
+    function currentWall(g) {
+        if (!g || !g.walls) return null;
+        return g.walls.find(function (w) { return !w.passed; }) || null;
+    }
+
+    function layoutConvoy(g) {
+        let k = 0;
+        g.walls.forEach(function (w) {
+            if (w.passed) return;
+            w.x = g.originX + k * g.dp.gap;
+            k++;
         });
-        updateSolfegeFromMidi(midi);
-        if ($("wallProg")) $("wallProg").textContent = g.seq + "/" + g.playlist.length;
+    }
+
+    function updateWallProg(g) {
+        if (!$("wallProg") || !g) return;
+        const cur = currentWall(g) ? 1 : 0;
+        $("wallProg").textContent = Math.min(g.playlist.length, g.passedCount + cur) + "/" + g.playlist.length;
     }
 
     function updateSolfegeFromMidi(midi) {
@@ -1129,7 +1319,8 @@
         const rel = ((midi - state.keyRoot) % 12 + 12) % 12;
         const deg = MAJOR.indexOf(rel);
         $("solfege").textContent = deg >= 0 ? SOLFEGE[deg] : parts.name;
-        $("solfegeSub").textContent = "sing " + parts.name + parts.octave + "  ·  " + voiceSpec().label + "  ·  Do = " + NOTE_NAMES[state.keyRoot];
+        const tonic = tonicParts();
+        $("solfegeSub").textContent = "sing " + parts.name + parts.octave + "  ·  " + voiceSpec().label + "  ·  Do = " + tonic.name + tonic.octave;
     }
 
     function stepGame(dt) {
@@ -1139,28 +1330,45 @@
         if (p && !p.silent && !p.weak) {
             g.ballU += (midiToGameU(p.midi) - g.ballU) * Math.min(1, dt * 8);
         }
-        const ballX = 0.22;
-        const wallW = 0.07;
+        if (g.motion === "back") {
+            g.originX += g.dp.backSpeed * dt;
+            if (g.originX >= BALL_X + WALL_RECOVER) {
+                g.originX = BALL_X + WALL_RECOVER;
+                g.motion = "forward";
+            }
+        } else {
+            g.originX -= g.dp.speed * dt;
+        }
         g.walls.forEach(function (w) {
-            if (w.cool > 0) w.cool -= dt;
+            if (w.passed) w.x -= g.dp.speed * dt;
             if (w.shake > 0) w.shake -= dt * 3;
-            w.x -= g.dp.speed * dt;
         });
-        g.walls.forEach(function (w) {
-            if (w.passed || w.cool > 0) return;
-            if (w.x > ballX || w.x + wallW < ballX - 0.01) return;
+        layoutConvoy(g);
+
+        const w = currentWall(g);
+        if (w && g.motion === "forward" && w.x <= BALL_X && w.x + WALL_W >= BALL_X - 0.02) {
             const holeU = midiToGameU(w.midi);
             const err = Math.abs(g.ballU - holeU);
             if (err <= g.dp.hole) {
                 w.passed = true;
                 w.hit = true;
+                g.passedCount++;
                 g.score += 100 + g.streak * 20;
                 g.streak++;
+                if (g.streak > g.bestStreak) g.bestStreak = g.streak;
+                g.originX += g.dp.gap;
                 celebratePass(w);
+                const nxt = currentWall(g);
+                if (nxt) {
+                    nxt.guided = true;
+                    playGuideNote(nxt.midi);
+                    updateSolfegeFromMidi(nxt.midi);
+                }
             } else {
-                w.x = ballX + 0.14;
-                w.cool = 0.45;
-                w.shake = 1;
+                g.motion = "back";
+                g.walls.forEach(function (wall) {
+                    if (!wall.passed) wall.shake = 1;
+                });
                 w.bounces++;
                 g.streak = 0;
                 if (w.bounces >= 3) {
@@ -1176,30 +1384,28 @@
             $("score").textContent = g.score;
             $("streak").textContent = g.streak;
             $("lives").textContent = Math.max(0, g.lives);
-        });
-        g.walls.forEach(function (w) {
-            if (w.celebrate > 0) {
-                w.celebrate -= dt;
-                w.spin += dt * 6.2;
-                w.particles.forEach(function (pt) {
+            updateWallProg(g);
+        }
+
+        g.walls.forEach(function (wall) {
+            if (wall.celebrate > 0) {
+                wall.celebrate -= dt;
+                wall.spin += dt * 6.2;
+                wall.particles.forEach(function (pt) {
                     pt.r += pt.vr * dt;
                     pt.life -= dt;
                 });
-                w.particles = w.particles.filter(function (pt) { return pt.life > 0; });
+                wall.particles = wall.particles.filter(function (pt) { return pt.life > 0; });
             }
         });
-        g.walls = g.walls.filter(function (w) { return w.x > -0.25; });
-        const blocking = g.walls.some(function (w) { return !w.passed; });
-        if (!blocking) {
-            if (g.seq >= g.playlist.length) {
-                if (!g.done) {
-                    g.done = true;
-                    g.running = false;
-                    showGameComplete();
-                }
-            } else {
-                const last = g.walls[g.walls.length - 1];
-                if (!last || last.x < 0.58) spawnWall(g, false);
+
+        const allPassed = !g.walls.some(function (wall) { return !wall.passed; });
+        if (allPassed && !g.over && !g.done) {
+            if (!g.lingerAt) g.lingerAt = performance.now();
+            if (performance.now() - g.lingerAt >= 1600) {
+                g.running = false;
+                g.done = true;
+                showGameComplete();
             }
         }
     }
@@ -1239,21 +1445,47 @@
         });
     }
 
-    function showGameComplete() {
-        const ov = $("gameOverlay");
-        const g = state.game;
+    function hideResults() {
+        const ov = $("resultsOverlay");
+        if (ov) ov.classList.add("hidden");
+    }
+
+    function showResults(title, scoreText, detail) {
+        const ov = $("resultsOverlay");
+        if (!ov) return;
+        $("resultsTitle").textContent = title;
+        $("resultsScore").textContent = scoreText;
+        $("resultsDetail").textContent = detail;
         ov.classList.remove("hidden");
-        ov.querySelector("h2").textContent = "Scale complete";
-        ov.querySelector("p").textContent = "Score " + g.score + " · " + g.playlist.length + " notes. Play again, or pick another direction.";
-        $("startGameBtn").textContent = "Play again";
+    }
+
+    function showGameComplete() {
+        const g = state.game;
+        const n = g.playlist.length;
+        showResults(
+            "Note Walls complete",
+            String(g.score),
+            g.passedCount + " of " + n + " walls · best streak " + g.bestStreak
+        );
     }
 
     function showGameOver() {
-        const ov = $("gameOverlay");
-        ov.classList.remove("hidden");
-        ov.querySelector("h2").textContent = "Run over";
-        ov.querySelector("p").textContent = "Score " + state.game.score + " · the wall only opens when your pitch is in the hole. Try again, or pick an easier hole size.";
-        $("startGameBtn").textContent = "Play again";
+        const g = state.game;
+        const n = g.playlist.length;
+        showResults(
+            "Run over",
+            String(g.score),
+            g.passedCount + " of " + n + " walls · the hole opens when your pitch is in the ring"
+        );
+    }
+
+    function showPracticeComplete() {
+        const pr = state.practice;
+        showResults(
+            "Scale complete",
+            pr.hits + "/" + pr.total,
+            "You matched " + pr.hits + " of " + pr.total + " notes"
+        );
     }
 
     const gfx = { bg: null, brick: null, orb: null, ring: null };
@@ -1267,6 +1499,17 @@
         load("assets/images/sing/orb.png", "orb");
         load("assets/images/sing/hole-ring.png", "ring");
     })();
+
+    const WORLD_LEFT = -0.04;
+    const WORLD_RIGHT = 1.38;
+
+    function worldToX(wx, w) {
+        return ((wx - WORLD_LEFT) / (WORLD_RIGHT - WORLD_LEFT)) * w;
+    }
+
+    function worldToW(ww, w) {
+        return (ww / (WORLD_RIGHT - WORLD_LEFT)) * w;
+    }
 
     function drawGame() {
         const sized = fit(gameCanvas);
@@ -1294,10 +1537,10 @@
             ctx.fillText((deg >= 0 ? SOLFEGE[deg] : "") + "  " + midiParts(m).name + midiParts(m).octave, 8, y - 4);
         });
         if (!g) return;
-        const colW = Math.max(52, w * 0.085);
+        const colW = Math.max(44, worldToW(0.08, w));
         g.walls.forEach(function (wall) {
             const shake = wall.shake ? Math.sin(performance.now() / 28) * 6 * wall.shake : 0;
-            const x = wall.x * w + shake;
+            const x = worldToX(wall.x, w) + shake;
             const holeU = midiToGameU(wall.midi);
             const holeY = h * (1 - holeU);
             const holeH = Math.max(36, g.dp.hole * 2 * h);
@@ -1336,7 +1579,7 @@
                 });
             }
         });
-        const bx = 0.22 * w;
+        const bx = worldToX(0.22, w);
         const by = h * (1 - g.ballU);
         if (gfx.orb) {
             const s = Math.max(44, h * 0.09);
@@ -1354,35 +1597,17 @@
         }
     }
 
-    function playGuideNote(midi) {
-        preferLoudSpeaker();
-        const ctx = toneContext();
-        if (ctx.state === "suspended") ctx.resume();
-        ensurePianoSamples();
-        const sampleMidi = nearestPianoSample(midi);
-        const buf = pianoBuffers[sampleMidi];
-        if (!buf) {
-            ensurePianoSamples().then(function () {
-                if (pianoBuffers[nearestPianoSample(midi)]) playGuideNote(midi);
-            });
-            return;
-        }
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.playbackRate.value = Math.pow(2, (midi - sampleMidi) / 12);
-        const g = ctx.createGain();
-        const now = ctx.currentTime;
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.42, now + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
-        src.connect(g).connect(pianoBus(ctx));
-        src.start();
-        if (isIOS()) playPianoElement(midi);
+    function playGuideNote(midi, force) {
         const lab = $("scalePianoLabel");
         if (lab) {
             const t = midiParts(midi);
             lab.textContent = "Now: " + t.name + t.octave;
         }
+        if (!force && !state.hearGuide) return;
+        const held = state.sustain;
+        state.sustain = false;
+        playTone(midi);
+        state.sustain = held;
     }
 
     function resetPractice() {
@@ -1391,20 +1616,26 @@
         const midis = octaveScaleMidis(dir);
         const lo = Math.min.apply(null, midis);
         const hi = Math.max.apply(null, midis);
+        const interval = noteIntervalSec(state.difficulty);
+        const gap = 0.48;
+        const speed = gap / interval;
+        const gateX = 0.22;
         state.practice = {
             running: true,
-            speed: 0.12,
+            speed: speed,
             notes: midis.map(function (midi, i) {
-                return { midi: midi, x: 0.7 + i * 0.48, scored: false };
+                return { midi: midi, x: gateX + gap + i * gap, scored: false };
             }),
             ballU: 0.5,
             hits: 0,
             total: 0,
             lo: lo,
-            hi: hi
+            hi: hi,
+            lingerAt: 0
         };
         state.practice.ballU = midiToGameU(midis[0]);
         state.teacherMidi = midis[0];
+        hideResults();
         $("practiceOverlay").classList.add("hidden");
         playGuideNote(midis[0]);
         highlightPiano();
@@ -1431,15 +1662,14 @@
             pr.total++;
             if (Math.abs(pr.ballU - midiToGameU(gate.midi)) < 0.08) pr.hits++;
         }
-        if (pr.notes.every(function (n) { return n.x < -0.12; })) {
-            pr.running = false;
-            state.teacherMidi = null;
-            highlightPiano();
-            const ov = $("practiceOverlay");
-            ov.classList.remove("hidden");
-            ov.querySelector("h2").textContent = "Scale complete";
-            ov.querySelector("p").textContent = "You matched " + pr.hits + " of " + pr.total + " notes. Run it again, or switch low-to-high / high-to-low.";
-            $("startPracticeBtn").textContent = "Run again";
+        if (pr.notes.every(function (n) { return n.scored; })) {
+            if (!pr.lingerAt) pr.lingerAt = performance.now();
+            if (performance.now() - pr.lingerAt >= 1400) {
+                pr.running = false;
+                state.teacherMidi = null;
+                highlightPiano();
+                showPracticeComplete();
+            }
         }
     }
 
@@ -1578,14 +1808,15 @@
         toneOsc = oscs[0];
     }
 
-    function armToneEnd() {
+    function armToneEnd(ms) {
         state.toneGen++;
         const gen = state.toneGen;
         state.toneUntil = performance.now() + 120;
         if (state.sustain) return;
+        const wait = ms == null ? 4100 : Math.max(400, ms + 80);
         setTimeout(function () {
             if (state.toneGen === gen && !state.sustain) stopTone();
-        }, 4100);
+        }, wait);
     }
 
     function playHarmonicFallback(ctx, midi) {
@@ -1599,18 +1830,26 @@
         if (!buf) return false;
         const src = ctx.createBufferSource();
         src.buffer = buf;
-        src.playbackRate.value = Math.pow(2, (midi - sampleMidi) / 12);
+        const rate = Math.pow(2, (midi - sampleMidi) / 12);
+        src.playbackRate.value = rate;
         const g = ctx.createGain();
         const now = ctx.currentTime;
+        const dur = Math.max(0.45, buf.duration / rate);
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(state.sustain ? 0.7 : 0.9, now + 0.008);
-        const dur = Math.max(0.4, buf.duration / src.playbackRate.value);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(dur, 2.2));
+        g.gain.exponentialRampToValueAtTime(state.sustain ? 0.62 : 0.9, now + 0.01);
+        if (state.sustain) {
+            const loopDur = Math.min(0.5, Math.max(0.18, buf.duration * 0.28));
+            src.loop = true;
+            src.loopStart = Math.max(0, buf.duration - loopDur);
+            src.loopEnd = buf.duration;
+        } else {
+            g.gain.setValueAtTime(0.9, now + Math.max(0.12, dur * 0.55));
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        }
         src.connect(g).connect(pianoBus(ctx));
         src.start();
         toneSrc = src;
-        startPartials(ctx, midi, 0.2, state.sustain, state.sustain ? 0.22 : 0.16);
-        armToneEnd();
+        armToneEnd(state.sustain ? 0 : dur * 1000);
         return true;
     }
 
@@ -1632,7 +1871,7 @@
 
     function playTone(midi) {
         stopTone();
-        preferLoudSpeaker();
+        routeForPiano();
         const ctx = toneContext();
         if (ctx.state === "suspended") ctx.resume();
         if (isIOS()) playPianoElement(midi);
@@ -1693,34 +1932,62 @@
         if (state.sustain) stopTone();
     }
 
-    function onPianoKey(midi) {
+    function setupOverlayOpen() {
+        if (state.tab === "challenge") {
+            const ov = $("gameOverlay");
+            return ov && !ov.classList.contains("hidden");
+        }
         if (state.tab === "practice") {
-            playGuideNote(midi);
+            const ov = $("practiceOverlay");
+            return ov && !ov.classList.contains("hidden");
+        }
+        return false;
+    }
+
+    function onPianoKey(midi) {
+        if (state.tab === "tuner") {
+            setTarget(midi);
+            playTone(midi);
+            if (isValidTonic(midi)) setTonic(midi, false);
             return;
         }
-        setTarget(midi);
+        if (setupOverlayOpen()) {
+            if (isValidTonic(midi)) setTonic(midi, true);
+            else playTone(midi);
+            return;
+        }
+        if (state.tab === "practice") {
+            playGuideNote(midi, true);
+            return;
+        }
         playTone(midi);
     }
 
     function highlightPiano() {
         const sung = (state.pitch && !state.pitch.silent && !state.pitch.weak) ? state.pitch.nearest : null;
         const lit = state.teacherMidi != null ? state.teacherMidi : state.targetMidi;
+        const markSlots = setupOverlayOpen();
         document.querySelectorAll(".piano button[data-midi]").forEach(function (btn) {
             const m = Number(btn.dataset.midi);
             btn.classList.toggle("is-target", lit != null && m === lit);
             btn.classList.toggle("is-sung", sung != null && m === sung);
+            btn.classList.toggle("is-tonic", m === state.tonicMidi);
+            btn.classList.toggle("is-tonic-slot", markSlots && isValidTonic(m));
         });
     }
 
     function renderPiano() {
         renderPianoInto($("piano"));
         renderPianoInto($("scalePiano"));
+        renderPianoInto($("gamePiano"));
+        renderPianoInto($("scaleSetupPiano"));
         const voiceLab = $("pianoVoiceLabel");
         if (voiceLab) voiceLab.textContent = voiceSpec().label;
         const scaleLab = $("scaleVoiceLabel");
         if (scaleLab) scaleLab.textContent = voiceSpec().label;
         layoutPianoBlacks();
         highlightPiano();
+        updateTonicLabels();
     }
 
     function renderPianoInto(el) {
@@ -1812,13 +2079,14 @@
         state.practice = null;
         $("gameOverlay").classList.remove("hidden");
         $("gameOverlay").querySelector("h2").textContent = "Note Walls";
-        $("gameOverlay").querySelector("p").textContent = "Steer the orb through the glowing hole. If you hit the wall it bounces back so you can correct. One octave: Do through Do.";
+        $("gameOverlay").querySelector("p").textContent = "Steer the orb through each hole. A miss pushes the whole line back together — walls never overlap. Three blocked hits on the same wall cost a life.";
         $("startGameBtn").textContent = "Start challenge";
         $("practiceOverlay").classList.remove("hidden");
         $("practiceOverlay").querySelector("h2").textContent = "Scale Run";
-        $("practiceOverlay").querySelector("p").textContent = "One octave in your voice type. The teacher piano plays each note; sing along as the path moves.";
+        $("practiceOverlay").querySelector("p").textContent = "One octave from the Do you pick on the piano. Sing along as the path moves.";
         $("startPracticeBtn").textContent = "Start scale run";
         $("settingsOverlay").classList.add("hidden");
+        hideResults();
         hideMicOverlay();
         $("pitch-screen").classList.remove("is-open");
         $("pitch-screen").setAttribute("aria-hidden", "true");
@@ -1837,6 +2105,16 @@
         }
     }
 
+    function fitPitchViewport() {
+        const page = $("pitch-screen");
+        if (!page) return;
+        const vv = window.visualViewport;
+        const h = Math.round((vv && vv.height) || window.innerHeight || 0);
+        const w = Math.round((vv && vv.width) || window.innerWidth || 0);
+        if (h > 0) page.style.height = h + "px";
+        page.classList.toggle("is-compact", h > 0 && (h < 740 || w < 480));
+    }
+
     function showPitch() {
         $("picker-screen").hidden = true;
         $("pitch-screen").classList.add("is-open");
@@ -1844,9 +2122,16 @@
         document.body.classList.add("pitch-playing");
         document.title = "Pitch Training · Step by Step";
         state.open = true;
-        preferLoudSpeaker();
+        fitPitchViewport();
         ensurePianoSamples();
         renderPiano();
+        syncHearChips();
+        syncRangeChips();
+        requestAnimationFrame(function () {
+            fitPitchViewport();
+            [meterCanvas, tunerCanvas, gameCanvas, practiceCanvas].forEach(fit);
+            layoutPianoBlacks();
+        });
     }
 
     let last = performance.now();
@@ -1878,10 +2163,12 @@
             state.tab = btn.dataset.tab;
             document.querySelectorAll(".pitch-page .panel").forEach(function (p) { p.classList.remove("active"); });
             $(btn.dataset.tab + "Panel").classList.add("active");
-            if (state.tab === "tuner" || state.tab === "practice") requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
                 layoutPianoBlacks();
                 highlightPiano();
             });
+            syncHearChips();
+            syncRangeChips();
         });
     });
 
@@ -1897,7 +2184,14 @@
         if (!state.listening) setMicStatus("mic off", false, false);
     });
 
-    $("toneBtn").addEventListener("click", toggleTone);
+    $("toneBtn").addEventListener("click", function () {
+        if (state.tab === "challenge" || state.tab === "practice") {
+            state.hearGuide = !state.hearGuide;
+            syncHearChips();
+            return;
+        }
+        toggleTone();
+    });
     $("anyNoteBtn").addEventListener("click", clearTarget);
     $("holdNoteBtn").addEventListener("click", function () {
         state.sustain = !state.sustain;
@@ -1928,6 +2222,7 @@
             });
             state.range = val;
             applyAnalyserSize();
+            snapTonicToVoice();
             renderPiano();
         });
     });
@@ -1938,11 +2233,40 @@
             state.hitWindow = Number(ch.dataset.hit);
         });
     });
+    function syncRangeChips() {
+        document.querySelectorAll("[data-range]").forEach(function (c) {
+            c.classList.toggle("on", c.dataset.range === state.range);
+        });
+    }
+
+    function syncHearChips() {
+        document.querySelectorAll("[data-hear]").forEach(function (c) {
+            const want = state.hearGuide ? "on" : "off";
+            c.classList.toggle("on", c.dataset.hear === want);
+        });
+        const btn = $("toneBtn");
+        if (!btn) return;
+        const guideTab = state.tab === "challenge" || state.tab === "practice";
+        btn.classList.toggle("on", guideTab && state.hearGuide);
+        btn.setAttribute("aria-pressed", guideTab && state.hearGuide ? "true" : "false");
+        btn.title = guideTab
+            ? (state.hearGuide ? "Mute reference piano" : "Hear reference piano")
+            : "Play reference";
+    }
+
     document.querySelectorAll("[data-diff]").forEach(function (ch) {
         ch.addEventListener("click", function () {
-            document.querySelectorAll("[data-diff]").forEach(function (c) { c.classList.remove("on"); });
-            ch.classList.add("on");
-            state.difficulty = ch.dataset.diff;
+            const val = ch.dataset.diff;
+            document.querySelectorAll("[data-diff]").forEach(function (c) {
+                c.classList.toggle("on", c.dataset.diff === val);
+            });
+            state.difficulty = val;
+        });
+    });
+    document.querySelectorAll("[data-hear]").forEach(function (ch) {
+        ch.addEventListener("click", function () {
+            state.hearGuide = ch.dataset.hear !== "off";
+            syncHearChips();
         });
     });
     document.querySelectorAll("[data-pattern]").forEach(function (ch) {
@@ -1960,21 +2284,6 @@
         });
     });
 
-    const keyRow = $("keyRow");
-    ["C", "D", "E", "F", "G", "A", "Bb"].forEach(function (name) {
-        const pc = name === "Bb" ? 10 : NOTE_NAMES.indexOf(name);
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "pitch-chip" + (pc === 0 ? " on" : "");
-        b.textContent = name;
-        b.addEventListener("click", function () {
-            keyRow.querySelectorAll(".pitch-chip").forEach(function (c) { c.classList.remove("on"); });
-            b.classList.add("on");
-            state.keyRoot = pc;
-        });
-        keyRow.appendChild(b);
-    });
-
     $("startGameBtn").addEventListener("click", async function () {
         if (!state.listening) await requestMic();
         if (!state.listening) return;
@@ -1985,30 +2294,64 @@
         if (!state.listening) return;
         resetPractice();
     });
+    $("resultsTryAgain").addEventListener("click", async function () {
+        if (!state.listening) await requestMic();
+        if (!state.listening) return;
+        if (state.tab === "practice") resetPractice();
+        else resetGame();
+    });
+    $("resultsSetup").addEventListener("click", function () {
+        hideResults();
+        if (state.tab === "practice") {
+            state.practice = state.practice && Object.assign(state.practice, { running: false });
+            $("practiceOverlay").classList.remove("hidden");
+        } else {
+            if (state.game) {
+                state.game.running = false;
+                state.game.done = true;
+            }
+            $("gameOverlay").classList.remove("hidden");
+        }
+    });
 
     $("start-pitch").addEventListener("click", function () {
         showPitch();
-        showMicOverlay("ask");
-        requestMic();
+        promptMicOnOpen();
     });
     $("pitch-back").addEventListener("click", showPicker);
 
     function resumeCapture() {
+        if (!state.open) return;
+        fitPitchViewport();
         if (!state.listening || !state.audio) return;
+        const tracks = state.audio.stream ? state.audio.stream.getAudioTracks() : [];
+        const live = tracks.some(function (t) { return t.readyState === "live"; });
+        if (!live) {
+            stopMic();
+            showMicOverlay("busy");
+            return;
+        }
         if (state.audio.ctx.state === "suspended") state.audio.ctx.resume();
-        preferLoudSpeaker();
+        holdCaptureSession();
     }
     document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") resumeCapture();
     });
     window.addEventListener("pageshow", resumeCapture);
 
-    window.addEventListener("resize", function () {
+    function onViewportChange() {
         if (!state.open) return;
+        fitPitchViewport();
         [meterCanvas, tunerCanvas, gameCanvas, practiceCanvas].forEach(fit);
         layoutPianoBlacks();
-    });
+    }
+    window.addEventListener("resize", onViewportChange);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", onViewportChange);
+        window.visualViewport.addEventListener("scroll", onViewportChange);
+    }
 
+    snapTonicToVoice();
     renderPiano();
 
     if (!window.isSecureContext) {
