@@ -1,0 +1,4 @@
+Acoustic grand piano one-shots from FluidR3_GM
+(Frank Wen), packaged as MP3s by midi-js-soundfonts.
+License: MIT.
+https://github.com/gleitz/midi-js-soundfonts

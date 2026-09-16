@@ -2,7 +2,7 @@
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
 
-**Version:** 4.15.3
+**Version:** 4.20.0
 
 Version numbers use `MAJOR.MINOR.PATCH`:
 
@@ -12,6 +12,11 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 ## Version history
 
+- **4.20.0** — Note Walls: solid walls, one-octave Do–Do run, pass chime with a spinning ring. Scale Run: voice-type octave (low→high or high→low), teacher piano that plays and highlights each note.
+- **4.19.0** — Pitch Training: last-note coaching stays on screen after you stop; Note Walls bounce back if you miss the hole, with voice-type range, up/down/random wall patterns, and navy/gold game art.
+- **4.18.0** — Pitch Training tuner: longer/hold piano, same-key replay, voice types on the main screen, YIN restored, and coaching that scores the stable center of a sung note (±20¢ default hit window).
+- **4.17.0** — Pitch Training: real piano samples at media volume, choir voice types (Bass through Soprano) for the keyboard range, McLeod pitch detection, and iPhone loud-speaker routing so the piano is not the quiet call earpiece.
+- **4.16.0** — Pitch Training tuner: calmer held-note display, a clickable piano to hear and match a target (flat/sharp vs that note, or Any note for free-form), and navy/gold HUD colors to match Step by Step.
 - **4.15.3** — Play shrinks question and answer type to stay inside the card. Packs may set `cardTextScale` (editor Preview A+/A−).
 - **4.15.2** — Play cards keep author line breaks in questions and answers (`white-space: pre-wrap`).
 - **4.15.1** — Shenouda pack **1.0.0 → 1.0.1**: fourteen CHILDREN / WORK / GIVING answers restored to the printed book (missing sentences, full verse quotes, and the book’s own references).
@@ -65,7 +70,7 @@ Version numbers use `MAJOR.MINOR.PATCH`:
 
 - **Hub** to pick a mode as a square cover tile (Games, Languages, and Music; Liturgies stay in the catalog, hidden)
 - **Games** then picks an engine: Flashcards, Jeopardy, or Drawing
-- **Music** then picks Learn to Sing, Hymns, or Spiritual Songs. Learn to Sing currently has Pitch Training (tuner, note walls, scale run); hymn and song packs are empty for now.
+- **Music** then picks Learn to Sing, Hymns, or Spiritual Songs. Learn to Sing currently has Pitch Training (tuner with a sampled piano and choir voice ranges, note walls, scale run); hymn and song packs are empty for now.
 - **Drawing:** Free Draw canvas (mouse, finger, or stylus) with a left tool rail; Pictionary uses a separate word pack, optional timer, optional teams, and join-by-code on the same canvas. Guests can join with a 4-letter code, a QR, or a copied/shared link, and never see the word.
 - **Flashcards game mode** and **Jeopardy** can use the same join rooms: guests see the question (and the board, for Jeopardy) and scores; the answer waits until the host reveals it.
 - **Jeopardy** board: 6 categories × 5 values, team scores, host awards points from the same pack cards
