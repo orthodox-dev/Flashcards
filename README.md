@@ -1,3 +1,39 @@
+## Demo
+
+Live demo: https://deepskyblue-antelope-756920.hostingersite.com/
+
+![Step by Step home: Games, Languages, and Music](docs/screenshots/01-home.png)
+
+![A flashcard front: the question side of a Holy Spirit card](docs/screenshots/02-card-front.png)
+
+![A flashcard back: the answer side, after flipping](docs/screenshots/03-card-back.png)
+
+![Study progress: cards marked learned fill the round bar](docs/screenshots/04-study-progress.png)
+
+## Built with Grok
+
+Step by Step is built iteratively with Grok Build (CLI + editor) and Cursor. I plan in markdown first, then let the agent implement, test, and refine.
+
+**How I plan**
+
+- Keep a short map of the app in markdown that the agent reads at the start of a session, and open a source file only when the task touches it.
+- Keep a one-page status snapshot that is replaced, not appended, so it never drifts from the code.
+
+**Markdown files in this repo**
+
+- `AGENTS.md`: a map of the app, not a manual: what each page and script does, the catalog and pack rules, and the invariants to keep.
+- `STATUS.md`: the current snapshot: version, what shipped last, known limits, and what is next.
+- `README.md`: the human docs. The version history here is the only changelog.
+
+**How the work moves**
+
+- There is no build step, so changes are tried in the browser locally, reviewed, and pushed only when I ask.
+- The site deploys from `main`.
+
+**Agent routing**
+
+- A primary Grok Bot routes work to specialist bots: `coder-v1` for code, `astro-review` for the review pass before a commit, `ui-taste` for UI advice, and `ticket-router` for tickets.
+
 # Step by Step
 
 A browser flashcard app. Study on your own or play a scored team game. Official Bible content is from **Pope Shenouda III’s *Quizzes on the Holy Bible***. You can also import your own packs from a spreadsheet template.
